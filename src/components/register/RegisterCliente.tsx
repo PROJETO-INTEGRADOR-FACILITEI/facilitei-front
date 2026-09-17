@@ -8,6 +8,7 @@ import { ImageUpload } from "../ui/ImageUpload";
 import { useAuthStore } from "../../store/useAuthStore";
 import { api, ensureCsrfToken, refreshCsrfToken } from "../../lib/api";
 import { toast } from "react-hot-toast";
+import { getErrorMessage } from "../../lib/httpError";
 
 const formatTelefone = (v: string) =>
   v
@@ -37,7 +38,10 @@ export function RegisterCliente() {
     },
   });
 
-  const updateData = (field: string, value: any) =>
+  const updateData = <K extends keyof typeof data>(
+    field: K,
+    value: (typeof data)[K],
+  ) =>
     setData((prev) => ({ ...prev, [field]: value }));
   const updateAddress = (field: string, value: string) =>
     setData((prev) => ({
@@ -77,8 +81,8 @@ export function RegisterCliente() {
       await refreshCsrfToken();
       toast.success("Conta criada! Bem-vindo.");
       navigate("/dashboard");
-    } catch (err: any) {
-      toast.error(err.response?.data?.message || "Erro ao cadastrar.");
+    } catch (error: unknown) {
+      toast.error(getErrorMessage(error, "Erro ao cadastrar."));
     } finally {
       setIsLoading(false);
     }

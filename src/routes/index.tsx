@@ -12,6 +12,8 @@ import { TrabalhadorProfilePage } from "../pages/TrabalhadorProfilePage";
 import { ClienteProfilePage } from "../pages/ClienteProfilePage";
 import { SettingsRootPage } from "../pages/SettingsRootPage"; 
 import { ChatPage } from "../pages/ChatPage";
+import { ForgotPasswordPage } from "../pages/ForgotPasswordPage";
+import { ResetPasswordPage } from "../pages/ResetPasswordPage";
 
 export const router = createBrowserRouter([
   {
@@ -22,6 +24,9 @@ export const router = createBrowserRouter([
       { path: "about", element: <AboutPage /> },
       { path: "faq", element: <FAQPage /> },
       { path: "login", element: <LoginPage /> },
+      { path: "recuperar-senha", element: <ForgotPasswordPage /> },
+      { path: "reset-password", element: <ResetPasswordPage /> },
+      { path: "redefinir-senha", element: <ResetPasswordPage /> },
       { path: "cadastro", element: <RegisterPage /> },
 
       // PERFIL PÚBLICO (Acesso Livre)

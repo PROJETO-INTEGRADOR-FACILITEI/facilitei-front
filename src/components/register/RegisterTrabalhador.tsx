@@ -11,6 +11,7 @@ import { useAuthStore } from "../../store/useAuthStore";
 import { api, ensureCsrfToken, refreshCsrfToken } from "../../lib/api";
 import { allServicosList, type TipoServico } from "../../types/api";
 import { toast } from "react-hot-toast";
+import { getErrorMessage } from "../../lib/httpError";
 
 const formatTelefone = (v: string) =>
   v
@@ -45,7 +46,10 @@ export function RegisterTrabalhador() {
     sobre: "",
   });
 
-  const updateData = (field: string, value: any) =>
+  const updateData = <K extends keyof typeof data>(
+    field: K,
+    value: (typeof data)[K],
+  ) =>
     setData((prev) => ({ ...prev, [field]: value }));
   const updateAddress = (field: string, value: string) =>
     setData((prev) => ({
@@ -120,8 +124,8 @@ export function RegisterTrabalhador() {
       await refreshCsrfToken();
       toast.success("Bem-vindo ao time!");
       navigate("/dashboard");
-    } catch (err: any) {
-      toast.error(err.response?.data?.message || "Erro ao cadastrar.");
+    } catch (error: unknown) {
+      toast.error(getErrorMessage(error, "Erro ao cadastrar."));
     } finally {
       setIsLoading(false);
     }
@@ -276,7 +280,10 @@ export function RegisterTrabalhador() {
                 <select
                   value={data.servicoPrincipal}
                   onChange={(e) =>
-                    updateData("servicoPrincipal", e.target.value)
+                    updateData(
+                      "servicoPrincipal",
+                      e.target.value as TipoServico | "",
+                    )
                   }
                   className="w-full bg-dark-background border border-white/10 rounded-xl p-3 text-white focus:border-accent outline-none"
                 >

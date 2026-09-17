@@ -23,6 +23,8 @@ export function Header() {
     try {
       await ensureCsrfToken();
       await api.post("/auth/logout");
+    } catch {
+      // O backend atual não expõe logout por sessão; o estado local ainda é limpo.
     } finally {
       logout();
       await refreshCsrfToken().catch(() => undefined);
