@@ -1,5 +1,9 @@
 import { useState, useMemo } from "react"; // Importar useMemo
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  useQuery,
+  useQueryClient,
+  type QueryClient,
+} from "@tanstack/react-query";
 import { Card } from "../components/ui/Card";
 import { motion, LayoutGroup, AnimatePresence } from "framer-motion";
 import { Typography } from "../components/ui/Typography";
@@ -22,6 +26,10 @@ import {
 import { AvaliacaoClienteModal } from "../components/ui/AvaliacaoClienteModal";
 import { get, post, patch, put } from "../lib/api";
 import { toast } from "react-hot-toast";
+import { getClienteCached } from "../lib/entityQueries";
+import { StatusBadge } from "../components/ui/StatusBadge";
+import { terminalServiceStatuses } from "../lib/serviceStatus";
+import { getErrorMessage } from "../lib/httpError";
 
 // Interface para Solicitação
 interface SolicitacaoServico {
@@ -50,17 +58,18 @@ const itemVariants = {
   visible: { opacity: 1, y: 0 },
 };
 
-const fetchWorkerData = async (workerId: string): Promise<WorkerData> => {
+const fetchWorkerData = async (
+  workerId: string,
+  queryClient: QueryClient,
+): Promise<WorkerData> => {
   const allServices = await get<Servico[]>(
     `/servicos?trabalhadorId=${workerId}`
   );
   const activeServices = allServices.filter(
-    (s) =>
-      s.statusServico === "EM_ANDAMENTO" ||
-      s.statusServico === "PENDENTE_APROVACAO"
+    (service) => !terminalServiceStatuses.includes(service.statusServico),
   );
   const finishedServices = allServices.filter(
-    (s) => s.statusServico === "FINALIZADO"
+    (service) => terminalServiceStatuses.includes(service.statusServico),
   );
   const allSolicitations = await get<SolicitacaoServico[]>(
     "/solicitacoes-servico"
@@ -71,8 +80,8 @@ const fetchWorkerData = async (workerId: string): Promise<WorkerData> => {
       sol.status === "PENDENTE"
   );
 
-  const hydrateCliente = async (item: any) => {
-    const cliente = await get<Cliente>(`/clientes/id/${item.clienteId}`);
+  const hydrateCliente = async <T extends { clienteId: string }>(item: T) => {
+    const cliente = await getClienteCached(queryClient, item.clienteId);
     return { ...item, cliente };
   };
 
@@ -107,7 +116,7 @@ export function DashboardTrabalhadorPage() {
 
   const { data, isLoading } = useQuery({
     queryKey: ["workerData", trabalhador.id],
-    queryFn: () => fetchWorkerData(trabalhador.id),
+    queryFn: () => fetchWorkerData(trabalhador.id, queryClient),
     enabled: !!trabalhador.id,
     refetchInterval: 5000,
   });
@@ -139,9 +148,8 @@ export function DashboardTrabalhadorPage() {
       });
       toast.success("Serviço aceito! O chat foi liberado.");
       queryClient.invalidateQueries({ queryKey: ["workerData"] });
-    } catch (error: any) {
-      const msg = error.response?.data?.message || "Erro ao aceitar serviço.";
-      toast.error(msg);
+    } catch (error: unknown) {
+      toast.error(getErrorMessage(error, "Erro ao aceitar serviço."));
     } finally {
       setIsMutating(false);
     }
@@ -368,6 +376,9 @@ export function DashboardTrabalhadorPage() {
                       <p className="text-xs text-dark-subtle truncate">
                         {servico.titulo}
                       </p>
+                      <div className="mt-2">
+                        <StatusBadge status={servico.statusServico} />
+                      </div>
                     </div>
                   </div>
                   <div className="grid grid-cols-2 gap-2">
@@ -444,10 +455,10 @@ export function DashboardTrabalhadorPage() {
                         <Typography as="h3" className="!text-lg">
                           {servico.titulo}
                         </Typography>
-                        <p className="text-sm text-dark-subtle">Finalizado</p>
+                        <StatusBadge status={servico.statusServico} />
                       </div>
                     </div>
-                    {isReviewed ? (
+                    {servico.statusServico !== "FINALIZADO" ? null : isReviewed ? (
                       <Button
                         size="sm"
                         variant="outline"

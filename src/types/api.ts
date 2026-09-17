@@ -1,4 +1,4 @@
-// Tipos baseados no seu backend Java e no db.json
+// Tipos sincronizados com os contratos da API Java.
 
 export interface Endereco {
   rua: string;
@@ -181,11 +181,16 @@ export const allCategoryGroups = Object.keys(
 
 export type StatusServico =
   | "SOLICITADO" // Cliente enviou, mas trabalhador não viu
+  | "AGUARDANDO_CONTATO"
+  | "EM_ANALISE"
+  | "APROVADO"
   | "PENDENTE" // Está na fila do trabalhador
   | "EM_ANDAMENTO" // Trabalhador aceitou
+  | "PAUSADO"
   | "PENDENTE_APROVACAO" // Trabalhador solicitou finalização, cliente precisa aprovar
   | "FINALIZADO" // Trabalhador concluiu
   | "CANCELADO" // Cliente ou Trabalhador cancelou
+  | "NAO_COMPARECEU"
   | "RECUSADO"; // Trabalhador recusou
 
 export interface Servico {
@@ -231,4 +236,11 @@ export interface AvaliacaoCliente {
   comentario: string;
   fotos?: string[];
   trabalhadorNome?: string; // Para exibição
+}
+
+export interface PortfolioItem {
+  id: string;
+  trabalhadorId: string;
+  url: string;
+  descricao?: string;
 }

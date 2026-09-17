@@ -23,6 +23,8 @@ import {
 } from "../components/ui/Icons";
 import { AvaliacaoModal } from "../components/ui/AvaliacaoModal";
 import { get, put } from "../lib/api";
+import { StatusBadge } from "../components/ui/StatusBadge";
+import { terminalServiceStatuses } from "../lib/serviceStatus";
 
 // --- FETCHERS MANTIDOS IGUAIS ---
 const fetchServicosCliente = async (clienteId: string): Promise<Servico[]> =>
@@ -118,10 +120,11 @@ export function DashboardClientePage() {
     if (!servicos) return [[], []];
     return [
       servicos.filter(
-        (s) =>
-          !["FINALIZADO", "CANCELADO", "RECUSADO"].includes(s.statusServico)
+        (service) => !terminalServiceStatuses.includes(service.statusServico),
       ),
-      servicos.filter((s) => s.statusServico === "FINALIZADO"),
+      servicos.filter((service) =>
+        terminalServiceStatuses.includes(service.statusServico),
+      ),
     ];
   }, [servicos]);
 
@@ -150,25 +153,6 @@ export function DashboardClientePage() {
       setReviewingService(servicoPendenteDeAvaliacao);
     }
   }, [reviewedServiceIds, reviewingService, servicos, servicosAvaliados]);
-
-  // Tag de Status com visual Neon
-  const renderStatusTag = (status: StatusServico) => {
-    const styles: Record<string, string> = {
-      PENDENTE_APROVACAO:
-        "bg-status-pending/20 text-status-pending border-status-pending/50 animate-pulse",
-      EM_ANDAMENTO: "bg-primary/20 text-primary border-primary/50",
-      PENDENTE: "bg-dark-subtle/20 text-dark-subtle border-dark-subtle/30",
-      SOLICITADO: "bg-dark-subtle/20 text-dark-subtle border-dark-subtle/30",
-    };
-    const style = styles[status] || "bg-dark-surface text-dark-subtle";
-    return (
-      <span
-        className={`px-3 py-1 rounded-full text-xs font-bold border ${style}`}
-      >
-        {status.replace("_", " ")}
-      </span>
-    );
-  };
 
   if (isLoading)
     return (
@@ -262,7 +246,7 @@ export function DashboardClientePage() {
                               {servico.titulo}
                             </h3>
                             <div className="flex items-center gap-3 mt-2">
-                              {renderStatusTag(servico.statusServico)}
+                              <StatusBadge status={servico.statusServico} />
                             </div>
                           </div>
 
@@ -386,9 +370,11 @@ export function DashboardClientePage() {
                   >
                     <div>
                       <h4 className="font-bold">{servico.titulo}</h4>
-                      <p className="text-xs text-dark-subtle">Concluído</p>
+                      <div className="mt-2">
+                        <StatusBadge status={servico.statusServico} />
+                      </div>
                     </div>
-                    {isReviewed ? (
+                    {servico.statusServico !== "FINALIZADO" ? null : isReviewed ? (
                       <span className="text-xs text-accent flex items-center">
                         <CheckIcon className="w-3 h-3 mr-1" /> Avaliado
                       </span>

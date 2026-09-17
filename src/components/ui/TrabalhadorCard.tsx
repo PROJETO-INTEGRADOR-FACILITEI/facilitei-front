@@ -8,14 +8,7 @@ import {
   type Trabalhador,
 } from '../../types/api';
 import { cardItemVariants } from '../../lib/variants';
-
-const Rating = ({ score }: { score: number }) => {
-  const roundedScore = Math.round(score);
-  const stars = Array(5).fill(0).map((_, i) => (
-    <span key={i} className={`text-lg ${i < roundedScore ? 'text-accent drop-shadow-[0_0_3px_rgba(163,230,53,0.8)]' : 'text-dark-subtle/20'}`}>★</span>
-  ));
-  return <div className="flex space-x-0.5">{stars}</div>;
-};
+import { Rating } from './Rating';
 
 interface TrabalhadorCardProps {
   trabalhador: Trabalhador;
@@ -79,7 +72,11 @@ export function TrabalhadorCard({
           {readableService}
         </span>
 
-        <Rating score={notaExibida} />
+        <Rating
+          score={notaExibida}
+          className="space-x-0.5"
+          starClassName="text-lg"
+        />
         <span className="mt-1 text-xs text-dark-subtle">
           {resumoAvaliacao
             ? `${notaExibida.toFixed(1)} · ${resumoAvaliacao.quantidadeAvaliacoes} ${

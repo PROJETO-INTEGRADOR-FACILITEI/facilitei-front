@@ -1,13 +1,15 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { useNavigate, useParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Card } from "../components/ui/Card";
 import { Typography } from "../components/ui/Typography";
 import { Button } from "../components/ui/Button";
-import type { Trabalhador, Cliente, AvaliacaoCliente } from "../types/api";
+import type { Cliente, AvaliacaoCliente } from "../types/api";
 import { useAuthStore } from "../store/useAuthStore";
 import { api } from "../lib/api";
 import { CogIcon } from "../components/ui/Icons";
+import { Rating } from "../components/ui/Rating";
+import { getTrabalhadorCached } from "../lib/entityQueries";
 
 const fetchClienteById = async (id: string): Promise<Cliente> => {
   const { data } = await api.get<Cliente>(`/clientes/id/${id}`);
@@ -15,7 +17,8 @@ const fetchClienteById = async (id: string): Promise<Cliente> => {
 };
 
 const fetchAvaliacoesCliente = async (
-  clienteId: string
+  clienteId: string,
+  queryClient: QueryClient,
 ): Promise<AvaliacaoCliente[]> => {
   try {
     const { data: avaliacoes } = await api.get<AvaliacaoCliente[]>(
@@ -25,8 +28,9 @@ const fetchAvaliacoesCliente = async (
     const hydrated = await Promise.all(
       avaliacoes.map(async (av) => {
         try {
-          const { data: trab } = await api.get<Trabalhador>(
-            `/trabalhadores/buscarPorId/${av.trabalhadorId}`
+          const trab = await getTrabalhadorCached(
+            queryClient,
+            av.trabalhadorId,
           );
           return { ...av, trabalhadorNome: trab.nome };
         } catch {
@@ -40,29 +44,12 @@ const fetchAvaliacoesCliente = async (
   }
 };
 
-const Rating = ({ score }: { score: number }) => {
-  const stars = Array(5)
-    .fill(0)
-    .map((_, i) => (
-      <span
-        key={i}
-        className={`text-2xl ${
-          i < score
-            ? "text-accent drop-shadow-[0_0_5px_rgba(163,230,53,0.6)]"
-            : "text-dark-subtle/20"
-        }`}
-      >
-        ★
-      </span>
-    ));
-  return <div className="flex space-x-1">{stars}</div>;
-};
-
 export function ClienteProfilePage() {
   const { id } = useParams<{ id: string }>();
   const clienteId = id || "0";
   const { user } = useAuthStore();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
   const {
     data: cliente,
@@ -76,7 +63,7 @@ export function ClienteProfilePage() {
 
   const { data: avaliacoes } = useQuery({
     queryKey: ["avaliacoesCliente", cliente?.id],
-    queryFn: () => fetchAvaliacoesCliente(cliente!.id),
+    queryFn: () => fetchAvaliacoesCliente(cliente!.id, queryClient),
     enabled: !!cliente,
   });
 
