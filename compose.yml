@@ -1,0 +1,73 @@
+name: facilitei
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: mysql-facilitei
+    environment:
+      MYSQL_DATABASE: faciliteidb
+      MYSQL_ROOT_PASSWORD: admin
+    volumes:
+      - facilitei_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-padmin"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  mailpit:
+    image: axllent/mailpit:v1.27
+    container_name: mailpit-facilitei
+    ports:
+      - "8025:8025"
+    restart: unless-stopped
+
+  api-facilitei:
+    container_name: api-facilitei
+    build:
+      context: ../facilitei-api
+      dockerfile_inline: |
+        FROM maven:3.9-amazoncorretto-21 AS build
+        WORKDIR /app
+        COPY pom.xml .
+        RUN mvn -q -DskipTests dependency:go-offline
+        COPY src ./src
+        RUN mvn -q clean package -DskipTests
+
+        FROM amazoncorretto:21-alpine
+        WORKDIR /app
+        COPY --from=build /app/target/*.jar app.jar
+        EXPOSE 8080
+        ENTRYPOINT ["java", "-jar", "app.jar"]
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/faciliteidb?createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true&useSSL=false
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: admin
+      MAIL_HOST: mailpit
+      MAIL_PORT: 1025
+      SPRING_MAIL_PROPERTIES_MAIL_SMTP_AUTH: "false"
+      SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_ENABLE: "false"
+      RESET_PASSWORD_URL: http://localhost:8080/reset-password
+    ports:
+      - "8081:8080"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+    restart: unless-stopped
+
+  front:
+    container_name: front-facilitei
+    build:
+      context: .
+    ports:
+      - "8080:8080"
+    depends_on:
+      api-facilitei:
+        condition: service_started
+    restart: unless-stopped
+
+volumes:
+  facilitei_mysql_data:
