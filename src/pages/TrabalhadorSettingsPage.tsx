@@ -11,6 +11,8 @@ import { allServicosList } from "../types/api";
 import { motion } from "framer-motion";
 import { toast } from "react-hot-toast";
 import { api } from "../lib/api";
+import { PortfolioManager } from "../components/ui/PortfolioManager";
+import { getErrorMessage } from "../lib/httpError";
 
 export function TrabalhadorSettingsPage() {
   const { user, login } = useAuthStore();
@@ -58,8 +60,8 @@ export function TrabalhadorSettingsPage() {
       );
       login({ ...data, role: "trabalhador" });
       toast.success("Perfil atualizado!");
-    } catch (e: any) {
-      toast.error(e.response?.data?.message || "Erro ao salvar.");
+    } catch (error: unknown) {
+      toast.error(getErrorMessage(error, "Erro ao salvar."));
     } finally {
       setIsLoading(false);
     }
@@ -225,6 +227,16 @@ export function TrabalhadorSettingsPage() {
                 </select>
               </div>
             )}
+
+            <div className="border-t border-white/10 pt-6">
+              <Typography
+                as="h3"
+                className="!text-xl font-semibold mb-4 text-primary"
+              >
+                Portfólio de trabalhos
+              </Typography>
+              <PortfolioManager trabalhadorId={String(formData.id)} />
+            </div>
 
             <div className="pt-4">
               <Button

@@ -17,6 +17,18 @@ import { Textarea } from "../components/ui/Textarea";
 import { toast } from "react-hot-toast";
 import { get, post } from "../lib/api";
 import { WrenchScrewdriverIcon, CogIcon } from "../components/ui/Icons";
+import { Rating } from "../components/ui/Rating";
+import { PortfolioGallery } from "../components/ui/PortfolioGallery";
+import { fetchPortfolio } from "../lib/portfolio";
+import { getErrorMessage } from "../lib/httpError";
+
+type SolicitacaoRequest = {
+  clienteId: string;
+  trabalhadorId: string;
+  tipoServico: TipoServico;
+  descricao: string;
+  statusSolicitacao: "PENDENTE";
+};
 
 const fetchTrabalhadorById = async (id: string): Promise<Trabalhador> =>
   get<Trabalhador>(`/trabalhadores/buscarPorId/${id}`);
@@ -30,25 +42,6 @@ const fetchAvaliacoesTrabalhador = async (
   } catch {
     return [];
   }
-};
-
-const Rating = ({ score }: { score: number }) => {
-  const roundedScore = Math.round(score);
-  const stars = Array(5)
-    .fill(0)
-    .map((_, i) => (
-      <span
-        key={i}
-        className={`text-2xl ${
-          i < roundedScore
-            ? "text-accent drop-shadow-[0_0_5px_rgba(163,230,53,0.6)]"
-            : "text-dark-subtle/20"
-        }`}
-      >
-        ★
-      </span>
-    ));
-  return <div className="flex space-x-1">{stars}</div>;
 };
 
 export function TrabalhadorProfilePage() {
@@ -82,6 +75,12 @@ export function TrabalhadorProfilePage() {
     enabled: !!trabalhador,
   });
 
+  const { data: portfolio, isLoading: isLoadingPortfolio } = useQuery({
+    queryKey: ["portfolio", trabalhadorId],
+    queryFn: () => fetchPortfolio(trabalhadorId),
+    enabled: !!trabalhador,
+  });
+
   useEffect(() => {
     if (trabalhador) setSelectedServico(trabalhador.servicoPrincipal);
   }, [trabalhador]);
@@ -97,14 +96,15 @@ export function TrabalhadorProfilePage() {
   );
 
   const mutationCreateSolicitacao = useMutation({
-    mutationFn: async (data: any) => post("/solicitacoes-servico", data),
+    mutationFn: async (data: SolicitacaoRequest) =>
+      post("/solicitacoes-servico", data),
     onSuccess: () => {
       toast.success("Solicitação enviada! Aguarde o aceite.");
       setIsModalOpen(false);
       setDescricao("");
     },
-    onError: (error: any) =>
-      toast.error(error.response?.data?.message || "Erro ao enviar."),
+    onError: (error: unknown) =>
+      toast.error(getErrorMessage(error, "Erro ao enviar.")),
   });
 
   const handleOpenModal = () => {
@@ -303,6 +303,28 @@ export function TrabalhadorProfilePage() {
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.3 }}
+            >
+              <Card className="p-5 sm:p-8">
+                <div className="mb-6 flex items-center gap-3">
+                  <div className="rounded-lg bg-primary/10 p-2 text-xl">
+                    📷
+                  </div>
+                  <Typography as="h3" className="!text-xl">
+                    Portfólio
+                  </Typography>
+                </div>
+                <PortfolioGallery
+                  items={portfolio?.items || []}
+                  isLoading={isLoadingPortfolio}
+                  isAvailable={portfolio?.available !== false}
+                />
+              </Card>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.4 }}
             >
               <Card className="p-5 sm:p-8">
                 <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
