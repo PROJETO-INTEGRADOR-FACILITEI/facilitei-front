@@ -37,6 +37,7 @@ export default {
         // Cores semânticas para status
         status: {
           pending: '#F59E0B', // Amarelo/Laranja
+          success: '#22C55E', // Verde
           danger: '#EF4444', // Vermelho
           danger_hover: '#DC2626',
         }

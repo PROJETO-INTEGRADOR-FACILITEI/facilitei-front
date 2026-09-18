@@ -1,7 +1,7 @@
 import { motion, type Variants } from "framer-motion";
 import { Link, useNavigate } from "react-router-dom";
 import { BookIcon, BuildingIcon, HomeIcon, LeafIcon, WrenchIcon } from "../components/ui/CategoryIcons";
-import { CheckIcon } from "../components/ui/Icons";
+import { CheckIcon, StarIcon } from "../components/ui/Icons";
 import { Button } from "../components/ui/Button";
 import { useAuthStore } from "../store/useAuthStore";
 
@@ -70,7 +70,9 @@ export function HomePage() {
                 </div>
               </div>
             </div>
-            <div className="absolute -left-3 top-10 rotate-[-7deg] rounded-xl bg-[#FF7E5F] px-4 py-3 text-sm font-extrabold text-[#173D36] shadow-lg sm:-left-8">4,9 ★ média</div>
+            <div className="absolute -left-3 top-10 flex rotate-[-7deg] items-center gap-1 rounded-xl bg-[#FF7E5F] px-4 py-3 text-sm font-extrabold text-[#173D36] shadow-lg sm:-left-8">
+              <StarIcon className="h-4 w-4" /> 4,9 média
+            </div>
           </motion.div>
         </div>
       </section>

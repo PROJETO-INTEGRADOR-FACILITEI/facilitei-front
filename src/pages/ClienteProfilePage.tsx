@@ -7,7 +7,7 @@ import { Button } from "../components/ui/Button";
 import type { Cliente, AvaliacaoCliente } from "../types/api";
 import { useAuthStore } from "../store/useAuthStore";
 import { api } from "../lib/api";
-import { CogIcon } from "../components/ui/Icons";
+import { ChatBubbleLeftRightIcon, CogIcon } from "../components/ui/Icons";
 import { Rating } from "../components/ui/Rating";
 import { Avatar } from "../components/ui/Avatar";
 import { getTrabalhadorCached } from "../lib/entityQueries";
@@ -146,7 +146,7 @@ export function ClienteProfilePage() {
               <Card className="min-h-[400px] p-5 sm:p-8">
                 <div className="flex items-center gap-3 mb-6 border-b border-white/10 pb-4">
                   <div className="bg-accent/10 p-2 rounded-lg">
-                    <span className="text-xl">💬</span>
+                    <ChatBubbleLeftRightIcon className="h-6 w-6 text-accent" />
                   </div>
                   <Typography as="h3" className="!text-xl">
                     O que dizem os profissionais

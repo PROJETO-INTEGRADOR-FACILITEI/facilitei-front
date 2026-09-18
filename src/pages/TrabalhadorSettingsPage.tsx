@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useAuthStore } from "../store/useAuthStore";
+import { StarIcon } from "../components/ui/Icons";
 import { Card } from "../components/ui/Card";
 import { Typography } from "../components/ui/Typography";
 import { Input } from "../components/ui/Input";
@@ -103,8 +104,9 @@ export function TrabalhadorSettingsPage() {
             </p>
             <div className="w-full border-t border-white/10 pt-4 text-left">
               <p className="text-xs text-dark-subtle mb-1">Nota Atual</p>
-              <p className="text-xl font-bold text-white">
-                ⭐ {formData.notaTrabalhador?.toFixed(1)}
+              <p className="flex items-center gap-1 text-xl font-bold text-white">
+                <StarIcon className="h-4 w-4" />
+                {formData.notaTrabalhador?.toFixed(1)}
               </p>
             </div>
           </Card>

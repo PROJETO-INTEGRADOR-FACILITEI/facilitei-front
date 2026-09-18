@@ -14,6 +14,7 @@ import { SettingsRootPage } from "../pages/SettingsRootPage";
 import { ChatPage } from "../pages/ChatPage";
 import { ForgotPasswordPage } from "../pages/ForgotPasswordPage";
 import { ResetPasswordPage } from "../pages/ResetPasswordPage";
+import { AssinaturaPrestadorPage } from "../pages/AssinaturaPrestadorPage";
 
 export const router = createBrowserRouter([
   {
@@ -58,6 +59,10 @@ export const router = createBrowserRouter([
               {
                 path: "configuracoes", 
                 element: <SettingsRootPage />, 
+              },
+              {
+                path: "assinatura",
+                element: <AssinaturaPrestadorPage />,
               },
               {
                 path: "chat/:servicoId",

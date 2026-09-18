@@ -16,7 +16,14 @@ import { Modal } from "../components/ui/Modal";
 import { Textarea } from "../components/ui/Textarea";
 import { toast } from "react-hot-toast";
 import { get, post } from "../lib/api";
-import { WrenchScrewdriverIcon, CogIcon } from "../components/ui/Icons";
+import {
+  ArrowRightIcon,
+  CameraIcon,
+  CogIcon,
+  DocumentTextIcon,
+  StarIcon,
+  WrenchScrewdriverIcon,
+} from "../components/ui/Icons";
 import { Rating } from "../components/ui/Rating";
 import { Avatar } from "../components/ui/Avatar";
 import { PortfolioGallery } from "../components/ui/PortfolioGallery";
@@ -110,7 +117,7 @@ export function TrabalhadorProfilePage() {
 
   const handleOpenModal = () => {
     if (!isAuthenticated) {
-      toast("Faça login para contratar.", { icon: "🔒" });
+      toast("Faça login para contratar.");
       navigate(`/login?redirectTo=${location.pathname}`);
       return;
     }
@@ -216,7 +223,7 @@ export function TrabalhadorProfilePage() {
                     className="w-full mt-8 shadow-glow-accent font-bold text-lg"
                     onClick={handleOpenModal}
                   >
-                    Contratar Agora 🚀
+                    Contratar agora <ArrowRightIcon className="ml-2 h-5 w-5" />
                   </Button>
                 )
               )}
@@ -233,7 +240,7 @@ export function TrabalhadorProfilePage() {
               <Card className="bg-dark-surface/40 p-5 backdrop-blur-sm sm:p-8">
                 <div className="flex items-center gap-3 mb-4">
                   <div className="bg-primary/20 p-2 rounded-lg">
-                    <span className="text-2xl">📝</span>
+                    <DocumentTextIcon className="h-6 w-6 text-primary" />
                   </div>
                   <Typography as="h3" className="!text-xl">
                     Sobre o Profissional
@@ -279,8 +286,9 @@ export function TrabalhadorProfilePage() {
                           {formatTipoServico(servico)}
                         </span>
                         {resumo ? (
-                          <span className="shrink-0 text-sm font-bold text-accent">
-                            ★ {resumo.media.toFixed(1)}
+                          <span className="flex shrink-0 items-center gap-1 text-sm font-bold text-accent">
+                            <StarIcon className="h-4 w-4" />
+                            {resumo.media.toFixed(1)}
                             <span className="ml-1 font-normal text-dark-subtle">
                               ({resumo.quantidadeAvaliacoes})
                             </span>
@@ -304,8 +312,8 @@ export function TrabalhadorProfilePage() {
             >
               <Card className="p-5 sm:p-8">
                 <div className="mb-6 flex items-center gap-3">
-                  <div className="rounded-lg bg-primary/10 p-2 text-xl">
-                    📷
+                  <div className="rounded-lg bg-primary/10 p-2">
+                    <CameraIcon className="h-6 w-6 text-primary" />
                   </div>
                   <Typography as="h3" className="!text-xl">
                     Portfólio
@@ -328,7 +336,7 @@ export function TrabalhadorProfilePage() {
                 <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex items-center gap-3">
                     <div className="rounded-lg bg-yellow-500/10 p-2">
-                      <span className="text-xl">⭐</span>
+                      <StarIcon className="h-6 w-6 text-yellow-500" />
                     </div>
                     <Typography as="h3" className="!text-xl">
                       Avaliações ({avaliacoesFiltradas.length})

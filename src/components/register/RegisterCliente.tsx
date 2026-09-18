@@ -217,7 +217,7 @@ export function RegisterCliente() {
           {isLoading
             ? "Criando..."
             : step === 2
-            ? "Finalizar Cadastro 🚀"
+            ? "Finalizar Cadastro"
             : "Continuar"}
         </Button>
       </div>

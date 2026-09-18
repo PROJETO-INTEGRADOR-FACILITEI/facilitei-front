@@ -1,3 +1,5 @@
+import { StarIcon } from "./Icons";
+
 type RatingProps = {
   score: number;
   className?: string;
@@ -7,7 +9,7 @@ type RatingProps = {
 export function Rating({
   score,
   className = "",
-  starClassName = "text-2xl",
+  starClassName = "h-6 w-6",
 }: RatingProps) {
   const roundedScore = Math.max(0, Math.min(5, Math.round(score)));
 
@@ -18,7 +20,7 @@ export function Rating({
       role="img"
     >
       {Array.from({ length: 5 }, (_, index) => (
-        <span
+        <StarIcon
           key={index}
           aria-hidden="true"
           className={`${starClassName} ${
@@ -26,9 +28,7 @@ export function Rating({
               ? "text-accent drop-shadow-[0_0_5px_rgba(163,230,53,0.6)]"
               : "text-dark-subtle/20"
           }`}
-        >
-          ★
-        </span>
+        />
       ))}
     </div>
   );

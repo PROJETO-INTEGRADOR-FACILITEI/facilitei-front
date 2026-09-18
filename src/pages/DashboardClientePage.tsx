@@ -17,6 +17,7 @@ import {
   BriefcaseIcon,
   CheckIcon,
   CogIcon,
+  StarIcon,
   WrenchScrewdriverIcon,
   XMarkIcon,
 
@@ -336,7 +337,7 @@ export function DashboardClientePage() {
                 as="h2"
                 className="!text-xl mb-4 flex items-center gap-2"
               >
-                <span className="text-accent">★</span> Profissionais em Alta
+                <StarIcon className="h-5 w-5 text-accent" /> Profissionais em Alta
               </Typography>
               <div className="grid gap-4">
                 {trabalhadores?.slice(0, 3).map((t) => (

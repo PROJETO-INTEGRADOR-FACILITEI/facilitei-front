@@ -5,7 +5,7 @@ import { api, ensureCsrfToken, refreshCsrfToken } from "../../lib/api";
 import { useAuthStore } from "../../store/useAuthStore";
 import { Avatar } from "../ui/Avatar";
 import { Button } from "../ui/Button";
-import { MenuIcon, XMarkIcon } from "../ui/Icons";
+import { ArrowUpRightIcon, MenuIcon, XMarkIcon } from "../ui/Icons";
 import { Logo } from "../ui/Logo";
 import { ThemeToggle } from "../theme/ThemeToggle";
 
@@ -58,6 +58,11 @@ export function Header() {
             <ThemeToggle />
             {isAuthenticated && user ? (
               <>
+                {user.role === "trabalhador" && (
+                  <Link to="/dashboard/assinatura" className="rounded-full px-3 py-2 text-sm font-semibold text-accent transition-colors hover:bg-accent/10">
+                    Assinatura
+                  </Link>
+                )}
                 <Link to={user.role === "cliente" ? `/cliente/${user.id}` : `/trabalhador/${user.id}`} className="ml-2 flex items-center gap-3 rounded-full border border-primary/10 bg-dark-surface py-1 pl-1 pr-4">
                   <Avatar src={user.avatarUrl} name={user.nome} className="h-9 w-9 rounded-full" />
                   <span className="text-sm font-bold text-dark-text">{user.nome.split(" ")[0]}</span>
@@ -91,7 +96,7 @@ export function Header() {
                 {links.map((link, index) => (
                   <motion.div key={link.to} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: index * 0.06 }}>
                     <Link to={link.to} onClick={() => setIsMenuOpen(false)} className="flex items-center justify-between border-b border-[#F5F1E8]/15 py-5 font-display text-3xl font-bold tracking-tight">
-                      {link.label}<span className="text-[#C7F36B]">↗</span>
+                      {link.label}<ArrowUpRightIcon className="h-6 w-6 text-[#C7F36B]" />
                     </Link>
                   </motion.div>
                 ))}
@@ -99,7 +104,12 @@ export function Header() {
               <div className="flex items-center gap-3">
                 <ThemeToggle />
                 {isAuthenticated ? (
-                  <Button className="flex-1" variant="secondary" onClick={handleLogout}>Sair da conta</Button>
+                  <div className="flex flex-1 gap-3">
+                    {user?.role === "trabalhador" && (
+                      <Button className="flex-1" variant="outline" onClick={() => { navigate("/dashboard/assinatura"); setIsMenuOpen(false); }}>Assinatura</Button>
+                    )}
+                    <Button className="flex-1" variant="secondary" onClick={handleLogout}>Sair da conta</Button>
+                  </div>
                 ) : (
                   <>
                     <Button className="flex-1 !border-[#F5F1E8]/30 !text-[#F5F1E8]" variant="outline" onClick={() => { navigate("/login"); setIsMenuOpen(false); }}>Entrar</Button>

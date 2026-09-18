@@ -18,9 +18,11 @@ import type {
 } from "../types/api";
 import {
   BellIcon,
+  BoltIcon,
   BriefcaseIcon,
   CalendarDaysIcon,
   ChatBubbleLeftRightIcon,
+  CheckCircleIcon,
   CheckIcon,
 } from "../components/ui/Icons";
 import { AvaliacaoClienteModal } from "../components/ui/AvaliacaoClienteModal";
@@ -31,6 +33,10 @@ import { StatusBadge } from "../components/ui/StatusBadge";
 import { Avatar } from "../components/ui/Avatar";
 import { terminalServiceStatuses } from "../lib/serviceStatus";
 import { getErrorMessage } from "../lib/httpError";
+import {
+  assinaturaQueryKey,
+  consultarAssinatura,
+} from "../lib/assinatura";
 
 // Interface para Solicitação
 interface SolicitacaoServico {
@@ -115,6 +121,13 @@ export function DashboardTrabalhadorPage() {
     useState<Servico | null>(null);
   const [isMutating, setIsMutating] = useState(false);
 
+  const { data: assinatura } = useQuery({
+    queryKey: assinaturaQueryKey,
+    queryFn: consultarAssinatura,
+    enabled: !!trabalhador.id,
+    refetchOnWindowFocus: true,
+  });
+
   const { data, isLoading } = useQuery({
     queryKey: ["workerData", trabalhador.id],
     queryFn: () => fetchWorkerData(trabalhador.id, queryClient),
@@ -136,6 +149,11 @@ export function DashboardTrabalhadorPage() {
 
   // --- Handlers ---
   const handleAccept = async (solicitacao: SolicitacaoServico) => {
+    if (assinatura?.cobrancaHabilitada && !assinatura.ativa) {
+      toast.error("Ative sua assinatura para aceitar novos serviços.");
+      navigate("/dashboard/assinatura");
+      return;
+    }
     setIsMutating(true);
     try {
       await post<Servico>("/servicos", {
@@ -205,6 +223,27 @@ export function DashboardTrabalhadorPage() {
       animate="visible"
       className="space-y-10"
     >
+      {assinatura?.cobrancaHabilitada && !assinatura.ativa && (
+        <motion.div variants={itemVariants}>
+          <Card className="flex flex-col gap-5 border-status-pending/40 bg-status-pending/5 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.16em] text-status-pending">
+                Assinatura necessária
+              </p>
+              <Typography as="h2" className="mt-1 !text-xl">
+                Ative seu plano para aparecer nas buscas e aceitar novos serviços
+              </Typography>
+              <p className="mt-2 text-sm text-dark-subtle">
+                O pagamento mensal é processado com segurança pela AbacatePay.
+              </p>
+            </div>
+            <Button className="shrink-0" variant="secondary" onClick={() => navigate("/dashboard/assinatura") }>
+              Ver assinatura
+            </Button>
+          </Card>
+        </motion.div>
+      )}
+
       {/* Header e KPIs omitidos para brevidade, mantidos iguais */}
       <div className="flex flex-col lg:flex-row gap-6">
         <motion.div variants={itemVariants} className="flex-1">
@@ -273,7 +312,7 @@ export function DashboardTrabalhadorPage() {
             variants={itemVariants}
             className="flex items-center gap-2 border-b border-white/10 pb-2"
           >
-            <span className="text-accent text-xl">⚡</span>
+            <BoltIcon className="h-5 w-5 text-accent" />
             <Typography as="h2" className="!text-2xl">
               Solicitações Pendentes
             </Typography>
@@ -309,7 +348,7 @@ export function DashboardTrabalhadorPage() {
                           size="sm"
                           variant="secondary"
                           onClick={() => handleAccept(sol)}
-                          disabled={isMutating}
+                          disabled={isMutating || (assinatura?.cobrancaHabilitada && !assinatura.ativa)}
                           className="w-full shadow-glow-accent"
                         >
                           Aceitar
@@ -423,7 +462,7 @@ export function DashboardTrabalhadorPage() {
             className="border-t border-white/10 pt-8"
           >
             <Typography as="h2" className="!text-2xl">
-              ✅ Histórico
+              <CheckCircleIcon className="h-6 w-6 text-primary" /> Histórico
             </Typography>
           </motion.div>
           <div className="grid md:grid-cols-2 gap-4">

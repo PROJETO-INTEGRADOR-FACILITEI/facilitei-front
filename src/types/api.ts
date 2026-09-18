@@ -93,7 +93,7 @@ export const formatTipoServico = (tipoServico: TipoServico): string =>
     .replace(/_/g, " ")
     .replace(/(^|\s)\S/g, (letra) => letra.toUpperCase());
 
-// --- 👇 ARRAY HELPER (para RegisterPage) ---
+// --- ARRAY HELPER (para RegisterPage) ---
 export const allServicosList: TipoServico[] = [
   "PEDREIRO",
   "ELETRICISTA",
@@ -125,7 +125,7 @@ export const allServicosList: TipoServico[] = [
   "PERSONAL_TRAINER",
 ];
 
-// --- 👇 ESTRUTURA DE CATEGORIAS (O "SUSTO") ---
+// --- ESTRUTURA DE CATEGORIAS (O "SUSTO") ---
 export type CategoriaGrupo =
   | "Construção e Reformas"
   | "Serviços Domésticos"
@@ -220,7 +220,7 @@ export interface AvaliacaoTrabalhador {
   id?: string;
   clienteId: string;
   trabalhadorId: string;
-  servicoId: string; // 👈 Adicionado para rastreio
+  servicoId: string; // Adicionado para rastreio
   nota: number;
   comentario: string;
   fotos?: string[];
@@ -231,11 +231,20 @@ export interface AvaliacaoCliente {
   id?: string;
   trabalhadorId: string;
   clienteId: string;
-  servicoId: string; // 👈 Adicionado para rastreio
+  servicoId: string; // Adicionado para rastreio
   nota: number;
   comentario: string;
   fotos?: string[];
   trabalhadorNome?: string; // Para exibição
+}
+
+export interface AssinaturaPrestador {
+  status: string;
+  ativa: boolean;
+  ativaAte: string | null;
+  checkoutUrl: string | null;
+  valorCentavos: number | null;
+  cobrancaHabilitada: boolean;
 }
 
 export interface PortfolioItem {

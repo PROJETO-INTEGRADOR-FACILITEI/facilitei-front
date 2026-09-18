@@ -123,7 +123,7 @@ export function RegisterTrabalhador() {
       login({ ...session.user, role: session.role });
       await refreshCsrfToken();
       toast.success("Bem-vindo ao time!");
-      navigate("/dashboard");
+      navigate("/dashboard/assinatura", { replace: true });
     } catch (error: unknown) {
       toast.error(getErrorMessage(error, "Erro ao cadastrar."));
     } finally {
@@ -339,7 +339,7 @@ export function RegisterTrabalhador() {
           {isLoading
             ? "Salvando..."
             : step === 4
-            ? "Finalizar Cadastro 🚀"
+            ? "Finalizar Cadastro"
             : "Próximo"}
         </Button>
       </div>
