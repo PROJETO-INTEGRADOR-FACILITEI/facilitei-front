@@ -113,7 +113,7 @@ export function RegisterTrabalhador() {
         disponibilidade: data.disponibilidade,
         sobre: data.sobre,
         notaTrabalhador: 0.0, // <--- Começando do zero, como deve ser
-        avatarUrl: data.avatarUrl || "https://via.placeholder.com/150",
+        avatarUrl: data.avatarUrl || null,
       };
       await api.post("/trabalhadores", payload);
       const { data: session } = await api.post("/auth/login", {

@@ -18,6 +18,7 @@ import { toast } from "react-hot-toast";
 import { get, post } from "../lib/api";
 import { WrenchScrewdriverIcon, CogIcon } from "../components/ui/Icons";
 import { Rating } from "../components/ui/Rating";
+import { Avatar } from "../components/ui/Avatar";
 import { PortfolioGallery } from "../components/ui/PortfolioGallery";
 import { fetchPortfolio } from "../lib/portfolio";
 import { getErrorMessage } from "../lib/httpError";
@@ -162,11 +163,8 @@ export function TrabalhadorProfilePage() {
           >
             <Card className="relative flex flex-col items-center overflow-visible border-t-4 border-t-accent p-5 text-center sm:p-8">
               <div className="relative -mt-20 mb-4">
-                <img
-                  src={trabalhador!.avatarUrl || "/default-avatar.png"}
-                  alt={trabalhador!.nome}
-                  className="w-40 h-40 rounded-full object-cover border-4 border-dark-background shadow-2xl"
-                />
+                <Avatar src={trabalhador!.avatarUrl} name={trabalhador!.nome}
+                  className="w-40 h-40 rounded-full border-4 border-dark-background shadow-2xl" />
                 <div
                   className="absolute bottom-2 right-2 bg-green-500 w-5 h-5 rounded-full border-4 border-dark-surface"
                   title="Disponível"

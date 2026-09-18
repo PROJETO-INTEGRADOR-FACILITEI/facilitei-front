@@ -9,6 +9,7 @@ import {
 } from '../../types/api';
 import { cardItemVariants } from '../../lib/variants';
 import { Rating } from './Rating';
+import { Avatar } from './Avatar';
 
 interface TrabalhadorCardProps {
   trabalhador: Trabalhador;
@@ -54,11 +55,8 @@ export function TrabalhadorCard({
           <motion.div 
             className="absolute -inset-1 bg-gradient-to-r from-accent to-primary rounded-full blur opacity-0 group-hover:opacity-70 transition duration-500"
           />
-          <img
-            src={trabalhador.avatarUrl || '/default-avatar.png'}
-            alt={trabalhador.nome}
-            className="relative w-20 h-20 rounded-full object-cover border-2 border-dark-surface group-hover:border-accent transition-colors duration-300"
-          />
+          <Avatar src={trabalhador.avatarUrl} name={trabalhador.nome}
+            className="relative w-20 h-20 rounded-full border-2 border-dark-surface group-hover:border-accent transition-colors duration-300" />
           <div className="absolute bottom-0 right-0 bg-dark-surface rounded-full p-1">
              <div className="w-3 h-3 bg-green-500 rounded-full animate-pulse shadow-[0_0_8px_rgba(34,197,94,0.8)]"></div>
           </div>

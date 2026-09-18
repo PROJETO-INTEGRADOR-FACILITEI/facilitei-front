@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { MenuIcon, XMarkIcon } from "../ui/Icons";
 import { api, ensureCsrfToken, refreshCsrfToken } from "../../lib/api";
 import { ThemeToggle } from "../theme/ThemeToggle";
+import { Avatar } from "../ui/Avatar";
 
 export function Header() {
   const { isAuthenticated, user, logout } = useAuthStore();
@@ -112,11 +113,8 @@ export function Header() {
                   className="relative group"
                 >
                   <div className="absolute -inset-0.5 bg-gradient-to-r from-primary to-accent rounded-full blur opacity-0 group-hover:opacity-75 transition duration-300"></div>
-                  <img
-                    src={user.avatarUrl || "/default-avatar.png"}
-                    alt="Perfil"
-                    className="relative w-10 h-10 rounded-full object-cover border-2 border-dark-surface"
-                  />
+                  <Avatar src={user.avatarUrl} name={user.nome}
+                    className="relative w-10 h-10 rounded-full border-2 border-dark-surface" />
                 </Link>
                 <button
                   onClick={handleLogout}
@@ -222,10 +220,8 @@ export function Header() {
               {isAuthenticated && user ? (
                 <>
                   <div className="flex items-center justify-center gap-4 p-4 bg-white/5 rounded-xl">
-                    <img
-                      src={user.avatarUrl || "/default-avatar.png"}
-                      className="w-12 h-12 rounded-full"
-                    />
+                    <Avatar src={user.avatarUrl} name={user.nome}
+                      className="w-12 h-12 rounded-full" />
                     <div className="text-left">
                       <p className="text-white font-bold">{user.nome}</p>
                       <p className="text-accent text-sm uppercase">

@@ -93,7 +93,11 @@ const getServicoEmDestaque = (
   selectedService: string,
 ): TipoServico | undefined => {
   if (selectedService !== "TODOS") return selectedService as TipoServico;
-  if (selectedGroup === "TODOS") return undefined;
+  if (selectedGroup === "TODOS") {
+    return trabalhador.avaliacoesPorServico
+      ?.filter((resumo) => trabalhador.servicos?.includes(resumo.tipoServico))
+      .sort((a, b) => b.media - a.media)[0]?.tipoServico ?? trabalhador.servicoPrincipal;
+  }
 
   const servicosDoGrupo = serviceCategories[selectedGroup].filter((servico) =>
     trabalhador.servicos?.includes(servico),

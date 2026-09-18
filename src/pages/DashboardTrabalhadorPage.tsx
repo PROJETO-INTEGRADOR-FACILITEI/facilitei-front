@@ -28,6 +28,7 @@ import { get, post, patch, put } from "../lib/api";
 import { toast } from "react-hot-toast";
 import { getClienteCached } from "../lib/entityQueries";
 import { StatusBadge } from "../components/ui/StatusBadge";
+import { Avatar } from "../components/ui/Avatar";
 import { terminalServiceStatuses } from "../lib/serviceStatus";
 import { getErrorMessage } from "../lib/httpError";
 
@@ -289,10 +290,8 @@ export function DashboardTrabalhadorPage() {
                   >
                     <div className="flex flex-col sm:flex-row justify-between gap-4">
                       <div className="flex min-w-0 gap-3 sm:gap-4">
-                        <img
-                          src={sol.cliente?.avatarUrl || "/default-avatar.png"}
-                          className="w-14 h-14 rounded-full object-cover border-2 border-dark-subtle/30"
-                        />
+                        <Avatar src={sol.cliente?.avatarUrl} name={sol.cliente?.nome}
+                          className="w-14 h-14 rounded-full border-2 border-dark-subtle/30" />
                         <div className="min-w-0">
                           <h3 className="text-lg font-bold text-white">
                             {sol.cliente?.nome}
@@ -365,10 +364,8 @@ export function DashboardTrabalhadorPage() {
                     </div>
                   )}
                   <div className="flex items-center gap-3 mb-3">
-                    <img
-                      src={servico.cliente?.avatarUrl}
-                      className="w-10 h-10 rounded-full"
-                    />
+                    <Avatar src={servico.cliente?.avatarUrl} name={servico.cliente?.nome}
+                      className="w-10 h-10 rounded-full" />
                     <div className="overflow-hidden">
                       <p className="font-bold text-white truncate">
                         {servico.cliente?.nome}
@@ -447,10 +444,8 @@ export function DashboardTrabalhadorPage() {
                 >
                   <div className="flex justify-between items-center">
                     <div className="flex items-center gap-3">
-                      <img
-                        src={servico.cliente?.avatarUrl}
-                        className="w-10 h-10 rounded-full"
-                      />
+                      <Avatar src={servico.cliente?.avatarUrl} name={servico.cliente?.nome}
+                        className="w-10 h-10 rounded-full" />
                       <div>
                         <Typography as="h3" className="!text-lg">
                           {servico.titulo}

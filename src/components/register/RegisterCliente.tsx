@@ -70,7 +70,7 @@ export function RegisterCliente() {
           ...data.endereco,
           cep: data.endereco.cep.replace(/\D/g, ""),
         },
-        avatarUrl: data.avatarUrl || "https://via.placeholder.com/150",
+        avatarUrl: data.avatarUrl || null,
       };
       await api.post("/clientes", payload);
       const { data: session } = await api.post("/auth/login", {

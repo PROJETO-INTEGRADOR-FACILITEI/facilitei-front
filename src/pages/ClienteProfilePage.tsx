@@ -9,6 +9,7 @@ import { useAuthStore } from "../store/useAuthStore";
 import { api } from "../lib/api";
 import { CogIcon } from "../components/ui/Icons";
 import { Rating } from "../components/ui/Rating";
+import { Avatar } from "../components/ui/Avatar";
 import { getTrabalhadorCached } from "../lib/entityQueries";
 
 const fetchClienteById = async (id: string): Promise<Cliente> => {
@@ -99,11 +100,8 @@ export function ClienteProfilePage() {
             <Card className="relative flex flex-col items-center border-t-4 border-t-primary p-5 text-center sm:p-8">
               <div className="relative -mt-20 mb-4">
                 <div className="absolute -inset-1 bg-gradient-to-r from-primary to-white rounded-full blur opacity-30"></div>
-                <img
-                  src={cliente.avatarUrl || "/default-avatar.png"}
-                  alt={cliente.nome}
-                  className="relative w-36 h-36 rounded-full object-cover border-4 border-dark-background shadow-2xl"
-                />
+                <Avatar src={cliente.avatarUrl} name={cliente.nome}
+                  className="relative w-36 h-36 rounded-full border-4 border-dark-background shadow-2xl" />
               </div>
 
               <h1 className="text-2xl font-extrabold text-white mb-1">
