@@ -13,12 +13,12 @@ type ButtonProps = HTMLMotionProps<"button"> & {
 
 const variants: Record<ButtonVariant, string> = {
   primary:
-    "bg-primary text-slate-50 shadow-glow-primary hover:bg-primary-hover border border-transparent",
+    "bg-primary text-slate-50 shadow-glow-primary hover:bg-primary-hover border border-primary",
   secondary:
-    "bg-accent text-on-accent font-extrabold shadow-glow-accent hover:bg-accent-hover border border-transparent",
+    "bg-[#C7F36B] text-[#122A24] font-extrabold shadow-glow-accent hover:bg-[#D6FA87] border border-[#A8D750]",
   outline:
-    "bg-transparent border-2 border-primary/50 text-primary hover:bg-primary/10 hover:border-primary",
-  ghost: "bg-transparent text-dark-subtle hover:text-white hover:bg-white/5",
+    "bg-transparent border border-primary/35 text-primary hover:bg-primary/10 hover:border-primary",
+  ghost: "bg-transparent text-dark-subtle hover:text-dark-text hover:bg-primary/5",
   danger:
     "bg-status-danger/10 text-status-danger border border-status-danger/50 hover:bg-status-danger hover:text-slate-50",
 };
@@ -41,7 +41,7 @@ export function Button({
       whileHover={{ scale: 1.02, y: -1 }}
       whileTap={{ scale: 0.96 }}
       className={`
-        relative rounded-xl font-bold transition-all duration-200
+        relative inline-flex items-center justify-center gap-2 rounded-full font-bold transition-all duration-200
         focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-dark-background focus:ring-accent
         disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100
         ${variants[variant]} ${sizes[size]} ${className}

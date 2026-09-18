@@ -1,12 +1,20 @@
-import { Link, NavLink, useNavigate } from "react-router-dom";
-import { useAuthStore } from "../../store/useAuthStore";
-import { Button } from "../ui/Button";
 import { useEffect, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { MenuIcon, XMarkIcon } from "../ui/Icons";
+import { AnimatePresence, motion } from "framer-motion";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 import { api, ensureCsrfToken, refreshCsrfToken } from "../../lib/api";
-import { ThemeToggle } from "../theme/ThemeToggle";
+import { useAuthStore } from "../../store/useAuthStore";
 import { Avatar } from "../ui/Avatar";
+import { Button } from "../ui/Button";
+import { MenuIcon, XMarkIcon } from "../ui/Icons";
+import { Logo } from "../ui/Logo";
+import { ThemeToggle } from "../theme/ThemeToggle";
+
+const links = [
+  { to: "/", label: "Início" },
+  { to: "/dashboard", label: "Profissionais" },
+  { to: "/about", label: "Como funciona" },
+  { to: "/faq", label: "Ajuda" },
+];
 
 export function Header() {
   const { isAuthenticated, user, logout } = useAuthStore();
@@ -15,9 +23,9 @@ export function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   useEffect(() => {
-    const handleScroll = () => setIsScrolled(window.scrollY > 20);
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
+    const onScroll = () => setIsScrolled(window.scrollY > 12);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   const handleLogout = async () => {
@@ -25,7 +33,7 @@ export function Header() {
       await ensureCsrfToken();
       await api.post("/auth/logout");
     } catch {
-      // O backend atual não expõe logout por sessão; o estado local ainda é limpo.
+      // O backend pode não expor logout por sessão; o estado local ainda é limpo.
     } finally {
       logout();
       await refreshCsrfToken().catch(() => undefined);
@@ -34,220 +42,71 @@ export function Header() {
     }
   };
 
-  const navLinkClasses = ({ isActive }: { isActive: boolean }) =>
-    `relative px-3 py-2 text-sm font-medium transition-colors duration-300 ${
-      isActive ? "text-accent" : "text-dark-subtle hover:text-white"
-    }`;
-
-  // Indicador animado embaixo do link ativo
-  const ActiveIndicator = () => (
-    <motion.div
-      layoutId="navbar-indicator"
-      className="absolute bottom-0 left-0 right-0 h-0.5 bg-accent shadow-[0_0_10px_rgba(163,230,53,0.7)]"
-      transition={{ type: "spring", stiffness: 300, damping: 30 }}
-    />
-  );
-
   return (
     <>
-      <header
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
-          isScrolled
-            ? "bg-dark-background/80 backdrop-blur-md border-b border-white/5 shadow-lg py-3"
-            : "bg-transparent py-6"
-        }`}
-      >
-        <div className="container mx-auto flex items-center justify-between px-4 sm:px-6">
-          {/* Logo */}
-          <Link to="/" className="flex items-center gap-2 group">
-            <div className="w-8 h-8 bg-gradient-to-tr from-primary to-accent rounded-lg flex items-center justify-center transform group-hover:rotate-12 transition-transform duration-300">
-              <span className="text-on-accent font-bold text-xl">F</span>
-            </div>
-            <span className="text-2xl font-bold tracking-tight text-white group-hover:text-shadow-lg transition-all">
-              Facilitei
-            </span>
-          </Link>
-
-          {/* Desktop Nav */}
-          <nav className="hidden items-center gap-4 lg:flex xl:gap-8">
-            <div className="flex gap-1">
-              {["/", "/dashboard", "/about", "/faq"].map((path) => {
-                const labels: Record<string, string> = {
-                  "/": "Home",
-                  "/dashboard": "Dashboard",
-                  "/about": "Sobre",
-                  "/faq": "Ajuda",
-                };
-                return (
-                  <NavLink key={path} to={path} className={navLinkClasses}>
-                    {({ isActive }) => (
-                      <>
-                        {labels[path]}
-                        {isActive && <ActiveIndicator />}
-                      </>
-                    )}
-                  </NavLink>
-                );
-              })}
-            </div>
-
-            <ThemeToggle />
-            <div className="h-6 w-px bg-white/10 mx-2" />
-
-            {isAuthenticated && user ? (
-              <div className="flex items-center gap-4">
-                <div className="hidden text-right xl:block">
-                  <p className="text-sm font-bold text-white leading-none">
-                    {user.nome.split(" ")[0]}
-                  </p>
-                  <p className="text-xs text-accent uppercase font-bold tracking-wider">
-                    {user.role}
-                  </p>
-                </div>
-                <Link
-                  to={
-                    user.role === "cliente"
-                      ? `/cliente/${user.id}`
-                      : `/trabalhador/${user.id}`
-                  }
-                  className="relative group"
-                >
-                  <div className="absolute -inset-0.5 bg-gradient-to-r from-primary to-accent rounded-full blur opacity-0 group-hover:opacity-75 transition duration-300"></div>
-                  <Avatar src={user.avatarUrl} name={user.nome}
-                    className="relative w-10 h-10 rounded-full border-2 border-dark-surface" />
-                </Link>
-                <button
-                  onClick={handleLogout}
-                  className="text-dark-subtle hover:text-red-400 transition-colors"
-                >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    strokeWidth={1.5}
-                    stroke="currentColor"
-                    className="w-6 h-6"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15M12 9l-3 3m0 0 3 3m-3-3h12.75"
-                    />
-                  </svg>
-                </button>
-              </div>
-            ) : (
-              <div className="flex gap-3">
-                <Link
-                  to="/login"
-                  className="text-sm font-medium text-white hover:text-accent transition-colors px-3 py-2"
-                >
-                  Entrar
-                </Link>
-                <Button
-                  onClick={() => navigate("/cadastro")}
-                  size="sm"
-                  className="shadow-glow-primary"
-                >
-                  Criar Conta
-                </Button>
-              </div>
-            )}
+      <header className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${isScrolled ? "border-b border-primary/10 bg-dark-background/90 py-3 shadow-sm backdrop-blur-xl" : "py-5"}`}>
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 sm:px-8">
+          <Logo />
+          <nav className="hidden items-center gap-1 lg:flex">
+            {links.map((link) => (
+              <NavLink key={link.to} to={link.to} end={link.to === "/"} className={({ isActive }) => `rounded-full px-4 py-2 text-sm font-semibold transition-colors ${isActive ? "bg-primary/10 text-primary" : "text-dark-subtle hover:bg-primary/5 hover:text-dark-text"}`}>
+                {link.label}
+              </NavLink>
+            ))}
           </nav>
-
-          {/* Mobile Menu Button */}
-          <button
-            onClick={() => setIsMenuOpen(true)}
-            className="p-2 text-white lg:hidden"
-          >
-            <MenuIcon className="w-8 h-8" />
+          <div className="hidden items-center gap-2 lg:flex">
+            <ThemeToggle />
+            {isAuthenticated && user ? (
+              <>
+                <Link to={user.role === "cliente" ? `/cliente/${user.id}` : `/trabalhador/${user.id}`} className="ml-2 flex items-center gap-3 rounded-full border border-primary/10 bg-dark-surface py-1 pl-1 pr-4">
+                  <Avatar src={user.avatarUrl} name={user.nome} className="h-9 w-9 rounded-full" />
+                  <span className="text-sm font-bold text-dark-text">{user.nome.split(" ")[0]}</span>
+                </Link>
+                <Button size="sm" variant="ghost" onClick={handleLogout}>Sair</Button>
+              </>
+            ) : (
+              <>
+                <Button size="sm" variant="ghost" onClick={() => navigate("/login")}>Entrar</Button>
+                <Button size="sm" onClick={() => navigate("/cadastro")}>Criar conta</Button>
+              </>
+            )}
+          </div>
+          <button type="button" onClick={() => setIsMenuOpen(true)} aria-label="Abrir menu" className="flex h-11 w-11 items-center justify-center rounded-full border border-primary/15 bg-dark-surface text-dark-text lg:hidden">
+            <MenuIcon className="h-6 w-6" />
           </button>
         </div>
       </header>
 
-      {/* Mobile Menu Overlay */}
       <AnimatePresence>
         {isMenuOpen && (
-          <motion.div
-            initial={{ opacity: 0, x: "100%" }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: "100%" }}
-            transition={{ type: "spring", stiffness: 300, damping: 30 }}
-            className="fixed inset-0 z-[60] flex flex-col overflow-y-auto bg-dark-background/95 p-4 backdrop-blur-xl sm:p-8"
-          >
-            <div className="flex justify-between mb-8">
-              <ThemeToggle />
-              <button
-                onClick={() => setIsMenuOpen(false)}
-                className="p-2 bg-white/5 rounded-full text-white"
-              >
-                <XMarkIcon className="w-8 h-8" />
-              </button>
-            </div>
-
-            <nav className="flex flex-col gap-4 text-center text-xl font-bold sm:gap-6 sm:text-2xl">
-              <Link
-                to="/"
-                onClick={() => setIsMenuOpen(false)}
-                className="text-white hover:text-accent"
-              >
-                Home
-              </Link>
-              <Link
-                to="/dashboard"
-                onClick={() => setIsMenuOpen(false)}
-                className="text-white hover:text-accent"
-              >
-                Dashboard
-              </Link>
-              <Link
-                to="/about"
-                onClick={() => setIsMenuOpen(false)}
-                className="text-white hover:text-accent"
-              >
-                Sobre
-              </Link>
-              <Link
-                to="/faq"
-                onClick={() => setIsMenuOpen(false)}
-                className="text-white hover:text-accent"
-              >
-                FAQ
-              </Link>
-            </nav>
-
-            <div className="mt-auto space-y-4">
-              {isAuthenticated && user ? (
-                <>
-                  <div className="flex items-center justify-center gap-4 p-4 bg-white/5 rounded-xl">
-                    <Avatar src={user.avatarUrl} name={user.nome}
-                      className="w-12 h-12 rounded-full" />
-                    <div className="text-left">
-                      <p className="text-white font-bold">{user.nome}</p>
-                      <p className="text-accent text-sm uppercase">
-                        {user.role}
-                      </p>
-                    </div>
-                  </div>
-                  <Button
-                    onClick={handleLogout}
-                    variant="outline"
-                    className="w-full border-red-500/50 text-red-400"
-                  >
-                    Sair
-                  </Button>
-                </>
-              ) : (
-                <Button
-                  onClick={() => {
-                    navigate("/login");
-                    setIsMenuOpen(false);
-                  }}
-                  className="w-full py-4 text-lg"
-                >
-                  Acessar Conta
-                </Button>
-              )}
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[60] bg-[#102D27] p-5 text-[#F5F1E8]">
+            <div className="mx-auto flex h-full max-w-7xl flex-col">
+              <div className="flex items-center justify-between">
+                <Logo inverted />
+                <button type="button" onClick={() => setIsMenuOpen(false)} aria-label="Fechar menu" className="flex h-11 w-11 items-center justify-center rounded-full border border-[#F5F1E8]/20">
+                  <XMarkIcon className="h-6 w-6" />
+                </button>
+              </div>
+              <nav className="my-auto flex flex-col">
+                {links.map((link, index) => (
+                  <motion.div key={link.to} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: index * 0.06 }}>
+                    <Link to={link.to} onClick={() => setIsMenuOpen(false)} className="flex items-center justify-between border-b border-[#F5F1E8]/15 py-5 font-display text-3xl font-bold tracking-tight">
+                      {link.label}<span className="text-[#C7F36B]">↗</span>
+                    </Link>
+                  </motion.div>
+                ))}
+              </nav>
+              <div className="flex items-center gap-3">
+                <ThemeToggle />
+                {isAuthenticated ? (
+                  <Button className="flex-1" variant="secondary" onClick={handleLogout}>Sair da conta</Button>
+                ) : (
+                  <>
+                    <Button className="flex-1 !border-[#F5F1E8]/30 !text-[#F5F1E8]" variant="outline" onClick={() => { navigate("/login"); setIsMenuOpen(false); }}>Entrar</Button>
+                    <Button className="flex-1" variant="secondary" onClick={() => { navigate("/cadastro"); setIsMenuOpen(false); }}>Criar conta</Button>
+                  </>
+                )}
+              </div>
             </div>
           </motion.div>
         )}
