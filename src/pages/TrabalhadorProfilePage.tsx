@@ -371,7 +371,9 @@ export function TrabalhadorProfilePage() {
                           <Rating score={av.nota} />
                         </div>
                         <div className="mb-2 inline-flex rounded-full border border-primary/20 bg-primary/10 px-2.5 py-1 text-xs font-bold text-primary">
-                          {formatTipoServico(av.tipoServico)}
+                          {av.tipoServico
+                            ? formatTipoServico(av.tipoServico)
+                            : "Serviço avaliado"}
                         </div>
                         <p className="text-dark-subtle italic">
                           "{av.comentario}"
