@@ -30,6 +30,7 @@ import {
   SparklesIcon,
 } from "../components/ui/CategoryIcons";
 import { api } from "../lib/api";
+import { Select } from "../components/ui/Select";
 
 // --- MAP ICONES ---
 const categoryIcons: Record<CategoriaGrupo | "TODOS", ReactElement> = {
@@ -266,18 +267,18 @@ export function SolicitarServicoPage() {
                 <label className="text-sm font-medium text-primary">
                   Especialidade
                 </label>
-                <select
-                  className="w-full bg-dark-background border border-white/10 rounded-lg p-3 text-sm text-white focus:border-accent focus:outline-none"
+                <Select
                   value={selectedService}
-                  onChange={(e) => setSelectedService(e.target.value)}
-                >
-                  <option value="TODOS">Todas</option>
-                  {availableServices.map((s) => (
-                    <option key={s} value={s}>
-                      {s.replace(/_/g, " ")}
-                    </option>
-                  ))}
-                </select>
+                  onChange={setSelectedService}
+                  options={[
+                    { value: "TODOS", label: "Todas" },
+                    ...availableServices.map((servico) => ({
+                      value: servico,
+                      label: formatTipoServico(servico),
+                    })),
+                  ]}
+                  ariaLabel="Especialidade"
+                />
               </div>
             )}
 

@@ -251,5 +251,6 @@ export interface PortfolioItem {
   id: string;
   trabalhadorId: string;
   url: string;
+  tipoServico?: TipoServico;
   descricao?: string;
 }

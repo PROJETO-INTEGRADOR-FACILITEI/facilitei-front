@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "react-hot-toast";
 import { Button } from "./Button";
@@ -10,10 +10,27 @@ import {
   fetchPortfolio,
 } from "../../lib/portfolio";
 import { getErrorMessage } from "../../lib/httpError";
+import { formatTipoServico, type TipoServico } from "../../types/api";
+import { Select } from "./Select";
 
-export function PortfolioManager({ trabalhadorId }: { trabalhadorId: string }) {
+export function PortfolioManager({
+  trabalhadorId,
+  servicos,
+}: {
+  trabalhadorId: string;
+  servicos: TipoServico[];
+}) {
   const queryClient = useQueryClient();
   const inputRef = useRef<HTMLInputElement>(null);
+  const [tipoServico, setTipoServico] = useState<TipoServico | "">(
+    servicos[0] || "",
+  );
+
+  useEffect(() => {
+    if (!tipoServico || !servicos.includes(tipoServico)) {
+      setTipoServico(servicos[0] || "");
+    }
+  }, [servicos, tipoServico]);
 
   const portfolioQuery = useQuery({
     queryKey: ["portfolio", trabalhadorId],
@@ -22,10 +39,11 @@ export function PortfolioManager({ trabalhadorId }: { trabalhadorId: string }) {
 
   const addMutation = useMutation({
     mutationFn: async (files: File[]) => {
+      if (!tipoServico) throw new Error("Selecione a especialidade das fotos.");
       const portfolioId = portfolioQuery.data?.portfolioId;
       return portfolioId
-        ? addPortfolioImages(portfolioId, files)
-        : createPortfolio(trabalhadorId, files);
+        ? addPortfolioImages(portfolioId, files, tipoServico)
+        : createPortfolio(trabalhadorId, files, tipoServico);
     },
     onSuccess: (portfolio) => {
       if (inputRef.current) inputRef.current.value = "";
@@ -84,10 +102,34 @@ export function PortfolioManager({ trabalhadorId }: { trabalhadorId: string }) {
         items={result?.items || []}
         isLoading={portfolioQuery.isLoading}
         isAvailable={!unavailable && !portfolioQuery.isError}
+        isDeleting={deleteMutation.isPending}
+        onDelete={(item) => {
+          if (!result?.portfolioId) return;
+          deleteMutation.mutate({
+            portfolioId: result.portfolioId,
+            imageId: item.id,
+          });
+        }}
       />
 
       {!unavailable && !portfolioQuery.isError && (
-        <div>
+        <div className="rounded-2xl border border-primary/10 bg-dark-background/40 p-4 sm:p-5">
+          <div className="mb-4 grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
+            <div className="space-y-2">
+              <label className="text-sm font-semibold text-primary">
+                Pasta do serviço
+              </label>
+              <Select
+                value={tipoServico}
+                onChange={setTipoServico}
+                options={servicos.map((servico) => ({
+                  value: servico,
+                  label: formatTipoServico(servico),
+                }))}
+                placeholder="Escolha a especialidade"
+                ariaLabel="Especialidade das fotos"
+              />
+            </div>
           <input
             ref={inputRef}
             id="portfolio-upload"
@@ -101,36 +143,15 @@ export function PortfolioManager({ trabalhadorId }: { trabalhadorId: string }) {
             type="button"
             variant="outline"
             className="w-full sm:w-auto"
-            disabled={addMutation.isPending}
+            disabled={addMutation.isPending || !tipoServico}
             onClick={() => inputRef.current?.click()}
           >
             {addMutation.isPending ? "Enviando ao Cloudinary..." : "Adicionar fotos"}
           </Button>
+          </div>
           <p className="mt-2 text-xs text-dark-subtle">
-            Você pode selecionar várias imagens de até 10MB cada.
+            As fotos selecionadas ficarão juntas nesta pasta. Até 10MB por imagem.
           </p>
-        </div>
-      )}
-
-      {result?.portfolioId && result.items.length > 0 && (
-        <div className="flex flex-wrap gap-2">
-          {result.items.map((item, index) => (
-            <Button
-              key={item.id}
-              type="button"
-              size="sm"
-              variant="danger"
-              disabled={deleteMutation.isPending}
-              onClick={() =>
-                deleteMutation.mutate({
-                  portfolioId: result.portfolioId!,
-                  imageId: item.id,
-                })
-              }
-            >
-              Remover foto {index + 1}
-            </Button>
-          ))}
         </div>
       )}
     </div>

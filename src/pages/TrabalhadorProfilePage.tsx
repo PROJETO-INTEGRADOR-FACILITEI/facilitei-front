@@ -29,6 +29,7 @@ import { Avatar } from "../components/ui/Avatar";
 import { PortfolioGallery } from "../components/ui/PortfolioGallery";
 import { fetchPortfolio } from "../lib/portfolio";
 import { getErrorMessage } from "../lib/httpError";
+import { Select } from "../components/ui/Select";
 
 type SolicitacaoRequest = {
   clienteId: string;
@@ -342,23 +343,19 @@ export function TrabalhadorProfilePage() {
                       Avaliações ({avaliacoesFiltradas.length})
                     </Typography>
                   </div>
-                  <select
+                  <Select
                     value={filtroAvaliacao}
-                    onChange={(event) =>
-                      setFiltroAvaliacao(
-                        event.target.value as TipoServico | "TODOS",
-                      )
-                    }
-                    className="rounded-lg border border-white/10 bg-dark-background px-3 py-2 text-sm text-white outline-none focus:border-accent"
-                    aria-label="Filtrar avaliações por especialidade"
-                  >
-                    <option value="TODOS">Todas as especialidades</option>
-                    {trabalhador!.servicos.map((servico) => (
-                      <option key={servico} value={servico}>
-                        {formatTipoServico(servico)}
-                      </option>
-                    ))}
-                  </select>
+                    onChange={setFiltroAvaliacao}
+                    options={[
+                      { value: "TODOS", label: "Todas as especialidades" },
+                      ...trabalhador!.servicos.map((servico) => ({
+                        value: servico,
+                        label: formatTipoServico(servico),
+                      })),
+                    ]}
+                    className="w-full sm:w-64"
+                    ariaLabel="Filtrar avaliações por especialidade"
+                  />
                 </div>
 
                 <div className="space-y-6 max-h-[400px] overflow-y-auto pr-2 custom-scrollbar">
@@ -413,19 +410,15 @@ export function TrabalhadorProfilePage() {
             <label className="block text-sm font-medium text-primary mb-2">
               Tipo de Serviço
             </label>
-            <select
+            <Select
               value={selectedServico}
-              onChange={(e) =>
-                setSelectedServico(e.target.value as TipoServico)
-              }
-              className="w-full bg-dark-background border border-primary/30 rounded-lg p-3 text-white focus:border-accent outline-none"
-            >
-              {trabalhador!.servicos.map((s) => (
-                <option key={s} value={s}>
-                  {s.replace(/_/g, " ")}
-                </option>
-              ))}
-            </select>
+              onChange={setSelectedServico}
+              options={trabalhador!.servicos.map((servico) => ({
+                value: servico,
+                label: formatTipoServico(servico),
+              }))}
+              ariaLabel="Tipo de serviço"
+            />
           </div>
 
           <Textarea

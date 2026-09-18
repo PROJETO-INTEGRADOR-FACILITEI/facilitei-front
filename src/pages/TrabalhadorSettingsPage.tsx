@@ -8,12 +8,13 @@ import { Textarea } from "../components/ui/Textarea"; // <--- Importado
 import { Button } from "../components/ui/Button";
 import { ImageUpload } from "../components/ui/ImageUpload";
 import type { Trabalhador, TipoServico } from "../types/api";
-import { allServicosList } from "../types/api";
+import { allServicosList, formatTipoServico } from "../types/api";
 import { motion } from "framer-motion";
 import { toast } from "react-hot-toast";
 import { api } from "../lib/api";
 import { PortfolioManager } from "../components/ui/PortfolioManager";
 import { getErrorMessage } from "../lib/httpError";
+import { Select } from "../components/ui/Select";
 
 export function TrabalhadorSettingsPage() {
   const { user, login } = useAuthStore();
@@ -211,22 +212,20 @@ export function TrabalhadorSettingsPage() {
                 >
                   Destaque Principal
                 </Typography>
-                <select
+                <Select
                   value={formData.servicoPrincipal}
-                  onChange={(e) =>
+                  onChange={(value) =>
                     setFormData({
                       ...formData,
-                      servicoPrincipal: e.target.value as TipoServico,
+                      servicoPrincipal: value,
                     })
                   }
-                  className="w-full bg-dark-surface border border-white/20 rounded-xl p-3 text-white focus:border-accent outline-none"
-                >
-                  {formData.servicos.map((s) => (
-                    <option key={s} value={s}>
-                      {s.replace(/_/g, " ")}
-                    </option>
-                  ))}
-                </select>
+                  options={formData.servicos.map((servico) => ({
+                    value: servico,
+                    label: formatTipoServico(servico),
+                  }))}
+                  ariaLabel="Serviço principal"
+                />
               </div>
             )}
 
@@ -237,7 +236,10 @@ export function TrabalhadorSettingsPage() {
               >
                 Portfólio de trabalhos
               </Typography>
-              <PortfolioManager trabalhadorId={String(formData.id)} />
+              <PortfolioManager
+                trabalhadorId={String(formData.id)}
+                servicos={formData.servicos}
+              />
             </div>
 
             <div className="pt-4">

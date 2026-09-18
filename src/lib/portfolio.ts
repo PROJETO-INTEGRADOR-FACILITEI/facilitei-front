@@ -1,5 +1,5 @@
 import axios from "axios";
-import type { PortfolioItem } from "../types/api";
+import type { PortfolioItem, TipoServico } from "../types/api";
 import { api, del, get } from "./api";
 
 type PortfolioApiResponse = {
@@ -8,6 +8,7 @@ type PortfolioApiResponse = {
   imagens?: Array<{
     id: number | string;
     url: string;
+    tipoServico?: TipoServico | null;
   }>;
 };
 
@@ -24,12 +25,18 @@ const normalizePortfolio = (data: PortfolioApiResponse): PortfolioResult => ({
     id: String(imagem.id),
     trabalhadorId: String(data.trabalhadorId),
     url: imagem.url,
+    tipoServico: imagem.tipoServico || undefined,
   })),
 });
 
-const createFormData = (files: File[], trabalhadorId?: string) => {
+const createFormData = (
+  files: File[],
+  tipoServico: TipoServico,
+  trabalhadorId?: string,
+) => {
   const formData = new FormData();
   if (trabalhadorId) formData.append("trabalhadorId", trabalhadorId);
+  formData.append("tipoServico", tipoServico);
   files.forEach((file) => formData.append("imagens", file));
   return formData;
 };
@@ -56,10 +63,11 @@ export async function fetchPortfolio(
 export async function createPortfolio(
   trabalhadorId: string,
   files: File[],
+  tipoServico: TipoServico,
 ): Promise<PortfolioResult> {
   const { data } = await api.post<PortfolioApiResponse>(
     "/portfolios",
-    createFormData(files, trabalhadorId),
+    createFormData(files, tipoServico, trabalhadorId),
     { headers: { "Content-Type": "multipart/form-data" } },
   );
   return normalizePortfolio(data);
@@ -68,10 +76,11 @@ export async function createPortfolio(
 export async function addPortfolioImages(
   portfolioId: string,
   files: File[],
+  tipoServico: TipoServico,
 ): Promise<PortfolioResult> {
   const { data } = await api.post<PortfolioApiResponse>(
     `/portfolios/${portfolioId}/imagens`,
-    createFormData(files),
+    createFormData(files, tipoServico),
     { headers: { "Content-Type": "multipart/form-data" } },
   );
   return normalizePortfolio(data);

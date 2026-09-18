@@ -9,9 +9,14 @@ import { AddressForm } from "./AddressForm";
 import { ImageUpload } from "../ui/ImageUpload";
 import { useAuthStore } from "../../store/useAuthStore";
 import { api, ensureCsrfToken, refreshCsrfToken } from "../../lib/api";
-import { allServicosList, type TipoServico } from "../../types/api";
+import {
+  allServicosList,
+  formatTipoServico,
+  type TipoServico,
+} from "../../types/api";
 import { toast } from "react-hot-toast";
 import { getErrorMessage } from "../../lib/httpError";
+import { Select } from "../ui/Select";
 
 const formatTelefone = (v: string) =>
   v
@@ -277,25 +282,21 @@ export function RegisterTrabalhador() {
                 >
                   Seu Serviço Principal
                 </Typography>
-                <select
+                <Select
                   value={data.servicoPrincipal}
-                  onChange={(e) =>
+                  onChange={(value) =>
                     updateData(
                       "servicoPrincipal",
-                      e.target.value as TipoServico | "",
+                      value,
                     )
                   }
-                  className="w-full bg-dark-background border border-white/10 rounded-xl p-3 text-white focus:border-accent outline-none"
-                >
-                  <option value="" disabled>
-                    Selecione o destaque...
-                  </option>
-                  {data.habilidades.map((s) => (
-                    <option key={s} value={s}>
-                      {s.replace(/_/g, " ")}
-                    </option>
-                  ))}
-                </select>
+                  options={data.habilidades.map((servico) => ({
+                    value: servico,
+                    label: formatTipoServico(servico),
+                  }))}
+                  placeholder="Selecione o destaque..."
+                  ariaLabel="Serviço principal"
+                />
               </div>
 
               <Input
