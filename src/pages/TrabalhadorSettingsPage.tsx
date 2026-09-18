@@ -24,7 +24,7 @@ export function TrabalhadorSettingsPage() {
       if (user?.id) {
         try {
           const { data } = await api.get<Trabalhador>(
-            "/trabalhadores/me"
+            `/trabalhadores/buscarPorId/${user.id}`
           );
           setFormData({ ...data, servicos: data.servicos || [] });
         } catch {
