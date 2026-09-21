@@ -20,8 +20,8 @@ export function ResetPasswordPage() {
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
 
-    if (novaSenha.length < 6) {
-      toast.error("A senha precisa ter pelo menos 6 caracteres.");
+    if (novaSenha.length < 12) {
+      toast.error("A senha precisa ter pelo menos 12 caracteres.");
       return;
     }
     if (novaSenha !== confirmacao) {
@@ -62,7 +62,7 @@ export function ResetPasswordPage() {
             Criar nova senha
           </Typography>
           <p className="mb-8 text-dark-subtle">
-            Escolha uma senha com no mínimo 6 caracteres.
+            Escolha uma senha com no mínimo 12 caracteres.
           </p>
 
           {!token ? (
@@ -84,7 +84,7 @@ export function ResetPasswordPage() {
                 name="novaSenha"
                 type="password"
                 autoComplete="new-password"
-                minLength={6}
+                minLength={12}
                 value={novaSenha}
                 onChange={(event) => setNovaSenha(event.target.value)}
                 required
@@ -94,7 +94,7 @@ export function ResetPasswordPage() {
                 name="confirmacao"
                 type="password"
                 autoComplete="new-password"
-                minLength={6}
+                minLength={12}
                 value={confirmacao}
                 onChange={(event) => setConfirmacao(event.target.value)}
                 required

@@ -13,7 +13,6 @@ export const api = axios.create({
 });
 
 let csrfRequest: Promise<void> | null = null;
-let csrfAvailable: boolean | null = null;
 
 export const isOptionalAuthEndpointUnavailable = (error: unknown): boolean => {
   if (!axios.isAxiosError(error)) return false;
@@ -21,29 +20,21 @@ export const isOptionalAuthEndpointUnavailable = (error: unknown): boolean => {
 };
 
 export const ensureCsrfToken = (): Promise<void> => {
-  if (csrfAvailable === false) return Promise.resolve();
-
   if (!csrfRequest) {
-    csrfRequest = api
+    const request = api
       .get('/auth/csrf')
-      .then(() => {
-        csrfAvailable = true;
-      })
+      .then(() => undefined)
       .catch((error) => {
         csrfRequest = null;
-        if (isOptionalAuthEndpointUnavailable(error)) {
-          csrfAvailable = false;
-          return;
-        }
         throw error;
       });
+    csrfRequest = request;
   }
   return csrfRequest;
 };
 
 export const refreshCsrfToken = async (): Promise<void> => {
   csrfRequest = null;
-  if (csrfAvailable === false) return;
   await ensureCsrfToken();
 };
 

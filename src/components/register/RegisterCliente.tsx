@@ -80,7 +80,7 @@ export function RegisterCliente() {
       login({ ...session.user, role: session.role });
       await refreshCsrfToken();
       toast.success("Conta criada! Bem-vindo.");
-      navigate("/dashboard");
+      navigate("/painel");
     } catch (error: unknown) {
       toast.error(getErrorMessage(error, "Erro ao cadastrar."));
     } finally {
