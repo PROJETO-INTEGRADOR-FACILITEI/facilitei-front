@@ -74,7 +74,7 @@ export function AboutPage() {
                 {
                   icon: CheckCircleIcon,
                   title: "Confiança",
-                  desc: "Profissionais verificados.",
+                  desc: "Perfis, portfólios e avaliações da comunidade.",
                 },
                 {
                   icon: StarIcon,
