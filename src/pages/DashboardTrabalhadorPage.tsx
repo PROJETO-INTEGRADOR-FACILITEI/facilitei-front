@@ -151,7 +151,7 @@ export function DashboardTrabalhadorPage() {
   const handleAccept = async (solicitacao: SolicitacaoServico) => {
     if (assinatura?.cobrancaHabilitada && !assinatura.ativa) {
       toast.error("Ative sua assinatura para aceitar novos serviços.");
-      navigate("/dashboard/assinatura");
+      navigate("/painel/assinatura");
       return;
     }
     setIsMutating(true);
@@ -237,7 +237,7 @@ export function DashboardTrabalhadorPage() {
                 O pagamento mensal é processado com segurança pela AbacatePay.
               </p>
             </div>
-            <Button className="shrink-0" variant="secondary" onClick={() => navigate("/dashboard/assinatura") }>
+            <Button className="shrink-0" variant="secondary" onClick={() => navigate("/painel/assinatura") }>
               Ver assinatura
             </Button>
           </Card>
@@ -421,7 +421,7 @@ export function DashboardTrabalhadorPage() {
                     <Button
                       size="sm"
                       variant="outline"
-                      onClick={() => navigate(`/dashboard/chat/${servico.id}`)}
+                      onClick={() => navigate(`/painel/chat/${servico.id}`)}
                     >
                       <ChatBubbleLeftRightIcon className="w-4 h-4" /> Chat
                     </Button>

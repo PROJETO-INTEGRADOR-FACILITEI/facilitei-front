@@ -53,9 +53,15 @@ const fetchAvaliacoesTrabalhador = async (
   }
 };
 
-export function TrabalhadorProfilePage() {
+type TrabalhadorProfilePageProps = {
+  profileId?: string;
+};
+
+export function TrabalhadorProfilePage({
+  profileId,
+}: TrabalhadorProfilePageProps = {}) {
   const { id } = useParams<{ id: string }>();
-  const trabalhadorId = id || "0";
+  const trabalhadorId = profileId || id || "0";
   const { user, isAuthenticated } = useAuthStore();
   const navigate = useNavigate();
   const location = useLocation();
@@ -75,7 +81,7 @@ export function TrabalhadorProfilePage() {
   } = useQuery<Trabalhador>({
     queryKey: ["trabalhador", trabalhadorId],
     queryFn: () => fetchTrabalhadorById(trabalhadorId),
-    enabled: !!id,
+    enabled: trabalhadorId !== "0",
   });
 
   const { data: avaliacoes, isLoading: isLoadingAvaliacoes } = useQuery({
@@ -212,7 +218,7 @@ export function TrabalhadorProfilePage() {
                   variant="outline"
                   size="lg"
                   className="w-full mt-8 border-white/20 hover:bg-white/5 text-white"
-                  onClick={() => navigate("/dashboard/configuracoes")}
+                  onClick={() => navigate("/painel/configuracoes")}
                 >
                   <CogIcon className="w-5 h-5 mr-2" /> Editar Perfil
                 </Button>

@@ -31,7 +31,7 @@ export function LoginPage() {
         login({ ...data.user, role: data.role });
         await refreshCsrfToken();
         toast.success("Login efetuado com sucesso!");
-        navigate(redirectTo || "/dashboard", { replace: true });
+        navigate(redirectTo || "/painel", { replace: true });
       }
     } catch (error: unknown) {
       toast.error(getErrorMessage(error, "Erro ao conectar com o servidor."));

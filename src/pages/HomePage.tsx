@@ -26,7 +26,7 @@ const steps = [
 
 export function HomePage() {
   const navigate = useNavigate();
-  const { isAuthenticated } = useAuthStore();
+  const { user } = useAuthStore();
 
   return (
     <div className="space-y-24 pb-8 sm:space-y-32">
@@ -45,15 +45,15 @@ export function HomePage() {
               Encontre profissionais confiáveis da sua região para tirar planos do papel — sem indicação duvidosa e sem perder tempo.
             </motion.p>
             <motion.div variants={fadeUp} className="mt-9 flex flex-col gap-3 sm:flex-row">
-              <Link to="/dashboard/solicitar" className="block w-full sm:w-auto">
+              <Link to="/profissionais" className="block w-full sm:w-auto">
                 <Button variant="secondary" size="lg" className="w-full px-7 sm:w-auto">Encontrar profissional <span aria-hidden>→</span></Button>
               </Link>
-              <Button variant="outline" size="lg" onClick={() => navigate(isAuthenticated ? "/dashboard" : "/cadastro")} className="w-full !border-[#F5F1E8]/30 !text-[#F5F1E8] hover:!border-[#F5F1E8]/60 hover:bg-[#F5F1E8]/10 sm:w-auto">
+              <Button variant="outline" size="lg" onClick={() => navigate(user?.role === "trabalhador" ? "/painel" : "/cadastro")} className="w-full !border-[#F5F1E8]/30 !text-[#F5F1E8] hover:!border-[#F5F1E8]/60 hover:bg-[#F5F1E8]/10 sm:w-auto">
                 Quero oferecer serviços
               </Button>
             </motion.div>
             <motion.div variants={fadeUp} className="mt-10 flex flex-wrap gap-x-6 gap-y-3 text-sm text-[#F5F1E8]/65">
-              {["Cadastro gratuito", "Perfis verificados", "Avaliações reais"].map((item) => (
+              {["Cadastro gratuito", "Perfis detalhados", "Avaliações reais"].map((item) => (
                 <span key={item} className="flex items-center gap-2"><span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#C7F36B] text-[#173D36]"><CheckIcon className="h-3 w-3 stroke-[3]" /></span>{item}</span>
               ))}
             </motion.div>
@@ -65,7 +65,7 @@ export function HomePage() {
               <img src="/avatars/trabalhador-2.png" alt="Profissional de reformas sorrindo" className="aspect-[4/4.45] w-full object-cover object-[55%_center]" />
               <div className="absolute inset-x-4 bottom-4 rounded-2xl bg-white/95 p-4 text-[#173D36] shadow-xl backdrop-blur sm:inset-x-6 sm:bottom-6">
                 <div className="flex items-center justify-between gap-3">
-                  <div><p className="font-display text-base font-bold">Profissional verificado</p><p className="mt-1 text-xs text-[#536B64]">Documentos e avaliações conferidos</p></div>
+                  <div><p className="font-display text-base font-bold">Escolha com mais contexto</p><p className="mt-1 text-xs text-[#536B64]">Veja portfólio, especialidades e avaliações</p></div>
                   <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#C7F36B]"><CheckIcon className="h-5 w-5 stroke-[2.5]" /></div>
                 </div>
               </div>
@@ -83,11 +83,11 @@ export function HomePage() {
             <p className="mb-3 text-xs font-extrabold uppercase tracking-[0.18em] text-primary">Comece por aqui</p>
             <h2 className="balance font-display text-3xl font-extrabold tracking-[-0.045em] text-dark-text sm:text-5xl">O que você quer resolver hoje?</h2>
           </div>
-          <Link to="/dashboard" className="text-sm font-bold text-primary hover:underline">Ver todas as categorias →</Link>
+          <Link to="/profissionais" className="text-sm font-bold text-primary hover:underline">Ver todas as categorias →</Link>
         </div>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {categories.map(({ label, icon: Icon, tone }, index) => (
-            <motion.button key={label} type="button" onClick={() => navigate("/dashboard/solicitar")} initial={{ opacity: 0, y: 15 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: index * 0.06 }} whileHover={{ y: -6 }} className="group rounded-[1.5rem] border border-primary/10 bg-dark-surface p-5 text-left shadow-soft transition-colors hover:border-primary/30">
+            <motion.button key={label} type="button" onClick={() => navigate("/profissionais")} initial={{ opacity: 0, y: 15 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: index * 0.06 }} whileHover={{ y: -6 }} className="group rounded-[1.5rem] border border-primary/10 bg-dark-surface p-5 text-left shadow-soft transition-colors hover:border-primary/30">
               <span className={`mb-8 flex h-12 w-12 items-center justify-center rounded-2xl ${tone} text-[#173D36]`}><Icon className="h-6 w-6" /></span>
               <span className="flex items-center justify-between gap-3 font-display text-base font-bold text-dark-text">{label}<span className="text-primary transition-transform group-hover:translate-x-1">→</span></span>
             </motion.button>
@@ -113,7 +113,7 @@ export function HomePage() {
               </div>
             ))}
           </div>
-          <Link to="/dashboard/solicitar" className="mt-5"><Button>Publicar um pedido <span aria-hidden>→</span></Button></Link>
+          <Link to="/profissionais" className="mt-5"><Button>Encontrar profissional <span aria-hidden>→</span></Button></Link>
         </div>
       </section>
 

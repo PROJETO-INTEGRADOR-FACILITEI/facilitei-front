@@ -77,7 +77,7 @@ export function AssinaturaPrestadorPage() {
   });
 
   if (user?.role !== "trabalhador") {
-    return <Navigate to="/dashboard" replace />;
+    return <Navigate to="/painel" replace />;
   }
 
   if (assinaturaQuery.isLoading) {
@@ -130,7 +130,7 @@ export function AssinaturaPrestadorPage() {
           <p className="mt-3 text-dark-subtle">
             O plano ainda não foi habilitado pelo Facilitei. Sua conta continua disponível enquanto isso.
           </p>
-          <Link to="/dashboard"><Button className="mt-6" variant="outline">Voltar ao painel</Button></Link>
+          <Link to="/painel"><Button className="mt-6" variant="outline">Voltar ao painel</Button></Link>
         </Card>
       ) : (
         <Card className="overflow-hidden border-accent/30">
@@ -189,7 +189,7 @@ export function AssinaturaPrestadorPage() {
                   )}
                 </>
               )}
-              <Link to="/dashboard" className="mt-5 text-center text-sm font-semibold text-primary hover:underline">
+              <Link to="/painel" className="mt-5 text-center text-sm font-semibold text-primary hover:underline">
                 Voltar ao painel
               </Link>
             </div>

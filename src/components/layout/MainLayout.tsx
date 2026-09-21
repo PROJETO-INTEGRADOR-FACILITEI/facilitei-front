@@ -4,7 +4,7 @@ import { Header } from "./Header";
 
 export function MainLayout() {
   const { pathname } = useLocation();
-  const showFooter = !pathname.startsWith("/dashboard");
+  const showFooter = !pathname.startsWith("/painel");
 
   return (
     <div className="flex min-h-screen flex-col">

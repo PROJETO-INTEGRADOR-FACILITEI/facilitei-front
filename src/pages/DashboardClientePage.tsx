@@ -195,7 +195,7 @@ export function DashboardClientePage() {
               <Button
                 variant="outline"
                 size="md"
-                onClick={() => navigate("/dashboard/configuracoes")}
+                onClick={() => navigate("/painel/configuracoes")}
               >
                 <CogIcon className="w-6 h-6" />
               </Button>
@@ -204,7 +204,7 @@ export function DashboardClientePage() {
               variant="secondary"
               size="lg"
               className="w-full shadow-glow-accent sm:w-auto"
-              onClick={() => navigate("/dashboard/solicitar")}
+              onClick={() => navigate("/profissionais")}
             >
               {isAuthenticated ? "Novo Pedido +" : "Explorar Profissionais"}
             </Button>
@@ -288,7 +288,7 @@ export function DashboardClientePage() {
                                 variant="primary"
                                 className="w-full"
                                 onClick={() =>
-                                  navigate(`/dashboard/chat/${servico.id}`)
+                                  navigate(`/painel/chat/${servico.id}`)
                                 }
                               >
                                 Abrir Chat

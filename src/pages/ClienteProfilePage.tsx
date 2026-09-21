@@ -45,9 +45,15 @@ const fetchAvaliacoesCliente = async (
   }
 };
 
-export function ClienteProfilePage() {
+type ClienteProfilePageProps = {
+  profileId?: string;
+};
+
+export function ClienteProfilePage({
+  profileId,
+}: ClienteProfilePageProps = {}) {
   const { id } = useParams<{ id: string }>();
-  const clienteId = id || "0";
+  const clienteId = profileId || id || "0";
   const { user } = useAuthStore();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -59,7 +65,7 @@ export function ClienteProfilePage() {
   } = useQuery<Cliente>({
     queryKey: ["cliente", clienteId],
     queryFn: () => fetchClienteById(clienteId),
-    enabled: !!clienteId,
+    enabled: clienteId !== "0",
   });
 
   const { data: avaliacoes } = useQuery({
@@ -128,7 +134,7 @@ export function ClienteProfilePage() {
                   variant="outline"
                   size="md"
                   className="w-full border-white/20 hover:bg-white/5"
-                  onClick={() => navigate("/dashboard/configuracoes")}
+                  onClick={() => navigate("/painel/configuracoes")}
                 >
                   <CogIcon className="w-5 h-5 mr-2" /> Editar Perfil
                 </Button>

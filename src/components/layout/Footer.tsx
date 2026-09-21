@@ -8,12 +8,12 @@ export function Footer() {
         <div className="grid gap-10 border-b border-[#F5F1E8]/15 pb-12 md:grid-cols-[1.5fr_1fr_1fr]">
           <div>
             <Logo inverted />
-            <p className="mt-5 max-w-sm text-sm leading-7 text-[#F5F1E8]/65">Gente boa encontra gente boa. A plataforma que aproxima você de profissionais locais verificados.</p>
+            <p className="mt-5 max-w-sm text-sm leading-7 text-[#F5F1E8]/65">Gente boa encontra gente boa. A plataforma que aproxima você de profissionais locais avaliados pela comunidade.</p>
           </div>
           <div>
             <p className="mb-4 text-xs font-bold uppercase tracking-[0.18em] text-[#C7F36B]">Facilitei</p>
             <div className="flex flex-col gap-3 text-sm text-[#F5F1E8]/75">
-              <Link to="/dashboard" className="hover:text-[#F5F1E8]">Encontrar profissional</Link>
+              <Link to="/profissionais" className="hover:text-[#F5F1E8]">Encontrar profissional</Link>
               <Link to="/cadastro" className="hover:text-[#F5F1E8]">Quero trabalhar</Link>
               <Link to="/about" className="hover:text-[#F5F1E8]">Como funciona</Link>
             </div>
