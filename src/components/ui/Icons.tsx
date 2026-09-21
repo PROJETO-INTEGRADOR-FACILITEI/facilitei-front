@@ -360,3 +360,43 @@ export function TrashIcon(props: ComponentProps<"svg">) {
     </svg>
   );
 }
+
+export function DashboardIcon(props: ComponentProps<"svg">) {
+  return (
+    <svg viewBox="0 0 24 24" {...props} className={`${iconBase} ${props.className ?? ""}`}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M4 4h6v6H4V4Zm10 0h6v10h-6V4ZM4 14h6v6H4v-6Zm10 4h6v2h-6v-2Z" />
+    </svg>
+  );
+}
+
+export function SearchIcon(props: ComponentProps<"svg">) {
+  return (
+    <svg viewBox="0 0 24 24" {...props} className={`${iconBase} ${props.className ?? ""}`}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="m20 20-4.4-4.4m2.4-5.1a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0Z" />
+    </svg>
+  );
+}
+
+export function UserIcon(props: ComponentProps<"svg">) {
+  return (
+    <svg viewBox="0 0 24 24" {...props} className={`${iconBase} ${props.className ?? ""}`}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 7.5a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.5 21a7.5 7.5 0 0 1 15 0" />
+    </svg>
+  );
+}
+
+export function CreditCardIcon(props: ComponentProps<"svg">) {
+  return (
+    <svg viewBox="0 0 24 24" {...props} className={`${iconBase} ${props.className ?? ""}`}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M3 7.5h18m-16.5-3h15A1.5 1.5 0 0 1 21 6v12a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18V6a1.5 1.5 0 0 1 1.5-1.5ZM6.75 15h3" />
+    </svg>
+  );
+}
+
+export function SlidersIcon(props: ComponentProps<"svg">) {
+  return (
+    <svg viewBox="0 0 24 24" {...props} className={`${iconBase} ${props.className ?? ""}`}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h10m4 0h2M4 12h2m4 0h10M4 18h7m4 0h5M14 4v4M6 10v4m5 2v4" />
+    </svg>
+  );
+}

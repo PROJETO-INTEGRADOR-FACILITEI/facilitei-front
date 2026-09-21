@@ -24,9 +24,9 @@ const variants: Record<ButtonVariant, string> = {
 };
 
 const sizes: Record<ButtonSize, string> = {
-  sm: "px-3 py-1.5 text-sm",
-  md: "px-6 py-3 text-base",
-  lg: "px-8 py-4 text-lg",
+  sm: "min-h-11 px-4 py-2 text-sm",
+  md: "min-h-12 px-5 py-3 text-sm sm:px-6 sm:text-base",
+  lg: "min-h-12 px-6 py-3.5 text-base sm:px-8 sm:py-4 sm:text-lg",
 };
 
 export function Button({
@@ -41,7 +41,7 @@ export function Button({
       whileHover={{ scale: 1.02, y: -1 }}
       whileTap={{ scale: 0.96 }}
       className={`
-        relative inline-flex items-center justify-center gap-2 rounded-full font-bold transition-all duration-200
+        relative inline-flex touch-manipulation items-center justify-center gap-2 rounded-full font-bold transition-all duration-200
         focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-dark-background focus:ring-accent
         disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100
         ${variants[variant]} ${sizes[size]} ${className}

@@ -221,7 +221,7 @@ export function DashboardTrabalhadorPage() {
       variants={containerVariants}
       initial="hidden"
       animate="visible"
-      className="space-y-10"
+      className="space-y-6 sm:space-y-8 lg:space-y-10"
     >
       {assinatura?.cobrancaHabilitada && !assinatura.ativa && (
         <motion.div variants={itemVariants}>
@@ -245,7 +245,7 @@ export function DashboardTrabalhadorPage() {
       )}
 
       {/* Header e KPIs omitidos para brevidade, mantidos iguais */}
-      <div className="flex flex-col lg:flex-row gap-6">
+      <div className="flex flex-col gap-4 sm:gap-6 lg:flex-row">
         <motion.div variants={itemVariants} className="flex-1">
           <Card className="relative h-full overflow-hidden border-l-4 border-l-accent bg-gradient-to-br from-dark-surface to-dark-surface_hover p-5 sm:p-8">
             <div className="absolute top-0 right-0 p-4 opacity-10">
@@ -305,7 +305,7 @@ export function DashboardTrabalhadorPage() {
         </motion.div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:gap-8">
         {/* Solicitações */}
         <section className="lg:col-span-2 space-y-6">
           <motion.div

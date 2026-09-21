@@ -39,11 +39,7 @@
   body {
     @apply overflow-x-hidden bg-dark-background font-sans text-dark-text antialiased;
     min-width: 320px;
-    background-image:
-      radial-gradient(circle at 8% 5%, rgb(var(--color-primary) / 0.08), transparent 24rem),
-      linear-gradient(rgb(var(--color-text) / 0.035) 1px, transparent 1px),
-      linear-gradient(90deg, rgb(var(--color-text) / 0.035) 1px, transparent 1px);
-    background-size: auto, 40px 40px, 40px 40px;
+    background-image: radial-gradient(circle at 8% 5%, rgb(var(--color-primary) / 0.08), transparent 24rem);
     transition: background-color 200ms ease, color 200ms ease;
   }
 
@@ -52,12 +48,26 @@
   ::-webkit-scrollbar-track { background: rgb(var(--color-background)); }
   ::-webkit-scrollbar-thumb { border: 3px solid rgb(var(--color-background)); border-radius: 999px; background: rgb(var(--color-subtle) / 0.55); }
   button, a { -webkit-tap-highlight-color: transparent; }
+  button, input, select, textarea { font: inherit; }
 }
 
 @layer utilities {
   .balance { text-wrap: balance; }
   .text-outline { -webkit-text-stroke: 1px rgb(var(--color-text) / 0.25); color: transparent; }
   .paper-noise { background-image: radial-gradient(rgb(var(--color-text) / 0.09) 0.65px, transparent 0.65px); background-size: 7px 7px; }
+  .safe-bottom { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+}
+
+@media (min-width: 768px) {
+  body {
+    background-image:
+      radial-gradient(circle at 8% 5%, rgb(var(--color-primary) / 0.08), transparent 24rem),
+      linear-gradient(rgb(var(--color-text) / 0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(var(--color-text) / 0.025) 1px, transparent 1px);
+    background-size: auto, 48px 48px, 48px 48px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

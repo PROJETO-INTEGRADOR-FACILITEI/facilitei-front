@@ -168,10 +168,10 @@ export function DashboardClientePage() {
         variants={containerVariants}
         initial="hidden"
         animate="visible"
-        className="space-y-10"
+        className="space-y-6 sm:space-y-8 lg:space-y-10"
       >
         {/* HEADER */}
-        <div className="flex flex-col items-stretch justify-between border-b border-white/10 pb-6 md:flex-row md:items-end">
+        <div className="flex flex-col items-stretch justify-between gap-4 border-b border-primary/10 pb-5 md:flex-row md:items-end md:gap-6 md:pb-6">
           <motion.div variants={itemVariants}>
             <Typography
               as="h1"
@@ -189,7 +189,7 @@ export function DashboardClientePage() {
           </motion.div>
           <motion.div
             variants={itemVariants}
-            className="mt-4 flex w-full flex-col gap-3 sm:flex-row md:mt-0 md:w-auto"
+            className="flex w-full flex-col gap-2 min-[380px]:flex-row md:w-auto md:gap-3"
           >
             {isAuthenticated && (
               <Button
@@ -212,7 +212,7 @@ export function DashboardClientePage() {
         </div>
 
         {/* DASHBOARD CONTENT */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:gap-8">
           {isAuthenticated ? (
             <section className="lg:col-span-2 space-y-6">
               <motion.div

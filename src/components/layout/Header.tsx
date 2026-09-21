@@ -71,11 +71,11 @@ export function Header() {
       <header
         className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
           isScrolled || isPanelArea
-            ? "border-b border-primary/10 bg-dark-background/90 py-3 shadow-sm backdrop-blur-xl"
-            : "py-5"
+            ? "border-b border-primary/10 bg-dark-background/92 py-2.5 shadow-sm backdrop-blur-xl sm:py-3"
+            : "border-b border-primary/10 bg-dark-background/92 py-2.5 backdrop-blur-xl sm:py-3 lg:border-transparent lg:bg-transparent lg:py-5 lg:backdrop-blur-none"
         }`}
       >
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 sm:px-8">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <Logo />
             {isPanelArea && (
@@ -157,7 +157,7 @@ export function Header() {
             type="button"
             onClick={() => setIsMenuOpen(true)}
             aria-label="Abrir menu"
-            className="flex h-11 w-11 items-center justify-center rounded-full border border-primary/15 bg-dark-surface text-dark-text lg:hidden"
+            className="flex h-11 w-11 touch-manipulation items-center justify-center rounded-2xl border border-primary/15 bg-dark-surface text-dark-text shadow-sm lg:hidden"
           >
             <MenuIcon className="h-6 w-6" />
           </button>
@@ -170,9 +170,18 @@ export function Header() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[60] bg-[#102D27] p-5 text-[#F5F1E8]"
+            onClick={() => setIsMenuOpen(false)}
+            className="fixed inset-0 z-[60] flex items-end bg-black/45 text-[#F5F1E8] backdrop-blur-sm lg:hidden"
           >
-            <div className="mx-auto flex h-full max-w-7xl flex-col">
+            <motion.div
+              initial={{ y: "100%" }}
+              animate={{ y: 0 }}
+              exit={{ y: "100%" }}
+              transition={{ type: "spring", damping: 28, stiffness: 320 }}
+              onClick={(event) => event.stopPropagation()}
+              className="safe-bottom flex max-h-[88dvh] w-full flex-col rounded-t-[2rem] bg-[#102D27] px-5 pb-4 pt-3 shadow-2xl"
+            >
+              <div className="mx-auto mb-4 h-1.5 w-12 rounded-full bg-[#F5F1E8]/20" />
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <Logo inverted />
@@ -193,7 +202,7 @@ export function Header() {
               </div>
 
               <nav
-                className="my-auto flex flex-col"
+                className="my-5 flex flex-col overflow-y-auto"
                 aria-label={isPanelArea ? "Navegação do painel" : "Navegação principal"}
               >
                 {navigationLinks.map((link, index) => (
@@ -206,7 +215,7 @@ export function Header() {
                     <Link
                       to={link.to}
                       onClick={() => setIsMenuOpen(false)}
-                      className="flex items-center justify-between border-b border-[#F5F1E8]/15 py-5 font-display text-3xl font-bold tracking-tight"
+                      className="flex min-h-14 items-center justify-between border-b border-[#F5F1E8]/15 py-3.5 font-display text-2xl font-bold tracking-tight"
                     >
                       {link.label}
                       <ArrowUpRightIcon className="h-6 w-6 text-[#C7F36B]" />
@@ -264,7 +273,7 @@ export function Header() {
                   )}
                 </div>
               </div>
-            </div>
+            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>

@@ -20,7 +20,7 @@ export function Card({ children, className = "", ...props }: CardProps) {
       
       className={`
         bg-dark-surface/90
-        rounded-[1.5rem]
+        rounded-[1.25rem] sm:rounded-[1.5rem]
         border border-primary/15
         transition-all duration-300
         shadow-soft
