@@ -86,6 +86,29 @@ Serviços disponíveis:
   * Swagger da API: `http://localhost:8081/swagger-ui/index.html`
   * Caixa de e-mail local (Mailpit): `http://localhost:8025`
 
+### Configurar notificações push
+
+O sino do painel e as notificações internas funcionam para todos os usuários
+autenticados. Para também receber avisos com o PWA fechado, copie `.env.example`
+para `.env` e configure um par VAPID exclusivo do ambiente:
+
+```bash
+npx web-push generate-vapid-keys
+```
+
+Preencha `WEB_PUSH_PUBLIC_KEY`, `WEB_PUSH_PRIVATE_KEY` e `WEB_PUSH_SUBJECT` antes
+de executar o Compose. Nunca versione a chave privada. A permissão do navegador
+é solicitada somente quando o usuário clica em “Ativar notificações”. Em iPhone
+ou iPad, o site precisa estar instalado na tela inicial para usar Web Push.
+
+### Administração e suporte
+
+Defina `APP_ADMIN_EMAILS` no `.env` com uma ou mais contas já cadastradas,
+separadas por vírgula. Após um novo login, essas contas recebem acesso a
+`/admin`, onde podem triar denúncias e disputas, assumir atendimentos, registrar
+notas internas, responder ao usuário e documentar a resolução. Usuários comuns
+abrem e acompanham protocolos em `/painel/suporte`.
+
 Para encerrar os containers preservando os dados do MySQL:
 
 ```bash

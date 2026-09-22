@@ -8,6 +8,8 @@ import { Button } from "../ui/Button";
 import { ArrowUpRightIcon, MenuIcon, XMarkIcon } from "../ui/Icons";
 import { Logo } from "../ui/Logo";
 import { ThemeToggle } from "../theme/ThemeToggle";
+import { NotificationCenter } from "../notifications/NotificationCenter";
+import { disablePushNotifications } from "../../lib/pushNotifications";
 
 type NavigationLink = {
   to: string;
@@ -29,9 +31,18 @@ export function Header() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const isPanelArea = pathname.startsWith("/painel");
+  const isAdminArea = pathname.startsWith("/admin");
   const profilePath = user ? "/painel/perfil" : "/login";
 
   const navigationLinks = useMemo<NavigationLink[]>(() => {
+    if (isAdminArea && user?.admin) {
+      return [
+        { to: "/admin", label: "Visão geral", end: true },
+        { to: "/painel/suporte", label: "Meus atendimentos" },
+        { to: "/painel", label: "Meu painel" },
+      ];
+    }
+
     if (!isPanelArea || !user) return publicLinks;
 
     return [
@@ -40,9 +51,11 @@ export function Header() {
         ? [{ to: "/profissionais", label: "Encontrar profissionais" }]
         : [{ to: "/painel/assinatura", label: "Assinatura" }]),
       { to: profilePath, label: "Meu perfil" },
+      { to: "/painel/suporte", label: "Suporte" },
+      ...(user.admin ? [{ to: "/admin", label: "Admin" }] : []),
       { to: "/painel/configuracoes", label: "Configurações" },
     ];
-  }, [isPanelArea, profilePath, user]);
+  }, [isAdminArea, isPanelArea, profilePath, user]);
 
   useEffect(() => {
     const onScroll = () => setIsScrolled(window.scrollY > 12);
@@ -54,6 +67,7 @@ export function Header() {
 
   const handleLogout = async () => {
     try {
+      await disablePushNotifications().catch(() => undefined);
       await ensureCsrfToken();
       await api.post("/auth/logout");
     } catch {
@@ -70,7 +84,7 @@ export function Header() {
     <>
       <header
         className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
-          isScrolled || isPanelArea
+          isScrolled || isPanelArea || isAdminArea
             ? "border-b border-primary/10 bg-dark-background/92 py-2.5 shadow-sm backdrop-blur-xl sm:py-3"
             : "border-b border-primary/10 bg-dark-background/92 py-2.5 backdrop-blur-xl sm:py-3 lg:border-transparent lg:bg-transparent lg:py-5 lg:backdrop-blur-none"
         }`}
@@ -78,16 +92,16 @@ export function Header() {
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <Logo />
-            {isPanelArea && (
+            {(isPanelArea || isAdminArea) && (
               <span className="rounded-full border border-primary/20 bg-primary/10 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.16em] text-primary">
-                Painel
+                {isAdminArea ? "Admin" : "Painel"}
               </span>
             )}
           </div>
 
           <nav
             className="hidden items-center gap-1 lg:flex"
-            aria-label={isPanelArea ? "Navegação do painel" : "Navegação principal"}
+            aria-label={isPanelArea || isAdminArea ? "Navegação do painel" : "Navegação principal"}
           >
             {navigationLinks.map((link) => (
               <NavLink
@@ -107,10 +121,13 @@ export function Header() {
             ))}
           </nav>
 
-          <div className="hidden items-center gap-2 lg:flex">
-            <ThemeToggle />
-            {isAuthenticated && user ? (
-              <>
+          <div className="flex items-center gap-2">
+            {isAuthenticated && user && <NotificationCenter />}
+
+            <div className="hidden items-center gap-2 lg:flex">
+              <ThemeToggle />
+              {isAuthenticated && user ? (
+                <>
                 {isPanelArea ? (
                   <Button size="sm" variant="ghost" onClick={() => navigate("/")}>
                     Ver site
@@ -140,27 +157,28 @@ export function Header() {
                 <Button size="sm" variant="ghost" onClick={handleLogout}>
                   Sair
                 </Button>
-              </>
-            ) : (
-              <>
+                </>
+              ) : (
+                <>
                 <Button size="sm" variant="ghost" onClick={() => navigate("/login")}>
                   Entrar
                 </Button>
                 <Button size="sm" onClick={() => navigate("/cadastro")}>
                   Criar conta
                 </Button>
-              </>
-            )}
-          </div>
+                </>
+              )}
+            </div>
 
-          <button
-            type="button"
-            onClick={() => setIsMenuOpen(true)}
-            aria-label="Abrir menu"
-            className="flex h-11 w-11 touch-manipulation items-center justify-center rounded-2xl border border-primary/15 bg-dark-surface text-dark-text shadow-sm lg:hidden"
-          >
-            <MenuIcon className="h-6 w-6" />
-          </button>
+            <button
+              type="button"
+              onClick={() => setIsMenuOpen(true)}
+              aria-label="Abrir menu"
+              className="flex h-11 w-11 touch-manipulation items-center justify-center rounded-2xl border border-primary/15 bg-dark-surface text-dark-text shadow-sm lg:hidden"
+            >
+              <MenuIcon className="h-6 w-6" />
+            </button>
+          </div>
         </div>
       </header>
 
@@ -185,9 +203,9 @@ export function Header() {
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <Logo inverted />
-                  {isPanelArea && (
+                  {(isPanelArea || isAdminArea) && (
                     <span className="rounded-full border border-[#C7F36B]/30 bg-[#C7F36B]/10 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#C7F36B]">
-                      Painel
+                      {isAdminArea ? "Admin" : "Painel"}
                     </span>
                   )}
                 </div>
@@ -203,7 +221,7 @@ export function Header() {
 
               <nav
                 className="my-5 flex flex-col overflow-y-auto"
-                aria-label={isPanelArea ? "Navegação do painel" : "Navegação principal"}
+                aria-label={isPanelArea || isAdminArea ? "Navegação do painel" : "Navegação principal"}
               >
                 {navigationLinks.map((link, index) => (
                   <motion.div

@@ -31,9 +31,8 @@ services:
         FROM maven:3.9-amazoncorretto-21 AS build
         WORKDIR /app
         COPY pom.xml .
-        RUN mvn -q -DskipTests dependency:go-offline
         COPY src ./src
-        RUN mvn -q clean package -DskipTests
+        RUN --mount=type=cache,target=/root/.m2 mvn -q clean package -DskipTests
 
         FROM amazoncorretto:21-alpine
         WORKDIR /app
@@ -61,6 +60,10 @@ services:
       SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-false}
       RATE_LIMIT_ENABLED: ${RATE_LIMIT_ENABLED:-true}
       PASSWORD_MIGRATION_ENABLED: ${PASSWORD_MIGRATION_ENABLED:-true}
+      WEB_PUSH_PUBLIC_KEY: ${WEB_PUSH_PUBLIC_KEY:-}
+      WEB_PUSH_PRIVATE_KEY: ${WEB_PUSH_PRIVATE_KEY:-}
+      WEB_PUSH_SUBJECT: ${WEB_PUSH_SUBJECT:-mailto:contato@facilitei.app}
+      APP_ADMIN_EMAILS: ${APP_ADMIN_EMAILS:-}
     ports:
       - "8081:8080"
     depends_on:

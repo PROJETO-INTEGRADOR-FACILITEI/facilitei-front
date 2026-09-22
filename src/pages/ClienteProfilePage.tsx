@@ -139,6 +139,15 @@ export function ClienteProfilePage({
                   <CogIcon className="w-5 h-5 mr-2" /> Editar Perfil
                 </Button>
               )}
+              {user && !isOwner && (
+                <button
+                  type="button"
+                  onClick={() => navigate(`/painel/suporte?novo=denuncia&usuarioId=${clienteId}`)}
+                  className="mt-4 w-full text-center text-xs font-bold text-dark-subtle transition hover:text-status-danger"
+                >
+                  Denunciar este perfil
+                </button>
+              )}
             </Card>
           </motion.div>
 

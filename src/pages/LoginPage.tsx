@@ -28,10 +28,10 @@ export function LoginPage() {
       const { data } = await api.post("/auth/login", { email, senha });
 
       if (data.user && data.role) {
-        login({ ...data.user, role: data.role });
+        login({ ...data.user, role: data.role, admin: Boolean(data.admin) });
         await refreshCsrfToken();
         toast.success("Login efetuado com sucesso!");
-        navigate(redirectTo || "/painel", { replace: true });
+        navigate(redirectTo || (data.admin ? "/admin" : "/painel"), { replace: true });
       }
     } catch (error: unknown) {
       toast.error(getErrorMessage(error, "Erro ao conectar com o servidor."));

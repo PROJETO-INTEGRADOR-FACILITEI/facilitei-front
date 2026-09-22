@@ -400,3 +400,37 @@ export function SlidersIcon(props: ComponentProps<"svg">) {
     </svg>
   );
 }
+
+export function ShieldCheckIcon(props: ComponentProps<"svg">) {
+  return (
+    <svg viewBox="0 0 24 24" {...props} className={`${iconBase} ${props.className ?? ""}`}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M12 3 4.5 6v5.25c0 4.64 3.18 8.72 7.5 9.75 4.32-1.03 7.5-5.11 7.5-9.75V6L12 3Z" />
+      <path strokeLinecap="round" strokeLinejoin="round" d="m8.75 12 2.15 2.15 4.35-4.65" />
+    </svg>
+  );
+}
+
+export function FlagIcon(props: ComponentProps<"svg">) {
+  return (
+    <svg viewBox="0 0 24 24" {...props} className={`${iconBase} ${props.className ?? ""}`}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M5 21V4m0 1h9.25l-.9 2.75L16 10.5H5" />
+    </svg>
+  );
+}
+
+export function InboxIcon(props: ComponentProps<"svg">) {
+  return (
+    <svg viewBox="0 0 24 24" {...props} className={`${iconBase} ${props.className ?? ""}`}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 5.25h15l2.25 9v4.5A2.25 2.25 0 0 1 19.5 21h-15a2.25 2.25 0 0 1-2.25-2.25v-4.5l2.25-9Z" />
+      <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 14.25h5.1a2.25 2.25 0 0 0 2.01 1.25h5.28a2.25 2.25 0 0 0 2.01-1.25h5.1" />
+    </svg>
+  );
+}
+
+export function UsersIcon(props: ComponentProps<"svg">) {
+  return (
+    <svg viewBox="0 0 24 24" {...props} className={`${iconBase} ${props.className ?? ""}`}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 7.5a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.5 21a7.5 7.5 0 0 1 15 0M18 8.25a3 3 0 0 1 0 5.5M20.25 20a5.5 5.5 0 0 0-2.7-4.72" />
+    </svg>
+  );
+}

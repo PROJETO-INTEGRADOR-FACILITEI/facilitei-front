@@ -22,7 +22,7 @@ export function AuthBootstrap({ children }: AuthBootstrapProps) {
         await ensureCsrfToken();
         const { data } = await api.get("/auth/session");
         if (active && data.user && data.role) {
-          login({ ...data.user, role: data.role });
+          login({ ...data.user, role: data.role, admin: Boolean(data.admin) });
         }
       } catch (error) {
         const status = axios.isAxiosError(error) ? error.response?.status : 0;

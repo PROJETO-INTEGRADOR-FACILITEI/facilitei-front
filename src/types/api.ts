@@ -254,3 +254,119 @@ export interface PortfolioItem {
   tipoServico?: TipoServico;
   descricao?: string;
 }
+
+export type NotificationType =
+  | "NEW_REQUEST"
+  | "REQUEST_ACCEPTED"
+  | "REQUEST_DECLINED"
+  | "STATUS_CHANGED"
+  | "APPROVAL_REQUIRED"
+  | "NEW_MESSAGE"
+  | "NEW_SUPPORT_CASE"
+  | "SUPPORT_UPDATE"
+  | "SYSTEM";
+
+export interface AppNotification {
+  id: number;
+  type: NotificationType;
+  title: string;
+  message: string;
+  actionUrl?: string;
+  createdAt: string;
+  read: boolean;
+}
+
+export type SupportCaseType = "DENUNCIA" | "DISPUTA";
+export type SupportCategory =
+  | "COMPORTAMENTO_INADEQUADO"
+  | "FRAUDE_GOLPE"
+  | "NAO_COMPARECIMENTO"
+  | "PAGAMENTO_COBRANCA"
+  | "QUALIDADE_SERVICO"
+  | "SEGURANCA"
+  | "CONTA_ACESSO"
+  | "OUTRO";
+export type SupportStatus =
+  | "ABERTO"
+  | "EM_ANALISE"
+  | "AGUARDANDO_USUARIO"
+  | "RESOLVIDO"
+  | "REJEITADO";
+export type SupportPriority = "BAIXA" | "NORMAL" | "ALTA" | "URGENTE";
+export type SupportEventType =
+  | "CRIADO"
+  | "ATRIBUIDO"
+  | "STATUS_ALTERADO"
+  | "PRIORIDADE_ALTERADA"
+  | "RESPOSTA_ENVIADA"
+  | "NOTA_INTERNA";
+
+export interface SupportCaseSummary {
+  id: number;
+  protocol: string;
+  type: SupportCaseType;
+  category: SupportCategory;
+  status: SupportStatus;
+  priority: SupportPriority;
+  subject: string;
+  serviceId?: number;
+  serviceTitle?: string;
+  reporterId: number;
+  reporterName: string;
+  assignedAdminId?: number;
+  assignedAdminName?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SupportMessage {
+  id: number;
+  authorId: number;
+  authorName: string;
+  admin: boolean;
+  internalNote: boolean;
+  message: string;
+  createdAt: string;
+}
+
+export interface SupportHistory {
+  id: number;
+  eventType: SupportEventType;
+  description: string;
+  actorId: number;
+  actorName: string;
+  createdAt: string;
+}
+
+export interface SupportCaseDetail extends SupportCaseSummary {
+  description: string;
+  reportedUserId?: number;
+  reportedUserName?: string;
+  evidenceUrls: string[];
+  resolution?: string;
+  closedAt?: string;
+  messages: SupportMessage[];
+  history: SupportHistory[];
+}
+
+export interface SupportCasePage {
+  content: SupportCaseSummary[];
+  totalElements: number;
+  totalPages: number;
+  page: number;
+  size: number;
+  first: boolean;
+  last: boolean;
+}
+
+export interface AdminMetrics {
+  users: number;
+  clients: number;
+  workers: number;
+  services: number;
+  openCases: number;
+  openDisputes: number;
+  urgentCases: number;
+  unassignedCases: number;
+  createdLast24Hours: number;
+}
