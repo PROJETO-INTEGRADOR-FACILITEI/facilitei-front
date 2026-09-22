@@ -28,9 +28,16 @@ export function PwaStatus() {
 
     window.addEventListener("online", handleOnline);
     window.addEventListener("offline", handleOffline);
+    const handlePushMessage = (event: MessageEvent) => {
+      if (event.data?.type === "FACILITEI_PUSH_RECEIVED") {
+        window.dispatchEvent(new CustomEvent("facilitei:push", { detail: event.data.payload }));
+      }
+    };
+    navigator.serviceWorker?.addEventListener("message", handlePushMessage);
     return () => {
       window.removeEventListener("online", handleOnline);
       window.removeEventListener("offline", handleOffline);
+      navigator.serviceWorker?.removeEventListener("message", handlePushMessage);
     };
   }, []);
 

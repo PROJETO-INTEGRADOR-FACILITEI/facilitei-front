@@ -8,6 +8,8 @@ import { Button } from "../ui/Button";
 import { ArrowUpRightIcon, MenuIcon, XMarkIcon } from "../ui/Icons";
 import { Logo } from "../ui/Logo";
 import { ThemeToggle } from "../theme/ThemeToggle";
+import { NotificationCenter } from "../notifications/NotificationCenter";
+import { disablePushNotifications } from "../../lib/pushNotifications";
 
 type NavigationLink = {
   to: string;
@@ -54,6 +56,7 @@ export function Header() {
 
   const handleLogout = async () => {
     try {
+      await disablePushNotifications().catch(() => undefined);
       await ensureCsrfToken();
       await api.post("/auth/logout");
     } catch {
@@ -107,10 +110,13 @@ export function Header() {
             ))}
           </nav>
 
-          <div className="hidden items-center gap-2 lg:flex">
-            <ThemeToggle />
-            {isAuthenticated && user ? (
-              <>
+          <div className="flex items-center gap-2">
+            {isAuthenticated && user && <NotificationCenter />}
+
+            <div className="hidden items-center gap-2 lg:flex">
+              <ThemeToggle />
+              {isAuthenticated && user ? (
+                <>
                 {isPanelArea ? (
                   <Button size="sm" variant="ghost" onClick={() => navigate("/")}>
                     Ver site
@@ -140,27 +146,28 @@ export function Header() {
                 <Button size="sm" variant="ghost" onClick={handleLogout}>
                   Sair
                 </Button>
-              </>
-            ) : (
-              <>
+                </>
+              ) : (
+                <>
                 <Button size="sm" variant="ghost" onClick={() => navigate("/login")}>
                   Entrar
                 </Button>
                 <Button size="sm" onClick={() => navigate("/cadastro")}>
                   Criar conta
                 </Button>
-              </>
-            )}
-          </div>
+                </>
+              )}
+            </div>
 
-          <button
-            type="button"
-            onClick={() => setIsMenuOpen(true)}
-            aria-label="Abrir menu"
-            className="flex h-11 w-11 touch-manipulation items-center justify-center rounded-2xl border border-primary/15 bg-dark-surface text-dark-text shadow-sm lg:hidden"
-          >
-            <MenuIcon className="h-6 w-6" />
-          </button>
+            <button
+              type="button"
+              onClick={() => setIsMenuOpen(true)}
+              aria-label="Abrir menu"
+              className="flex h-11 w-11 touch-manipulation items-center justify-center rounded-2xl border border-primary/15 bg-dark-surface text-dark-text shadow-sm lg:hidden"
+            >
+              <MenuIcon className="h-6 w-6" />
+            </button>
+          </div>
         </div>
       </header>
 

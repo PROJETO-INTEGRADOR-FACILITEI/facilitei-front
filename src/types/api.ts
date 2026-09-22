@@ -254,3 +254,22 @@ export interface PortfolioItem {
   tipoServico?: TipoServico;
   descricao?: string;
 }
+
+export type NotificationType =
+  | "NEW_REQUEST"
+  | "REQUEST_ACCEPTED"
+  | "REQUEST_DECLINED"
+  | "STATUS_CHANGED"
+  | "APPROVAL_REQUIRED"
+  | "NEW_MESSAGE"
+  | "SYSTEM";
+
+export interface AppNotification {
+  id: number;
+  type: NotificationType;
+  title: string;
+  message: string;
+  actionUrl?: string;
+  createdAt: string;
+  read: boolean;
+}
