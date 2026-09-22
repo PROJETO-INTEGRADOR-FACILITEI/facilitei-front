@@ -17,6 +17,11 @@ import { SolicitarServicoPage } from "../pages/SolicitarServicoPage";
 import { TrabalhadorProfilePage } from "../pages/TrabalhadorProfilePage";
 import { ProtectedRoute } from "./ProtectedRoute";
 import { LegacyChatRedirect } from "./LegacyChatRedirect";
+import { AdminRoute } from "./AdminRoute";
+import { SupportCenterPage } from "../pages/SupportCenterPage";
+import { SupportCasePage } from "../pages/SupportCasePage";
+import { AdminDashboardPage } from "../pages/AdminDashboardPage";
+import { AdminSupportCasePage } from "../pages/AdminSupportCasePage";
 
 export const router = createBrowserRouter([
   {
@@ -47,6 +52,17 @@ export const router = createBrowserRouter([
           { path: "configuracoes", element: <SettingsRootPage /> },
           { path: "assinatura", element: <AssinaturaPrestadorPage /> },
           { path: "chat/:servicoId", element: <ChatPage /> },
+          { path: "suporte", element: <SupportCenterPage /> },
+          { path: "suporte/:caseId", element: <SupportCasePage /> },
+        ],
+      },
+
+      {
+        path: "admin",
+        element: <AdminRoute />,
+        children: [
+          { index: true, element: <AdminDashboardPage /> },
+          { path: "suporte/:caseId", element: <AdminSupportCasePage /> },
         ],
       },
 

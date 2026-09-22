@@ -5,7 +5,7 @@ import { MobilePanelNav } from "./MobilePanelNav";
 
 export function MainLayout() {
   const { pathname } = useLocation();
-  const isPanelArea = pathname.startsWith("/painel");
+  const isPanelArea = pathname.startsWith("/painel") || pathname.startsWith("/admin");
   const showFooter = !isPanelArea;
 
   return (

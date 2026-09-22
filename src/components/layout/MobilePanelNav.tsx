@@ -5,6 +5,8 @@ import {
   CreditCardIcon,
   DashboardIcon,
   SearchIcon,
+  ShieldCheckIcon,
+  ChatBubbleLeftRightIcon,
   UserIcon,
 } from "../ui/Icons";
 
@@ -21,14 +23,17 @@ export function MobilePanelNav() {
   const links = [
     { to: "/painel", label: "Painel", icon: DashboardIcon, end: true },
     action,
-    { to: "/painel/perfil", label: "Perfil", icon: UserIcon },
+    { to: "/painel/suporte", label: "Suporte", icon: ChatBubbleLeftRightIcon },
+    user.admin
+      ? { to: "/admin", label: "Admin", icon: ShieldCheckIcon }
+      : { to: "/painel/perfil", label: "Perfil", icon: UserIcon },
     { to: "/painel/configuracoes", label: "Ajustes", icon: CogIcon },
   ];
 
   return (
     <nav
       aria-label="Navegação rápida do painel"
-      className="safe-bottom fixed inset-x-3 bottom-2 z-40 grid grid-cols-4 rounded-[1.35rem] border border-primary/15 bg-dark-surface/95 px-1.5 pt-1.5 shadow-[0_18px_60px_-18px_rgba(0,0,0,.55)] backdrop-blur-xl lg:hidden"
+      className="safe-bottom fixed inset-x-3 bottom-2 z-40 grid grid-cols-5 rounded-[1.35rem] border border-primary/15 bg-dark-surface/95 px-1.5 pt-1.5 shadow-[0_18px_60px_-18px_rgba(0,0,0,.55)] backdrop-blur-xl lg:hidden"
     >
       {links.map(({ to, label, icon: Icon, ...link }) => (
         <NavLink

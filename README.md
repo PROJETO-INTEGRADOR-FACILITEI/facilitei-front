@@ -101,6 +101,14 @@ de executar o Compose. Nunca versione a chave privada. A permissão do navegador
 é solicitada somente quando o usuário clica em “Ativar notificações”. Em iPhone
 ou iPad, o site precisa estar instalado na tela inicial para usar Web Push.
 
+### Administração e suporte
+
+Defina `APP_ADMIN_EMAILS` no `.env` com uma ou mais contas já cadastradas,
+separadas por vírgula. Após um novo login, essas contas recebem acesso a
+`/admin`, onde podem triar denúncias e disputas, assumir atendimentos, registrar
+notas internas, responder ao usuário e documentar a resolução. Usuários comuns
+abrem e acompanham protocolos em `/painel/suporte`.
+
 Para encerrar os containers preservando os dados do MySQL:
 
 ```bash

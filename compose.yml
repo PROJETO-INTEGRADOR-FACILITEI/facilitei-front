@@ -63,6 +63,7 @@ services:
       WEB_PUSH_PUBLIC_KEY: ${WEB_PUSH_PUBLIC_KEY:-}
       WEB_PUSH_PRIVATE_KEY: ${WEB_PUSH_PRIVATE_KEY:-}
       WEB_PUSH_SUBJECT: ${WEB_PUSH_SUBJECT:-mailto:contato@facilitei.app}
+      APP_ADMIN_EMAILS: ${APP_ADMIN_EMAILS:-}
     ports:
       - "8081:8080"
     depends_on:

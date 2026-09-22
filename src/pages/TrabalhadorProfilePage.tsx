@@ -234,6 +234,15 @@ export function TrabalhadorProfilePage({
                   </Button>
                 )
               )}
+              {isAuthenticated && !isOwner && (
+                <button
+                  type="button"
+                  onClick={() => navigate(`/painel/suporte?novo=denuncia&usuarioId=${trabalhadorId}`)}
+                  className="mt-4 w-full text-center text-xs font-bold text-dark-subtle transition hover:text-status-danger"
+                >
+                  Denunciar este perfil
+                </button>
+              )}
             </Card>
           </motion.div>
 

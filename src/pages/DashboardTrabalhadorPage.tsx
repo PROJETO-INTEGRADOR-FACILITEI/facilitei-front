@@ -445,6 +445,15 @@ export function DashboardTrabalhadorPage() {
                       </Button>
                     )}
                   </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      navigate(`/painel/suporte?novo=disputa&servicoId=${servico.id}`)
+                    }
+                    className="mt-3 text-xs font-semibold text-dark-subtle transition hover:text-primary"
+                  >
+                    Precisa de ajuda? Abrir disputa
+                  </button>
                 </Card>
               ))
             ) : (

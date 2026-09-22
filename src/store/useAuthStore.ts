@@ -2,7 +2,10 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { Cliente, Trabalhador } from '../types/api';
 
-type User = (Cliente | Trabalhador) & { role: 'cliente' | 'trabalhador' };
+type User = (Cliente | Trabalhador) & {
+  role: 'cliente' | 'trabalhador';
+  admin?: boolean;
+};
 
 type AuthState = {
   user: User | null;
