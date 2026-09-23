@@ -234,7 +234,7 @@ export function DashboardTrabalhadorPage() {
                 Ative seu plano para aparecer nas buscas e aceitar novos serviços
               </Typography>
               <p className="mt-2 text-sm text-dark-subtle">
-                O pagamento mensal é processado com segurança pela AbacatePay.
+                O pagamento mensal é processado com segurança pelo Mercado Pago.
               </p>
             </div>
             <Button className="shrink-0" variant="secondary" onClick={() => navigate("/painel/assinatura") }>

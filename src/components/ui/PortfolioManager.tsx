@@ -59,7 +59,7 @@ export function PortfolioManager({
       deletePortfolioImage(portfolioId, imageId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["portfolio", trabalhadorId] });
-      toast.success("Foto removida do portfólio e do Cloudinary.");
+      toast.success("Foto removida do portfólio.");
     },
     onError: (error) =>
       toast.error(getErrorMessage(error, "Não foi possível remover a foto.")),
@@ -146,7 +146,7 @@ export function PortfolioManager({
             disabled={addMutation.isPending || !tipoServico}
             onClick={() => inputRef.current?.click()}
           >
-            {addMutation.isPending ? "Enviando ao Cloudinary..." : "Adicionar fotos"}
+            {addMutation.isPending ? "Enviando fotos..." : "Adicionar fotos"}
           </Button>
           </div>
           <p className="mt-2 text-xs text-dark-subtle">

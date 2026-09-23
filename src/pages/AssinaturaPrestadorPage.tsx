@@ -22,6 +22,7 @@ const statusLabels: Record<string, string> = {
   NONE: "Ainda não ativada",
   PENDING: "Aguardando pagamento",
   ACTIVE: "Ativa",
+  PAUSED: "Pausada",
   EXPIRED: "Expirada",
   CANCELLED: "Cancelada",
 };
@@ -160,7 +161,7 @@ export function AssinaturaPrestadorPage() {
               </ul>
 
               <p className="mt-7 text-xs leading-relaxed text-dark-subtle">
-                O pagamento é concluído no ambiente seguro da AbacatePay. O Facilitei não recebe nem armazena os dados do seu cartão.
+                O pagamento é concluído no ambiente seguro do Mercado Pago. O Facilitei não recebe nem armazena os dados do seu cartão.
               </p>
             </div>
 
