@@ -90,14 +90,14 @@ export function AdminSupportCasePage() {
         <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
           <div>
             <div className="flex flex-wrap items-center gap-2"><SupportStatusBadge status={item.status} /><SupportPriorityLabel priority={item.priority} /></div>
-            <h1 className="mt-4 font-display text-3xl font-extrabold">{item.subject}</h1>
+            <h1 className="mt-4 break-words font-display text-2xl font-extrabold sm:text-3xl">{item.subject}</h1>
             <p className="mt-2 text-xs font-extrabold uppercase tracking-[0.16em] text-[#C7F36B]">{item.protocol} · {supportTypeLabels[item.type]}</p>
           </div>
           <div className="flex flex-wrap gap-2">
             {assignedToMe ? (
-              <Button variant="outline" onClick={() => update.mutate({ unassign: true })}>Devolver à fila</Button>
+              <Button className="w-full sm:w-auto" variant="outline" onClick={() => update.mutate({ unassign: true })}>Devolver à fila</Button>
             ) : (
-              <Button variant="secondary" onClick={() => update.mutate({ assignToMe: true })}>Assumir atendimento</Button>
+              <Button className="w-full sm:w-auto" variant="secondary" onClick={() => update.mutate({ assignToMe: true })}>Assumir atendimento</Button>
             )}
           </div>
         </div>
@@ -114,7 +114,7 @@ export function AdminSupportCasePage() {
           <Card className="p-5 sm:p-6">
             <h2 className="font-display text-lg font-bold text-dark-text">Relato e evidências</h2>
             <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-dark-subtle">{item.description}</p>
-            {item.evidenceUrls.length > 0 && <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">{item.evidenceUrls.map((url, index) => <a key={url} href={url} target="_blank" rel="noreferrer"><img src={url} alt={`Evidência ${index + 1}`} className="h-28 w-full rounded-xl border border-primary/15 object-cover" /></a>)}</div>}
+            {item.evidenceUrls.length > 0 && <div className="mt-5 grid grid-cols-1 gap-3 min-[390px]:grid-cols-2 sm:grid-cols-4">{item.evidenceUrls.map((url, index) => <a key={url} href={url} target="_blank" rel="noreferrer"><img src={url} alt={`Evidência ${index + 1}`} className="h-28 w-full rounded-xl border border-primary/15 object-cover" /></a>)}</div>}
           </Card>
 
           <Card className="overflow-hidden">
@@ -141,7 +141,7 @@ export function AdminSupportCasePage() {
                   Registrar como nota interna
                 </label>
                 <Textarea name="admin-reply" value={reply} onChange={(event) => setReply(event.target.value)} maxLength={2000} placeholder={internalNote ? "Contexto interno, hipótese ou próximo passo..." : "Resposta que o usuário receberá..."} />
-                <div className="mt-3 flex justify-end"><Button type="submit" disabled={!reply.trim() || sendMessage.isPending}>{sendMessage.isPending ? "Salvando..." : internalNote ? "Salvar nota" : "Responder"}<ArrowRightIcon className="h-4 w-4" /></Button></div>
+                <div className="mt-3 flex justify-end"><Button className="w-full sm:w-auto" type="submit" disabled={!reply.trim() || sendMessage.isPending}>{sendMessage.isPending ? "Salvando..." : internalNote ? "Salvar nota" : "Responder"}<ArrowRightIcon className="h-4 w-4" /></Button></div>
               </form>
             )}
           </Card>
@@ -169,5 +169,5 @@ export function AdminSupportCasePage() {
 }
 
 function Info({ label, value }: { label: string; value: string }) {
-  return <div><p className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#F5F1E8]/45">{label}</p><p className="mt-1 truncate text-sm font-bold">{value}</p></div>;
+  return <div className="min-w-0"><p className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#F5F1E8]/45">{label}</p><p className="mt-1 break-words text-sm font-bold">{value}</p></div>;
 }

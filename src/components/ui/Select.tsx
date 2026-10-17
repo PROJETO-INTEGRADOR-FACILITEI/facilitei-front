@@ -48,7 +48,7 @@ export function Select<T extends string>({
   }, []);
 
   return (
-    <div ref={rootRef} className={`relative ${className}`}>
+    <div ref={rootRef} className={`relative min-w-0 ${className}`}>
       <button
         type="button"
         role="combobox"
@@ -60,7 +60,7 @@ export function Select<T extends string>({
         onClick={() => setIsOpen((open) => !open)}
         className="flex min-h-12 w-full items-center justify-between gap-3 rounded-xl border border-primary/15 bg-dark-background/80 px-4 py-3 text-left text-sm text-dark-text shadow-sm outline-none transition hover:border-primary/35 focus:border-accent focus:ring-2 focus:ring-accent/20 disabled:cursor-not-allowed disabled:opacity-50"
       >
-        <span className={selected ? "font-medium" : "text-dark-subtle"}>
+        <span className={`min-w-0 truncate ${selected ? "font-medium" : "text-dark-subtle"}`}>
           {selected?.label ?? placeholder}
         </span>
         <ChevronDownIcon
@@ -93,7 +93,7 @@ export function Select<T extends string>({
                     : "text-dark-text hover:bg-white/5"
                 } disabled:cursor-not-allowed disabled:opacity-40`}
               >
-                <span>{option.label}</span>
+                <span className="min-w-0 break-words">{option.label}</span>
                 {isSelected && <CheckIcon className="h-4 w-4" />}
               </button>
             );

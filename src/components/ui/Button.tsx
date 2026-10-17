@@ -41,7 +41,7 @@ export function Button({
       whileHover={{ scale: 1.02, y: -1 }}
       whileTap={{ scale: 0.96 }}
       className={`
-        relative inline-flex touch-manipulation items-center justify-center gap-2 rounded-full font-bold transition-all duration-200
+        relative inline-flex max-w-full touch-manipulation items-center justify-center gap-2 rounded-full text-center font-bold leading-tight transition-all duration-200
         focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-dark-background focus:ring-accent
         disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100
         ${variants[variant]} ${sizes[size]} ${className}

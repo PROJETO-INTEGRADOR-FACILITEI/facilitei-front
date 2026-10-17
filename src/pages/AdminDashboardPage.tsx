@@ -62,7 +62,7 @@ export function AdminDashboardPage() {
             <span className="rounded-full border border-[#C7F36B]/25 bg-[#C7F36B]/10 px-3 py-1 text-xs font-extrabold uppercase tracking-[0.16em] text-[#C7F36B]">Operações</span>
             <span className="text-xs text-[#F5F1E8]/50">Atualização automática a cada 20 segundos</span>
           </div>
-          <h1 className="mt-5 font-display text-3xl font-extrabold sm:text-5xl">Administração & suporte</h1>
+          <h1 className="mt-5 break-words font-display text-3xl font-extrabold sm:text-5xl">Administração & suporte</h1>
           <p className="mt-3 max-w-2xl text-sm leading-6 text-[#F5F1E8]/65 sm:text-base">
             Priorize riscos, acompanhe disputas e mantenha decisões registradas em uma única fila operacional.
           </p>
@@ -86,7 +86,7 @@ export function AdminDashboardPage() {
             <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-primary">Fila operacional</p>
             <h2 className="mt-1 font-display text-2xl font-bold text-dark-text">Casos para análise</h2>
           </div>
-          <label className="flex cursor-pointer items-center gap-2 rounded-full border border-primary/15 bg-dark-surface px-4 py-3 text-xs font-bold text-dark-subtle">
+          <label className="flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-2xl border border-primary/15 bg-dark-surface px-4 py-3 text-xs font-bold text-dark-subtle sm:w-auto sm:rounded-full">
             <input type="checkbox" checked={unassigned} onChange={(event) => setUnassigned(event.target.checked)} className="accent-primary" />
             Apenas sem responsável
           </label>
@@ -123,7 +123,7 @@ export function AdminDashboardPage() {
             {casesQuery.data.content.map((item) => <SupportCaseCard key={item.id} item={item} admin />)}
           </div>
         ) : (
-          <Card className="p-12 text-center"><InboxIcon className="mx-auto h-10 w-10 text-primary" /><p className="mt-3 font-bold text-dark-text">Nenhum caso com estes filtros.</p></Card>
+          <Card className="px-5 py-12 text-center sm:p-12"><InboxIcon className="mx-auto h-10 w-10 text-primary" /><p className="mt-3 font-bold text-dark-text">Nenhum caso com estes filtros.</p></Card>
         )}
       </section>
     </div>

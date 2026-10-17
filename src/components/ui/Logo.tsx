@@ -46,7 +46,7 @@ export function Logo({ className = "", compact = false, inverted = false }: Logo
       />
       {!compact && (
         <span
-          className={`font-display text-[1.42rem] font-extrabold tracking-[-0.06em] sm:text-[1.55rem] ${
+          className={`hidden font-display text-[1.42rem] font-extrabold tracking-[-0.06em] min-[350px]:inline sm:text-[1.55rem] ${
             inverted ? "text-[#F5F1E8]" : "text-dark-text"
           }`}
         >

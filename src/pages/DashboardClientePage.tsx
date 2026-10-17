@@ -374,12 +374,12 @@ export function DashboardClientePage() {
                 return (
                   <Card
                     key={servico.id}
-                    className={`p-5 flex justify-between items-center ${
+                    className={`flex flex-col gap-4 p-5 min-[390px]:flex-row min-[390px]:items-center min-[390px]:justify-between ${
                       isReviewed ? "opacity-60" : "border-accent/30"
                     }`}
                   >
-                    <div>
-                      <h4 className="font-bold">{servico.titulo}</h4>
+                    <div className="min-w-0">
+                      <h4 className="break-words font-bold">{servico.titulo}</h4>
                       <div className="mt-2">
                         <StatusBadge status={servico.statusServico} />
                       </div>
@@ -392,6 +392,7 @@ export function DashboardClientePage() {
                       <Button
                         size="sm"
                         variant="secondary"
+                        className="w-full min-[390px]:w-auto"
                         onClick={() => setReviewingService(servico)}
                       >
                         Avaliar

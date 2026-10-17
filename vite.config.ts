@@ -111,4 +111,19 @@ export default defineConfig({
       },
     },
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return undefined
+          if (id.includes('framer-motion')) return 'motion'
+          if (id.includes('@tanstack')) return 'query'
+          if (id.includes('@stomp')) return 'chat'
+          if (id.includes('axios')) return 'http'
+          if (id.includes('react') || id.includes('scheduler')) return 'react'
+          return undefined
+        },
+      },
+    },
+  },
 })
