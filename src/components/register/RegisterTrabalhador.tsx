@@ -141,12 +141,12 @@ export function RegisterTrabalhador() {
   return (
     <div className="w-full">
       {/* Stepper */}
-      <div className="flex justify-between mb-8 relative">
+      <div className="relative mb-8 flex justify-between">
         <div className="absolute top-1/2 left-0 w-full h-0.5 bg-white/10 -z-10" />
         {steps.map((label, i) => (
           <div
             key={i}
-            className="flex flex-col items-center bg-dark-surface px-2"
+            className="flex min-w-0 flex-1 flex-col items-center bg-dark-surface px-0.5 min-[390px]:px-2"
           >
             <div
               className={`w-4 h-4 rounded-full border-2 transition-all ${
@@ -158,7 +158,7 @@ export function RegisterTrabalhador() {
               }`}
             />
             <span
-              className={`text-[10px] mt-1 font-bold uppercase ${
+              className={`mt-1 max-w-full break-words text-center text-[8px] font-bold uppercase leading-tight min-[390px]:text-[10px] ${
                 step === i + 1 ? "text-accent" : "text-dark-subtle"
               }`}
             >

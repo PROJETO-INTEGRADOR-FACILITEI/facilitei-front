@@ -33,7 +33,7 @@ export function MobilePanelNav() {
   return (
     <nav
       aria-label="Navegação rápida do painel"
-      className="safe-bottom fixed inset-x-3 bottom-2 z-40 grid grid-cols-5 rounded-[1.35rem] border border-primary/15 bg-dark-surface/95 px-1.5 pt-1.5 shadow-[0_18px_60px_-18px_rgba(0,0,0,.55)] backdrop-blur-xl lg:hidden"
+      className="safe-bottom fixed inset-x-2 bottom-2 z-40 grid grid-cols-5 rounded-[1.35rem] border border-primary/15 bg-dark-surface/95 px-1 pt-1.5 shadow-[0_18px_60px_-18px_rgba(0,0,0,.55)] backdrop-blur-xl min-[380px]:inset-x-3 min-[380px]:px-1.5 lg:hidden"
     >
       {links.map(({ to, label, icon: Icon, ...link }) => (
         <NavLink
@@ -41,7 +41,7 @@ export function MobilePanelNav() {
           to={to}
           end={"end" in link ? link.end : false}
           className={({ isActive }) =>
-            `flex min-h-14 flex-col items-center justify-center gap-1 rounded-2xl px-1 text-[10px] font-bold transition-colors ${
+            `flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-2xl px-0.5 text-[9px] font-bold transition-colors min-[380px]:px-1 min-[380px]:text-[10px] ${
               isActive
                 ? "bg-primary/10 text-primary"
                 : "text-dark-subtle active:bg-primary/5"
@@ -49,7 +49,7 @@ export function MobilePanelNav() {
           }
         >
           <Icon className="h-5 w-5" />
-          <span>{label}</span>
+          <span className="max-w-full truncate">{label}</span>
         </NavLink>
       ))}
     </nav>

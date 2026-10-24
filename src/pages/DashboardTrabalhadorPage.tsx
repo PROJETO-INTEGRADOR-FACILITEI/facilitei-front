@@ -237,7 +237,7 @@ export function DashboardTrabalhadorPage() {
                 O pagamento mensal é processado com segurança pelo Mercado Pago.
               </p>
             </div>
-            <Button className="shrink-0" variant="secondary" onClick={() => navigate("/painel/assinatura") }>
+            <Button className="w-full shrink-0 sm:w-auto" variant="secondary" onClick={() => navigate("/painel/assinatura") }>
               Ver assinatura
             </Button>
           </Card>
@@ -335,7 +335,7 @@ export function DashboardTrabalhadorPage() {
                           <h3 className="text-lg font-bold text-white">
                             {sol.cliente?.nome}
                           </h3>
-                          <p className="text-primary text-sm font-medium uppercase tracking-wide">
+                          <p className="break-words text-sm font-medium uppercase tracking-wide text-primary">
                             {sol.tipoServico.replace(/_/g, " ")}
                           </p>
                           <p className="text-dark-subtle mt-2 text-sm italic bg-dark-background/40 p-2 rounded">
@@ -417,7 +417,7 @@ export function DashboardTrabalhadorPage() {
                       </div>
                     </div>
                   </div>
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid grid-cols-1 gap-2 min-[360px]:grid-cols-2">
                     <Button
                       size="sm"
                       variant="outline"
@@ -490,12 +490,12 @@ export function DashboardTrabalhadorPage() {
                       : "border-accent/30 hover:border-accent"
                   }`}
                 >
-                  <div className="flex justify-between items-center">
-                    <div className="flex items-center gap-3">
+                  <div className="flex flex-col gap-4 min-[390px]:flex-row min-[390px]:items-center min-[390px]:justify-between">
+                    <div className="flex min-w-0 items-center gap-3">
                       <Avatar src={servico.cliente?.avatarUrl} name={servico.cliente?.nome}
                         className="w-10 h-10 rounded-full" />
-                      <div>
-                        <Typography as="h3" className="!text-lg">
+                      <div className="min-w-0">
+                        <Typography as="h3" className="break-words !text-lg">
                           {servico.titulo}
                         </Typography>
                         <StatusBadge status={servico.statusServico} />
@@ -514,6 +514,7 @@ export function DashboardTrabalhadorPage() {
                       <Button
                         size="sm"
                         variant="secondary"
+                        className="w-full min-[390px]:w-auto"
                         onClick={() => setReviewingClientService(servico)}
                       >
                         Avaliar

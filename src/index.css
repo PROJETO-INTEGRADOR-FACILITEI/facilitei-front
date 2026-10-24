@@ -34,7 +34,13 @@
     --color-on-accent: 18 42 36;
   }
 
-  html { scroll-behavior: smooth; }
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  html, body, #root { min-height: 100%; }
 
   body {
     @apply overflow-x-hidden bg-dark-background font-sans text-dark-text antialiased;
@@ -49,6 +55,8 @@
   ::-webkit-scrollbar-thumb { border: 3px solid rgb(var(--color-background)); border-radius: 999px; background: rgb(var(--color-subtle) / 0.55); }
   button, a { -webkit-tap-highlight-color: transparent; }
   button, input, select, textarea { font: inherit; }
+  img, video { max-width: 100%; }
+  h1, h2, h3, p { overflow-wrap: anywhere; }
 }
 
 @layer utilities {
@@ -56,6 +64,11 @@
   .text-outline { -webkit-text-stroke: 1px rgb(var(--color-text) / 0.25); color: transparent; }
   .paper-noise { background-image: radial-gradient(rgb(var(--color-text) / 0.09) 0.65px, transparent 0.65px); background-size: 7px 7px; }
   .safe-bottom { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
+  .safe-top { padding-top: env(safe-area-inset-top); }
+  .safe-modal {
+    padding-top: max(0.75rem, env(safe-area-inset-top));
+    padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+  }
   .no-scrollbar { scrollbar-width: none; }
   .no-scrollbar::-webkit-scrollbar { display: none; }
 }

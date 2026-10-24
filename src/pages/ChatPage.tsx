@@ -128,13 +128,14 @@ export function ChatPage() {
   };
 
   return (
-    <div className="mx-auto flex h-[calc(100dvh-8rem)] min-h-0 max-w-4xl flex-col md:h-[calc(100dvh-8.75rem)]">
+    <div className="mx-auto flex h-[calc(100dvh-11rem-env(safe-area-inset-bottom))] min-h-[20rem] w-full max-w-4xl flex-1 flex-col lg:h-[calc(100dvh-10rem)]">
       {/* Header do Chat */}
       <div className="mb-3 flex shrink-0 items-center justify-between rounded-xl border border-white/10 bg-dark-surface/80 p-3 shadow-lg backdrop-blur-md sm:mb-4 sm:p-4">
         <div className="flex min-w-0 items-center gap-3">
           <button
             onClick={() => navigate(-1)}
-            className="text-dark-subtle hover:text-white transition-colors"
+            aria-label="Voltar para a tela anterior"
+            className="flex min-h-11 shrink-0 items-center text-sm font-semibold text-dark-subtle transition-colors hover:text-white"
           >
             ← Voltar
           </button>
@@ -186,7 +187,7 @@ export function ChatPage() {
                   <img
                     src={msg.urlArquivo}
                     alt="Anexo"
-                    className="rounded-lg max-h-60 w-full object-cover cursor-pointer hover:opacity-90"
+                    className="max-h-60 w-full cursor-pointer rounded-lg object-cover hover:opacity-90"
                     onClick={() => window.open(msg.urlArquivo, "_blank")}
                   />
                 ) : (

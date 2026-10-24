@@ -55,7 +55,7 @@ export function SupportCasePage() {
               <SupportStatusBadge status={item.status} />
               <SupportPriorityLabel priority={item.priority} />
             </div>
-            <h1 className="mt-4 font-display text-3xl font-extrabold text-dark-text">{item.subject}</h1>
+            <h1 className="mt-4 break-words font-display text-2xl font-extrabold text-dark-text sm:text-3xl">{item.subject}</h1>
             <p className="mt-2 text-xs font-extrabold uppercase tracking-[0.15em] text-primary">
               {item.protocol} · {supportTypeLabels[item.type]}
             </p>
@@ -77,7 +77,7 @@ export function SupportCasePage() {
             <h2 className="font-display text-lg font-bold text-dark-text">Relato inicial</h2>
             <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-dark-subtle">{item.description}</p>
             {item.evidenceUrls.length > 0 && (
-              <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
+              <div className="mt-5 grid grid-cols-1 gap-3 min-[390px]:grid-cols-2 sm:grid-cols-3">
                 {item.evidenceUrls.map((url, index) => (
                   <a key={url} href={url} target="_blank" rel="noreferrer" className="group overflow-hidden rounded-xl border border-primary/15">
                     <img src={url} alt={`Evidência ${index + 1}`} className="h-28 w-full object-cover transition group-hover:scale-105" />
@@ -97,12 +97,12 @@ export function SupportCasePage() {
                 <p className="py-8 text-center text-sm text-dark-subtle">A equipe ainda não enviou mensagens.</p>
               ) : item.messages.map((entry) => (
                 <div key={entry.id} className={`flex ${entry.admin ? "justify-start" : "justify-end"}`}>
-                  <div className={`max-w-[85%] rounded-2xl px-4 py-3 ${entry.admin ? "bg-primary/10 text-dark-text" : "bg-primary text-white"}`}>
-                    <div className="flex items-center justify-between gap-4 text-[10px] font-bold uppercase tracking-wider opacity-70">
+                  <div className={`min-w-0 max-w-[92%] rounded-2xl px-4 py-3 sm:max-w-[85%] ${entry.admin ? "bg-primary/10 text-dark-text" : "bg-primary text-white"}`}>
+                    <div className="flex flex-col gap-1 text-[10px] font-bold uppercase tracking-wider opacity-70 min-[390px]:flex-row min-[390px]:items-center min-[390px]:justify-between min-[390px]:gap-4">
                       <span>{entry.admin ? "Equipe Facilitei" : "Você"}</span>
                       <span>{formatSupportDate(entry.createdAt)}</span>
                     </div>
-                    <p className="mt-2 whitespace-pre-wrap text-sm leading-6">{entry.message}</p>
+                    <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-6">{entry.message}</p>
                   </div>
                 </div>
               ))}
@@ -114,7 +114,7 @@ export function SupportCasePage() {
               >
                 <Textarea name="support-message" value={message} onChange={(event) => setMessage(event.target.value)} maxLength={2000} placeholder="Escreva uma atualização ou responda ao suporte..." />
                 <div className="mt-3 flex justify-end">
-                  <Button type="submit" disabled={!message.trim() || sendMessage.isPending}>
+                  <Button className="w-full sm:w-auto" type="submit" disabled={!message.trim() || sendMessage.isPending}>
                     {sendMessage.isPending ? "Enviando..." : "Enviar mensagem"} <ArrowRightIcon className="h-4 w-4" />
                   </Button>
                 </div>

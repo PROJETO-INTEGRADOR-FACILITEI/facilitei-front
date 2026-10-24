@@ -83,17 +83,17 @@ export function Header() {
   return (
     <>
       <header
-        className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
+        className={`safe-top fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
           isScrolled || isPanelArea || isAdminArea
             ? "border-b border-primary/10 bg-dark-background/92 py-2.5 shadow-sm backdrop-blur-xl sm:py-3"
             : "border-b border-primary/10 bg-dark-background/92 py-2.5 backdrop-blur-xl sm:py-3 lg:border-transparent lg:bg-transparent lg:py-5 lg:backdrop-blur-none"
         }`}
       >
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3">
+          <div className="flex min-w-0 items-center gap-2 min-[380px]:gap-3">
             <Logo />
             {(isPanelArea || isAdminArea) && (
-              <span className="rounded-full border border-primary/20 bg-primary/10 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.16em] text-primary">
+              <span className="hidden shrink-0 rounded-full border border-primary/20 bg-primary/10 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.16em] text-primary min-[380px]:inline-flex">
                 {isAdminArea ? "Admin" : "Painel"}
               </span>
             )}
@@ -121,7 +121,7 @@ export function Header() {
             ))}
           </nav>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             {isAuthenticated && user && <NotificationCenter />}
 
             <div className="hidden items-center gap-2 lg:flex">
@@ -197,7 +197,7 @@ export function Header() {
               exit={{ y: "100%" }}
               transition={{ type: "spring", damping: 28, stiffness: 320 }}
               onClick={(event) => event.stopPropagation()}
-              className="safe-bottom flex max-h-[88dvh] w-full flex-col rounded-t-[2rem] bg-[#102D27] px-5 pb-4 pt-3 shadow-2xl"
+              className="safe-bottom flex max-h-[calc(100dvh-env(safe-area-inset-top)-.75rem)] w-full flex-col rounded-t-[2rem] bg-[#102D27] px-4 pb-4 pt-3 shadow-2xl min-[380px]:px-5"
             >
               <div className="mx-auto mb-4 h-1.5 w-12 rounded-full bg-[#F5F1E8]/20" />
               <div className="flex items-center justify-between">

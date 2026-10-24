@@ -51,21 +51,21 @@ export function SupportCenterPage() {
               Abra uma denúncia ou disputa, anexe evidências e acompanhe cada atualização pelo protocolo.
             </p>
           </div>
-          <Button variant="secondary" size="lg" onClick={() => setCreating(true)}>
+          <Button className="w-full sm:w-auto" variant="secondary" size="lg" onClick={() => setCreating(true)}>
             <FlagIcon className="h-5 w-5" /> Novo atendimento
           </Button>
         </div>
       </section>
 
-      <section className="grid grid-cols-3 gap-3">
+      <section className="grid grid-cols-1 gap-3 min-[430px]:grid-cols-3">
         {[
           ["Em andamento", counts.open],
           ["Aguardando você", counts.waiting],
           ["Resolvidos", counts.solved],
         ].map(([label, value]) => (
-          <Card key={String(label)} className="p-4 text-center sm:p-5">
+          <Card key={String(label)} className="flex items-center justify-between gap-4 p-4 text-left min-[430px]:block min-[430px]:text-center sm:p-5">
             <p className="font-display text-2xl font-extrabold text-dark-text sm:text-3xl">{value}</p>
-            <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.12em] text-dark-subtle sm:text-xs">{label}</p>
+            <p className="text-xs font-bold uppercase tracking-[0.1em] text-dark-subtle min-[430px]:mt-1 sm:text-xs sm:tracking-[0.12em]">{label}</p>
           </Card>
         ))}
       </section>
@@ -95,7 +95,7 @@ export function SupportCenterPage() {
             <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-dark-subtle">
               Se algo sair do combinado, nossa equipe pode analisar o caso e manter o histórico organizado.
             </p>
-            <Button className="mt-5" onClick={() => setCreating(true)}>Abrir primeiro atendimento</Button>
+            <Button className="mt-5 w-full sm:w-auto" onClick={() => setCreating(true)}>Abrir primeiro atendimento</Button>
           </Card>
         )}
       </section>

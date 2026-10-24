@@ -122,7 +122,7 @@ export function CreateSupportCaseModal({
   return (
     <Modal isOpen={open} onClose={onClose} title="Novo atendimento">
       <form onSubmit={submit} className="space-y-5">
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 min-[370px]:grid-cols-2">
           {typeOptions.map((option) => {
             const Icon = option.value === "DENUNCIA" ? FlagIcon : ShieldCheckIcon;
             return (
@@ -135,7 +135,7 @@ export function CreateSupportCaseModal({
                     setCategory("QUALIDADE_SERVICO");
                   }
                 }}
-                className={`rounded-2xl border p-4 text-left transition ${
+                className={`min-h-24 rounded-2xl border p-4 text-left transition ${
                   type === option.value
                     ? "border-primary bg-primary/10 text-primary"
                     : "border-primary/15 bg-dark-background/40 text-dark-subtle hover:border-primary/30"
@@ -186,7 +186,7 @@ export function CreateSupportCaseModal({
             <span className="text-xs text-dark-subtle">{evidenceUrls.length}/5</span>
           </div>
           {evidenceUrls.length > 0 && (
-            <div className="mt-2 grid grid-cols-3 gap-2">
+            <div className="mt-2 grid grid-cols-2 gap-2 min-[390px]:grid-cols-3">
               {evidenceUrls.map((url, index) => (
                 <div key={url} className="relative overflow-hidden rounded-xl border border-primary/15 bg-dark-background">
                   <img src={url} alt={`Evidência ${index + 1}`} className="h-20 w-full object-cover" />
