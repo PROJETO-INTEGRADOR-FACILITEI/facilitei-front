@@ -1,4 +1,4 @@
-import axios from 'axios';
+import axios, { AxiosHeaders, type InternalAxiosRequestConfig } from 'axios';
 
 // Sempre mesma origem: /api. Em producao o proxy do Vercel (vercel.json)
 // encaminha /api para a API no Railway (https://facilitei.velika.com.br); em desenvolvimento o proxy do Vite
@@ -20,6 +20,17 @@ let csrfRequest: Promise<void> | null = null;
 // retornado no corpo de /auth/csrf e o enviamos manualmente no cabecalho.
 let csrfToken: string | null = null;
 let csrfHeaderName = 'X-XSRF-TOKEN';
+let csrfRefreshRequest: Promise<void> | null = null;
+
+interface CsrfRetryConfig extends InternalAxiosRequestConfig {
+  _csrfRetried?: boolean;
+}
+
+interface ApiErrorBody {
+  code?: string;
+}
+
+const csrfProtectedMethods = new Set(['post', 'put', 'patch', 'delete']);
 
 export const getCsrfToken = (): string | null => csrfToken;
 export const getCsrfHeaderName = (): string => csrfHeaderName;
@@ -47,17 +58,49 @@ export const ensureCsrfToken = (): Promise<void> => {
   return csrfRequest;
 };
 
-export const refreshCsrfToken = async (): Promise<void> => {
-  csrfRequest = null;
-  csrfToken = null;
-  delete api.defaults.headers.common[csrfHeaderName];
-  await ensureCsrfToken();
+export const refreshCsrfToken = (): Promise<void> => {
+  if (!csrfRefreshRequest) {
+    csrfRefreshRequest = (async () => {
+      csrfRequest = null;
+      csrfToken = null;
+      delete api.defaults.headers.common[csrfHeaderName];
+      await ensureCsrfToken();
+    })().finally(() => {
+      csrfRefreshRequest = null;
+    });
+  }
+
+  return csrfRefreshRequest;
 };
 
 // Interceptador para tratamento de erros global (logs)
 api.interceptors.response.use(
   (response) => response,
-  (error) => {
+  async (error) => {
+    const config = error.config as CsrfRetryConfig | undefined;
+    const responseBody = error.response?.data as ApiErrorBody | undefined;
+    const method = config?.method?.toLowerCase();
+    const isRecoverableCsrfFailure =
+      axios.isAxiosError(error)
+      && error.response?.status === 403
+      && responseBody?.code === 'CSRF_INVALID'
+      && method !== undefined
+      && csrfProtectedMethods.has(method)
+      && config !== undefined
+      && !config._csrfRetried;
+
+    if (isRecoverableCsrfFailure) {
+      config._csrfRetried = true;
+      await refreshCsrfToken();
+
+      if (csrfToken) {
+        config.headers = AxiosHeaders.from(config.headers);
+        config.headers.set(csrfHeaderName, csrfToken);
+      }
+
+      return api.request(config);
+    }
+
     console.error("Erro na requisição API:", error.response ? error.response.data : error.message);
     return Promise.reject(error);
   }
