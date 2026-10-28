@@ -36,6 +36,12 @@ export interface Cliente {
   endereco: Endereco;
 }
 
+export interface ClienteResumo {
+  id: string;
+  nome: string;
+  avatarUrl?: string;
+}
+
 export type TipoServico =
   // Construção e Reformas
   | "PEDREIRO"
@@ -202,6 +208,7 @@ export interface Servico {
   disponibilidadeId: number;
   tipoServico: TipoServico;
   statusServico: StatusServico;
+  cliente?: ClienteResumo;
 }
 
 export interface AvaliacaoServico {

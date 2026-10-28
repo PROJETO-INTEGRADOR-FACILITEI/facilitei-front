@@ -2,7 +2,6 @@ import { useState, useMemo } from "react"; // Importar useMemo
 import {
   useQuery,
   useQueryClient,
-  type QueryClient,
 } from "@tanstack/react-query";
 import { Card } from "../components/ui/Card";
 import { motion, LayoutGroup, AnimatePresence } from "framer-motion";
@@ -13,7 +12,7 @@ import { useNavigate } from "react-router-dom";
 import type {
   Servico,
   Trabalhador,
-  Cliente,
+  ClienteResumo,
   AvaliacaoCliente,
 } from "../types/api";
 import {
@@ -28,7 +27,6 @@ import {
 import { AvaliacaoClienteModal } from "../components/ui/AvaliacaoClienteModal";
 import { get, post, patch, put } from "../lib/api";
 import { toast } from "react-hot-toast";
-import { getClienteCached } from "../lib/entityQueries";
 import { StatusBadge } from "../components/ui/StatusBadge";
 import { Avatar } from "../components/ui/Avatar";
 import { terminalServiceStatuses } from "../lib/serviceStatus";
@@ -47,13 +45,13 @@ interface SolicitacaoServico {
   servicoId?: string | null;
   descricao: string;
   status: "PENDENTE" | "ACEITA" | "RECUSADA";
-  cliente?: Cliente;
+  cliente: ClienteResumo;
 }
 
 interface WorkerData {
   newRequests: SolicitacaoServico[];
-  activeServices: (Servico & { cliente: Cliente })[];
-  finishedServices: (Servico & { cliente: Cliente })[];
+  activeServices: Servico[];
+  finishedServices: Servico[];
 }
 
 const containerVariants = {
@@ -65,10 +63,7 @@ const itemVariants = {
   visible: { opacity: 1, y: 0 },
 };
 
-const fetchWorkerData = async (
-  workerId: string,
-  queryClient: QueryClient,
-): Promise<WorkerData> => {
+const fetchWorkerData = async (workerId: string): Promise<WorkerData> => {
   const allServices = await get<Servico[]>(
     `/servicos?trabalhadorId=${workerId}`
   );
@@ -87,15 +82,10 @@ const fetchWorkerData = async (
       sol.status === "PENDENTE"
   );
 
-  const hydrateCliente = async <T extends { clienteId: string }>(item: T) => {
-    const cliente = await getClienteCached(queryClient, item.clienteId);
-    return { ...item, cliente };
-  };
-
   return {
-    newRequests: await Promise.all(myNewRequests.map(hydrateCliente)),
-    activeServices: await Promise.all(activeServices.map(hydrateCliente)),
-    finishedServices: await Promise.all(finishedServices.map(hydrateCliente)),
+    newRequests: myNewRequests,
+    activeServices,
+    finishedServices,
   };
 };
 
@@ -130,7 +120,7 @@ export function DashboardTrabalhadorPage() {
 
   const { data, isLoading } = useQuery({
     queryKey: ["workerData", trabalhador.id],
-    queryFn: () => fetchWorkerData(trabalhador.id, queryClient),
+    queryFn: () => fetchWorkerData(trabalhador.id),
     enabled: !!trabalhador.id,
     refetchInterval: 5000,
   });
