@@ -118,11 +118,20 @@ export function DashboardTrabalhadorPage() {
     refetchOnWindowFocus: true,
   });
 
-  const { data, isLoading } = useQuery({
+  const {
+    data,
+    isError: isWorkerDataError,
+    isFetching: isWorkerDataFetching,
+    isLoading,
+    refetch: refetchWorkerData,
+  } = useQuery({
     queryKey: ["workerData", trabalhador.id],
     queryFn: () => fetchWorkerData(trabalhador.id),
     enabled: !!trabalhador.id,
-    refetchInterval: 5000,
+    retry: false,
+    refetchInterval: (query) =>
+      query.state.status === "error" ? false : 10_000,
+    refetchIntervalInBackground: false,
   });
 
   // Query para saber quais serviços eu já avaliei
@@ -213,6 +222,28 @@ export function DashboardTrabalhadorPage() {
       animate="visible"
       className="space-y-6 sm:space-y-8 lg:space-y-10"
     >
+      {isWorkerDataError && (
+        <Card className="flex flex-col gap-4 border-status-danger/40 bg-status-danger/5 p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="font-bold text-status-danger">
+              Não foi possível atualizar o painel
+            </p>
+            <p className="mt-1 text-sm text-dark-subtle">
+              A atualização automática foi pausada para evitar tentativas
+              repetidas. Verifique sua sessão e tente novamente.
+            </p>
+          </div>
+          <Button
+            className="w-full shrink-0 sm:w-auto"
+            variant="outline"
+            disabled={isWorkerDataFetching}
+            onClick={() => void refetchWorkerData()}
+          >
+            {isWorkerDataFetching ? "Atualizando..." : "Tentar novamente"}
+          </Button>
+        </Card>
+      )}
+
       {assinatura?.cobrancaHabilitada && !assinatura.ativa && (
         <motion.div variants={itemVariants}>
           <Card className="flex flex-col gap-5 border-status-pending/40 bg-status-pending/5 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">

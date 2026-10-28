@@ -42,7 +42,7 @@ server {
     add_header X-Frame-Options "DENY" always;
     add_header Referrer-Policy "no-referrer" always;
     add_header Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()" always;
-    add_header Content-Security-Policy "default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; script-src 'self'; connect-src 'self' https://viacep.com.br ws: wss:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'" always;
+    add_header Content-Security-Policy "default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; script-src 'self'; connect-src 'self' https://viacep.com.br https://fonts.googleapis.com https://fonts.gstatic.com ws: wss:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'" always;
 
     location = /api/auth/login {
         limit_req zone=auth_limit burst=5 nodelay;
@@ -109,6 +109,14 @@ server {
     location = /push-sw.js {
         root /usr/share/nginx/html;
         default_type application/javascript;
+        expires -1;
+        try_files $uri =404;
+    }
+
+    # O HTML aponta para assets com hash. Ele não deve ficar preso em cache,
+    # senão o navegador continua carregando bundles de uma versão anterior.
+    location = /index.html {
+        root /usr/share/nginx/html;
         expires -1;
         try_files $uri =404;
     }
