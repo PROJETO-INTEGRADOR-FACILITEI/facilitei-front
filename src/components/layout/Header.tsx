@@ -100,7 +100,7 @@ export function Header() {
           </div>
 
           <nav
-            className="hidden items-center gap-1 lg:flex"
+            className="hidden items-center gap-0.5 lg:flex"
             aria-label={isPanelArea || isAdminArea ? "Navegação do painel" : "Navegação principal"}
           >
             {navigationLinks.map((link) => (
@@ -109,7 +109,7 @@ export function Header() {
                 to={link.to}
                 end={link.end}
                 className={({ isActive }) =>
-                  `rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
+                  `shrink-0 whitespace-nowrap rounded-full px-3 py-2 text-sm font-semibold leading-5 transition-colors ${
                     isActive
                       ? "bg-primary/10 text-primary"
                       : "text-dark-subtle hover:bg-primary/5 hover:text-dark-text"
@@ -143,7 +143,7 @@ export function Header() {
                 )}
                 <Link
                   to={profilePath}
-                  className="ml-1 flex items-center gap-3 rounded-full border border-primary/10 bg-dark-surface py-1 pl-1 pr-4"
+                  className="ml-1 flex shrink-0 items-center gap-2 rounded-full border border-primary/10 bg-dark-surface py-1 pl-1 pr-3"
                 >
                   <Avatar
                     src={user.avatarUrl}
