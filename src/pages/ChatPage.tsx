@@ -258,7 +258,9 @@ export function ChatPage() {
         <Button
           onClick={() => handleSendMessage()}
           disabled={!isConnected || !inputText.trim()}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-r from-primary to-primary-hover p-0 shadow-glow-primary sm:h-12 sm:w-12"
+          aria-label="Enviar mensagem"
+          title="Enviar mensagem"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-r from-primary to-primary-hover !p-0 text-slate-50 shadow-glow-primary sm:h-12 sm:w-12"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -266,7 +268,7 @@ export function ChatPage() {
             viewBox="0 0 24 24"
             strokeWidth={2}
             stroke="currentColor"
-            className="w-5 h-5 ml-1"
+            className="h-5 w-5 shrink-0 translate-x-0.5"
           >
             <path
               strokeLinecap="round"

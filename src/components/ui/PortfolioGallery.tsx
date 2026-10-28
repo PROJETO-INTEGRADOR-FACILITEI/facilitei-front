@@ -137,7 +137,7 @@ export function PortfolioGallery({
             }}
             className={`shrink-0 rounded-xl px-4 py-2 text-sm font-semibold transition ${
               selectedGroup.key === group.key
-                ? "bg-primary text-white shadow-glow-primary"
+                ? "bg-primary text-slate-50 shadow-glow-primary"
                 : "border border-white/10 bg-dark-background text-dark-subtle hover:border-primary/30 hover:text-dark-text"
             }`}
           >
