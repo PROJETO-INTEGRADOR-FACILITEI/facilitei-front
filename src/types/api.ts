@@ -261,6 +261,8 @@ export interface AssinaturaPrestador {
   checkoutUrl: string | null;
   valorCentavos: number | null;
   cobrancaHabilitada: boolean;
+  paymentMode: "TEST" | "LIVE";
+  testEnvironment: boolean;
 }
 
 export interface PortfolioItem {
