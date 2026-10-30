@@ -24,6 +24,9 @@ const SupportCenterPage = lazy(() => import("../pages/SupportCenterPage").then((
 const SupportCasePage = lazy(() => import("../pages/SupportCasePage").then((module) => ({ default: module.SupportCasePage })));
 const AdminDashboardPage = lazy(() => import("../pages/AdminDashboardPage").then((module) => ({ default: module.AdminDashboardPage })));
 const AdminSupportCasePage = lazy(() => import("../pages/AdminSupportCasePage").then((module) => ({ default: module.AdminSupportCasePage })));
+const TermosPage = lazy(() => import("../pages/TermosPage").then((module) => ({ default: module.TermosPage })));
+const PrivacidadePage = lazy(() => import("../pages/PrivacidadePage").then((module) => ({ default: module.PrivacidadePage })));
+const AssinaturaCancelamentoPage = lazy(() => import("../pages/AssinaturaCancelamentoPage").then((module) => ({ default: module.AssinaturaCancelamentoPage })));
 
 const page = (element: ReactNode) => (
   <Suspense
@@ -53,6 +56,9 @@ export const router = createBrowserRouter([
       { path: "reset-password", element: page(<ResetPasswordPage />) },
       { path: "redefinir-senha", element: page(<ResetPasswordPage />) },
       { path: "cadastro", element: page(<RegisterPage />) },
+      { path: "termos", element: page(<TermosPage />) },
+      { path: "privacidade", element: page(<PrivacidadePage />) },
+      { path: "assinatura-cancelamento", element: page(<AssinaturaCancelamentoPage />) },
 
       // Área pública.
       { path: "profissionais", element: page(<SolicitarServicoPage />) },

@@ -91,3 +91,13 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+@media print {
+  body { background: white !important; color: #111 !important; }
+  header, footer, nav { display: none !important; }
+  main { max-width: none !important; padding: 0 !important; }
+  .legal-print { max-width: none !important; }
+  .legal-print > header { display: block !important; border-radius: 0 !important; background: white !important; color: #111 !important; box-shadow: none !important; padding: 0 0 1.5rem !important; }
+  .legal-print section { border: 0 !important; box-shadow: none !important; padding: 0 !important; }
+  .legal-print aside { break-inside: avoid; }
+}

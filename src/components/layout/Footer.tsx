@@ -22,8 +22,9 @@ export function Footer() {
             <p className="mb-4 text-xs font-bold uppercase tracking-[0.18em] text-[#C7F36B]">Suporte</p>
             <div className="flex flex-col gap-3 text-sm text-[#F5F1E8]/75">
               <Link to="/faq" className="hover:text-[#F5F1E8]">Central de ajuda</Link>
-              <a href="#" className="hover:text-[#F5F1E8]">Termos de uso</a>
-              <a href="#" className="hover:text-[#F5F1E8]">Privacidade</a>
+              <Link to="/termos" className="hover:text-[#F5F1E8]">Termos de uso</Link>
+              <Link to="/privacidade" className="hover:text-[#F5F1E8]">Privacidade</Link>
+              <Link to="/assinatura-cancelamento" className="hover:text-[#F5F1E8]">Assinatura e cancelamento</Link>
             </div>
           </div>
         </div>
