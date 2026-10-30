@@ -9,13 +9,14 @@ import { toast } from "react-hot-toast";
 import { api, ensureCsrfToken, refreshCsrfToken } from "../lib/api";
 import { motion } from "framer-motion";
 import { getErrorMessage } from "../lib/httpError";
+import { loadLegalStatus } from "../features/legal/legalAcceptanceApi";
 
 export function LoginPage() {
   const [email, setEmail] = useState("");
   const [senha, setsenha] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
-  const { login } = useAuthStore();
+  const { login, setLegalStatus, setLegalCheckState } = useAuthStore();
   const [searchParams] = useSearchParams();
   const redirectTo = searchParams.get("redirectTo");
 
@@ -30,6 +31,11 @@ export function LoginPage() {
       if (data.user && data.role) {
         login({ ...data.user, role: data.role, admin: Boolean(data.admin) });
         await refreshCsrfToken();
+        try {
+          setLegalStatus(await loadLegalStatus());
+        } catch {
+          setLegalCheckState("error");
+        }
         toast.success("Login efetuado com sucesso!");
         navigate(redirectTo || (data.admin ? "/admin" : "/painel"), { replace: true });
       }

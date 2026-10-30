@@ -9,6 +9,15 @@ export interface Endereco {
   cep: string;
 }
 
+export interface LegalAcceptanceRequest {
+  adultConfirmed: boolean;
+  documents: Array<{
+    type: "TERMS" | "PRIVACY" | "SUBSCRIPTION";
+    version: string;
+    sha256: string;
+  }>;
+}
+
 export interface Trabalhador {
   id: string;
   nome: string;

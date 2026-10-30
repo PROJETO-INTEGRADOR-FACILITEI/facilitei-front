@@ -9,6 +9,18 @@ import { useAuthStore } from "../../store/useAuthStore";
 import { api, ensureCsrfToken, refreshCsrfToken } from "../../lib/api";
 import { toast } from "react-hot-toast";
 import { getErrorMessage } from "../../lib/httpError";
+import { LegalConsentFields } from "../../features/legal/LegalConsentFields";
+import type { LegalConsentState } from "../../features/legal/legalConsent";
+import {
+  loadLegalStatus,
+  type LegalAcceptancePayload,
+} from "../../features/legal/legalAcceptanceApi";
+
+const emptyConsent: LegalConsentState = {
+  termsAccepted: false,
+  privacyAccepted: false,
+  adultConfirmed: false,
+};
 
 const formatTelefone = (v: string) =>
   v
@@ -18,9 +30,11 @@ const formatTelefone = (v: string) =>
 
 export function RegisterCliente() {
   const navigate = useNavigate();
-  const { login } = useAuthStore();
+  const { login, setLegalStatus, setLegalCheckState } = useAuthStore();
   const [step, setStep] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
+  const [legalConsent, setLegalConsent] = useState(emptyConsent);
+  const [legalAcceptance, setLegalAcceptance] = useState<LegalAcceptancePayload | null>(null);
 
   const [data, setData] = useState({
     avatarUrl: "",
@@ -55,11 +69,19 @@ export function RegisterCliente() {
         return toast.error("Preencha os dados corretamente.");
       setStep(2);
     } else {
+      if (!legalAcceptance) {
+        toast.error("Confirme os documentos e a maioridade para continuar.");
+        return;
+      }
       handleSubmit();
     }
   };
 
   const handleSubmit = async () => {
+    if (!legalAcceptance) {
+      toast.error("Confirme os documentos e a maioridade para continuar.");
+      return;
+    }
     setIsLoading(true);
     try {
       await ensureCsrfToken();
@@ -71,6 +93,7 @@ export function RegisterCliente() {
           cep: data.endereco.cep.replace(/\D/g, ""),
         },
         avatarUrl: data.avatarUrl || null,
+        legalAcceptance,
       };
       await api.post("/clientes", payload);
       const { data: session } = await api.post("/auth/login", {
@@ -79,6 +102,11 @@ export function RegisterCliente() {
       });
       login({ ...session.user, role: session.role });
       await refreshCsrfToken();
+      try {
+        setLegalStatus(await loadLegalStatus());
+      } catch {
+        setLegalCheckState("error");
+      }
       toast.success("Conta criada! Bem-vindo.");
       navigate("/painel");
     } catch (error: unknown) {
@@ -186,11 +214,18 @@ export function RegisterCliente() {
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -20 }}
+              className="space-y-7"
             >
               <AddressForm
                 data={data.endereco}
                 onChange={updateAddress}
                 isLoading={isLoading}
+              />
+              <LegalConsentFields
+                idPrefix="cliente"
+                value={legalConsent}
+                onChange={setLegalConsent}
+                onPayloadChange={setLegalAcceptance}
               />
             </motion.div>
           )}
@@ -212,7 +247,7 @@ export function RegisterCliente() {
           variant="secondary"
           className="flex-1 shadow-glow-accent"
           onClick={handleNext}
-          disabled={isLoading}
+          disabled={isLoading || (step === 2 && !legalAcceptance)}
         >
           {isLoading
             ? "Criando..."

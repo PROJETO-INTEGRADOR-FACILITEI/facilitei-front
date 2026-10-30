@@ -2,12 +2,21 @@ import { Outlet, useLocation } from "react-router-dom";
 import { Footer } from "./Footer";
 import { Header } from "./Header";
 import { MobilePanelNav } from "./MobilePanelNav";
+import { LegalReacceptDialog } from "../../features/legal/LegalReacceptDialog";
+import { useAuthStore } from "../../store/useAuthStore";
 
 export function MainLayout() {
   const { pathname } = useLocation();
   const isPanelArea = pathname.startsWith("/painel") || pathname.startsWith("/admin");
   const isChat = pathname.startsWith("/painel/chat/");
   const showFooter = !isPanelArea;
+  const { isAuthenticated, legalStatus, legalCheckState } = useAuthStore();
+  const isLegalDocument = ["/termos", "/privacidade", "/assinatura-cancelamento"].includes(pathname);
+  const showLegalGate = isAuthenticated
+    && !isLegalDocument
+    && (legalCheckState === "loading"
+      || legalCheckState === "error"
+      || Boolean(legalStatus?.requiresReaccept));
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -25,6 +34,7 @@ export function MainLayout() {
       </main>
       {isPanelArea && <MobilePanelNav />}
       {showFooter && <Footer />}
+      {showLegalGate && <LegalReacceptDialog />}
     </div>
   );
 }

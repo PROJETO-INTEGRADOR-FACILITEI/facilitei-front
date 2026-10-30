@@ -17,6 +17,18 @@ import {
 import { toast } from "react-hot-toast";
 import { getErrorMessage } from "../../lib/httpError";
 import { Select } from "../ui/Select";
+import { LegalConsentFields } from "../../features/legal/LegalConsentFields";
+import type { LegalConsentState } from "../../features/legal/legalConsent";
+import {
+  loadLegalStatus,
+  type LegalAcceptancePayload,
+} from "../../features/legal/legalAcceptanceApi";
+
+const emptyConsent: LegalConsentState = {
+  termsAccepted: false,
+  privacyAccepted: false,
+  adultConfirmed: false,
+};
 
 const formatTelefone = (v: string) =>
   v
@@ -26,9 +38,11 @@ const formatTelefone = (v: string) =>
 
 export function RegisterTrabalhador() {
   const navigate = useNavigate();
-  const { login } = useAuthStore();
+  const { login, setLegalStatus, setLegalCheckState } = useAuthStore();
   const [step, setStep] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
+  const [legalConsent, setLegalConsent] = useState(emptyConsent);
+  const [legalAcceptance, setLegalAcceptance] = useState<LegalAcceptancePayload | null>(null);
 
   const [data, setData] = useState({
     avatarUrl: "",
@@ -97,6 +111,8 @@ export function RegisterTrabalhador() {
         return toast.error("Informe sua disponibilidade.");
       if (!data.sobre || data.sobre.length < 10)
         return toast.error("Escreva um pouco sobre você (mín. 10 letras).");
+      if (!legalAcceptance)
+        return toast.error("Confirme os documentos e a maioridade para continuar.");
       handleSubmit();
       return;
     }
@@ -104,6 +120,10 @@ export function RegisterTrabalhador() {
   };
 
   const handleSubmit = async () => {
+    if (!legalAcceptance) {
+      toast.error("Confirme os documentos e a maioridade para continuar.");
+      return;
+    }
     setIsLoading(true);
     try {
       await ensureCsrfToken();
@@ -119,6 +139,7 @@ export function RegisterTrabalhador() {
         sobre: data.sobre,
         notaTrabalhador: 0.0, // <--- Começando do zero, como deve ser
         avatarUrl: data.avatarUrl || null,
+        legalAcceptance,
       };
       await api.post("/trabalhadores", payload);
       const { data: session } = await api.post("/auth/login", {
@@ -127,6 +148,11 @@ export function RegisterTrabalhador() {
       });
       login({ ...session.user, role: session.role });
       await refreshCsrfToken();
+      try {
+        setLegalStatus(await loadLegalStatus());
+      } catch {
+        setLegalCheckState("error");
+      }
       toast.success("Bem-vindo ao time!");
       navigate("/painel/assinatura", { replace: true });
     } catch (error: unknown) {
@@ -315,6 +341,12 @@ export function RegisterTrabalhador() {
                 onChange={(e) => updateData("sobre", e.target.value)}
                 className="min-h-[100px]"
               />
+              <LegalConsentFields
+                idPrefix="trabalhador"
+                value={legalConsent}
+                onChange={setLegalConsent}
+                onPayloadChange={setLegalAcceptance}
+              />
             </motion.div>
           )}
         </AnimatePresence>
@@ -335,7 +367,7 @@ export function RegisterTrabalhador() {
           variant="secondary"
           className="flex-1 shadow-glow-accent"
           onClick={handleNext}
-          disabled={isLoading}
+          disabled={isLoading || (step === 4 && !legalAcceptance)}
         >
           {isLoading
             ? "Salvando..."

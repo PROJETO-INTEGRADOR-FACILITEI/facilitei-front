@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { Cliente, Trabalhador } from '../types/api';
+import type { LegalStatus } from '../features/legal/legalAcceptanceApi';
 
 type User = (Cliente | Trabalhador) & {
   role: 'cliente' | 'trabalhador';
@@ -11,9 +12,13 @@ type AuthState = {
   user: User | null;
   isAuthenticated: boolean;
   isInitialized: boolean;
+  legalStatus: LegalStatus | null;
+  legalCheckState: 'idle' | 'loading' | 'ready' | 'error';
   login: (user: User) => void;
   logout: () => void;
   markInitialized: () => void;
+  setLegalStatus: (status: LegalStatus) => void;
+  setLegalCheckState: (state: AuthState['legalCheckState']) => void;
 };
 
 export const useAuthStore = create<AuthState>()(
@@ -22,9 +27,13 @@ export const useAuthStore = create<AuthState>()(
       user: null,
       isAuthenticated: false,
       isInitialized: false,
-      login: (user) => set({ user, isAuthenticated: true }),
-      logout: () => set({ user: null, isAuthenticated: false }),
+      legalStatus: null,
+      legalCheckState: 'idle',
+      login: (user) => set({ user, isAuthenticated: true, legalCheckState: 'loading' }),
+      logout: () => set({ user: null, isAuthenticated: false, legalStatus: null, legalCheckState: 'idle' }),
       markInitialized: () => set({ isInitialized: true }),
+      setLegalStatus: (legalStatus) => set({ legalStatus, legalCheckState: 'ready' }),
+      setLegalCheckState: (legalCheckState) => set({ legalCheckState }),
     }),
     {
       name: 'facilitei-auth',
