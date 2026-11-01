@@ -36,6 +36,25 @@ const formatTelefone = (v: string) =>
     .replace(/^(\d{2})(\d{5})(\d{4})$/, "($1) $2-$3")
     .slice(0, 15);
 
+type ProfessionalPersonalData = {
+  nome: string;
+  email: string;
+  senha: string;
+};
+
+export function validateProfessionalPersonalData({
+  nome,
+  email,
+  senha,
+}: ProfessionalPersonalData): string | null {
+  if (!nome.trim()) return "Informe seu nome completo.";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()))
+    return "Informe um e-mail válido.";
+  if (senha.length < 12 || senha.length > 72)
+    return "A senha deve ter entre 12 e 72 caracteres.";
+  return null;
+}
+
 export function RegisterTrabalhador() {
   const navigate = useNavigate();
   const { login, setLegalStatus, setLegalCheckState } = useAuthStore();
@@ -95,11 +114,10 @@ export function RegisterTrabalhador() {
   };
 
   const handleNext = () => {
-    if (
-      step === 1 &&
-      (!data.nome || !data.email.includes("@") || data.senha.length < 12)
-    )
-      return toast.error("Verifique seus dados pessoais.");
+    if (step === 1) {
+      const personalDataError = validateProfessionalPersonalData(data);
+      if (personalDataError) return toast.error(personalDataError);
+    }
     if (step === 2 && (data.endereco.cep.length < 8 || !data.endereco.rua))
       return toast.error("Endereço incompleto.");
     if (step === 3 && data.habilidades.length === 0)
@@ -213,6 +231,8 @@ export function RegisterTrabalhador() {
               <Input
                 label="Nome Completo"
                 name="nome"
+                autoComplete="name"
+                required
                 value={data.nome}
                 onChange={(e) => updateData("nome", e.target.value)}
               />
@@ -220,6 +240,8 @@ export function RegisterTrabalhador() {
                 label="E-mail"
                 name="email"
                 type="email"
+                autoComplete="email"
+                required
                 value={data.email}
                 onChange={(e) => updateData("email", e.target.value)}
               />
@@ -232,13 +254,27 @@ export function RegisterTrabalhador() {
                     updateData("telefone", formatTelefone(e.target.value))
                   }
                 />
-                <Input
-                  label="Senha"
-                  name="pass"
-                  type="password"
-                  value={data.senha}
-                  onChange={(e) => updateData("senha", e.target.value)}
-                />
+                <div>
+                  <Input
+                    label="Senha"
+                    name="pass"
+                    type="password"
+                    autoComplete="new-password"
+                    minLength={12}
+                    maxLength={72}
+                    required
+                    aria-describedby="professional-password-help"
+                    placeholder="Use de 12 a 72 caracteres"
+                    value={data.senha}
+                    onChange={(e) => updateData("senha", e.target.value)}
+                  />
+                  <p
+                    id="professional-password-help"
+                    className="mt-1.5 text-xs leading-5 text-dark-subtle"
+                  >
+                    A senha precisa ter entre 12 e 72 caracteres.
+                  </p>
+                </div>
               </div>
             </motion.div>
           )}
