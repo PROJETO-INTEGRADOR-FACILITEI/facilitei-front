@@ -103,7 +103,8 @@ export function AdminDashboardPage() {
             { value: "REJEITADO", label: "Encerrado" },
           ]} />
           <Select value={type} onChange={setType} options={[
-            { value: "", label: "Denúncias e disputas" },
+            { value: "", label: "Todos os atendimentos" },
+            { value: "SUPORTE", label: "Suporte geral" },
             { value: "DENUNCIA", label: "Denúncias" },
             { value: "DISPUTA", label: "Disputas" },
           ]} />

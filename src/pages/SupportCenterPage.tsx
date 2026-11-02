@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import { api } from "../lib/api";
+import { resolveInitialSupportType } from "../lib/support";
 import type { SupportCasePage } from "../types/api";
 import { Button } from "../components/ui/Button";
 import { Card } from "../components/ui/Card";
@@ -13,7 +14,7 @@ import { ChatBubbleLeftRightIcon, FlagIcon, ShieldCheckIcon } from "../component
 export function SupportCenterPage() {
   const [creating, setCreating] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
-  const initialType = searchParams.get("novo") === "disputa" ? "DISPUTA" : "DENUNCIA";
+  const initialType = resolveInitialSupportType(searchParams.get("novo"));
   const reportedUserId = Number(searchParams.get("usuarioId")) || undefined;
   const initialServiceId = searchParams.get("servicoId") ?? "";
 

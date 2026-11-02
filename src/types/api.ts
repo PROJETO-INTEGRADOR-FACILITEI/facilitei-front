@@ -295,7 +295,7 @@ export interface AppNotification {
 }
 
 export type AccountStatus = "ACTIVE" | "SUSPENDED";
-export type SupportCaseType = "DENUNCIA" | "DISPUTA";
+export type SupportCaseType = "SUPORTE" | "DENUNCIA" | "DISPUTA";
 export type SupportCategory =
   | "COMPORTAMENTO_INADEQUADO"
   | "FRAUDE_GOLPE"

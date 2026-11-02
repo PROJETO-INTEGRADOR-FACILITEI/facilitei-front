@@ -16,7 +16,7 @@ import { Input } from "../ui/Input";
 import { Modal } from "../ui/Modal";
 import { Select } from "../ui/Select";
 import { Textarea } from "../ui/Textarea";
-import { FlagIcon, ShieldCheckIcon, TrashIcon } from "../ui/Icons";
+import { ChatBubbleLeftRightIcon, FlagIcon, ShieldCheckIcon, TrashIcon } from "../ui/Icons";
 
 const typeOptions = (Object.entries(supportTypeLabels) as [SupportCaseType, string][]).map(
   ([value, label]) => ({ value, label }),
@@ -36,12 +36,12 @@ type CreateSupportCaseModalProps = {
 export function CreateSupportCaseModal({
   open,
   onClose,
-  initialType = "DENUNCIA",
+  initialType = "SUPORTE",
   initialServiceId = "",
   reportedUserId,
 }: CreateSupportCaseModalProps) {
   const navigate = useNavigate();
-  const [type, setType] = useState<SupportCaseType>("DENUNCIA");
+  const [type, setType] = useState<SupportCaseType>("SUPORTE");
   const [category, setCategory] = useState<SupportCategory>("COMPORTAMENTO_INADEQUADO");
   const [serviceId, setServiceId] = useState("");
   const [subject, setSubject] = useState("");
@@ -122,9 +122,11 @@ export function CreateSupportCaseModal({
   return (
     <Modal isOpen={open} onClose={onClose} title="Novo atendimento">
       <form onSubmit={submit} className="space-y-5">
-        <div className="grid grid-cols-1 gap-3 min-[370px]:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 min-[370px]:grid-cols-3">
           {typeOptions.map((option) => {
-            const Icon = option.value === "DENUNCIA" ? FlagIcon : ShieldCheckIcon;
+            const Icon = option.value === "SUPORTE"
+              ? ChatBubbleLeftRightIcon
+              : option.value === "DENUNCIA" ? FlagIcon : ShieldCheckIcon;
             return (
               <button
                 key={option.value}

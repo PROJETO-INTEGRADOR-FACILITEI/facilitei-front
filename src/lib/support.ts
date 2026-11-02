@@ -6,8 +6,15 @@ import type {
 } from "../types/api";
 
 export const supportTypeLabels: Record<SupportCaseType, string> = {
+  SUPORTE: "Suporte geral",
   DENUNCIA: "Denúncia",
   DISPUTA: "Disputa de serviço",
+};
+
+export const resolveInitialSupportType = (value: string | null): SupportCaseType => {
+  if (value === "denuncia") return "DENUNCIA";
+  if (value === "disputa") return "DISPUTA";
+  return "SUPORTE";
 };
 
 export const supportCategoryLabels: Record<SupportCategory, string> = {
