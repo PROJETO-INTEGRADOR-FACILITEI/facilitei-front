@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import * as resetPasswordPage from "./ResetPasswordPage";
+import * as resetPasswordPage from "../features/auth/resetPasswordValidation";
 
 type ResetPasswordValidator = (
   password: string,

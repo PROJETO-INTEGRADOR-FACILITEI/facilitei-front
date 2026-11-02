@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import * as clientRegistration from "./RegisterCliente";
+import * as clientRegistration from "./personalDataValidation";
 
 type PersonalData = {
   nome: string;

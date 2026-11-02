@@ -24,7 +24,7 @@ import {
   type LegalAcceptancePayload,
 } from "../../features/legal/legalAcceptanceApi";
 import { PasswordStrengthMeter } from "../../features/auth/PasswordStrengthMeter";
-import { validatePassword } from "../../features/auth/passwordStrength";
+import { validateProfessionalPersonalData } from "./personalDataValidation";
 
 const emptyConsent: LegalConsentState = {
   termsAccepted: false,
@@ -37,23 +37,6 @@ const formatTelefone = (v: string) =>
     .replace(/\D/g, "")
     .replace(/^(\d{2})(\d{5})(\d{4})$/, "($1) $2-$3")
     .slice(0, 15);
-
-type ProfessionalPersonalData = {
-  nome: string;
-  email: string;
-  senha: string;
-};
-
-export function validateProfessionalPersonalData({
-  nome,
-  email,
-  senha,
-}: ProfessionalPersonalData): string | null {
-  if (!nome.trim()) return "Informe seu nome completo.";
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()))
-    return "Informe um e-mail válido.";
-  return validatePassword(senha);
-}
 
 export function RegisterTrabalhador() {
   const navigate = useNavigate();

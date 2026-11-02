@@ -9,17 +9,7 @@ import { Typography } from "../components/ui/Typography";
 import { api, ensureCsrfToken } from "../lib/api";
 import { getErrorMessage } from "../lib/httpError";
 import { PasswordStrengthMeter } from "../features/auth/PasswordStrengthMeter";
-import { validatePassword } from "../features/auth/passwordStrength";
-
-export function validateResetPassword(
-  password: string,
-  confirmation: string,
-): string | null {
-  const passwordError = validatePassword(password);
-  if (passwordError) return passwordError;
-  if (password !== confirmation) return "As senhas não coincidem.";
-  return null;
-}
+import { validateResetPassword } from "../features/auth/resetPasswordValidation";
 
 export function ResetPasswordPage() {
   const [searchParams] = useSearchParams();
