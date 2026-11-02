@@ -8,6 +8,18 @@ import { Input } from "../components/ui/Input";
 import { Typography } from "../components/ui/Typography";
 import { api, ensureCsrfToken } from "../lib/api";
 import { getErrorMessage } from "../lib/httpError";
+import { PasswordStrengthMeter } from "../features/auth/PasswordStrengthMeter";
+import { validatePassword } from "../features/auth/passwordStrength";
+
+export function validateResetPassword(
+  password: string,
+  confirmation: string,
+): string | null {
+  const passwordError = validatePassword(password);
+  if (passwordError) return passwordError;
+  if (password !== confirmation) return "As senhas não coincidem.";
+  return null;
+}
 
 export function ResetPasswordPage() {
   const [searchParams] = useSearchParams();
@@ -20,12 +32,9 @@ export function ResetPasswordPage() {
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
 
-    if (novaSenha.length < 12) {
-      toast.error("A senha precisa ter pelo menos 12 caracteres.");
-      return;
-    }
-    if (novaSenha !== confirmacao) {
-      toast.error("As senhas não coincidem.");
+    const passwordError = validateResetPassword(novaSenha, confirmacao);
+    if (passwordError) {
+      toast.error(passwordError);
       return;
     }
 
@@ -85,9 +94,18 @@ export function ResetPasswordPage() {
                 type="password"
                 autoComplete="new-password"
                 minLength={12}
+                maxLength={72}
+                aria-describedby="reset-password-requirements reset-password-strength"
                 value={novaSenha}
                 onChange={(event) => setNovaSenha(event.target.value)}
                 required
+              />
+              <span id="reset-password-requirements" className="sr-only">
+                A senha deve ter entre 12 e 72 caracteres.
+              </span>
+              <PasswordStrengthMeter
+                id="reset-password-strength"
+                password={novaSenha}
               />
               <Input
                 label="Confirmar nova senha"
@@ -95,6 +113,8 @@ export function ResetPasswordPage() {
                 type="password"
                 autoComplete="new-password"
                 minLength={12}
+                maxLength={72}
+                aria-describedby="reset-password-requirements"
                 value={confirmacao}
                 onChange={(event) => setConfirmacao(event.target.value)}
                 required

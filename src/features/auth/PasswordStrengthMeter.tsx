@@ -9,14 +9,16 @@ type PasswordStrengthMeterProps = {
   id: string;
 };
 
-const levelValue: Record<Exclude<PasswordStrengthLevel, "empty" | "incomplete">, number> = {
+type MeterLevel = Exclude<PasswordStrengthLevel, "empty" | "incomplete">;
+
+const levelValue: Record<MeterLevel, number> = {
   weak: 1,
   reasonable: 2,
   strong: 3,
 };
 
 const activeSegmentClass: Record<
-  Exclude<PasswordStrengthLevel, "empty" | "incomplete">,
+  MeterLevel,
   string
 > = {
   weak: "bg-[#E98563]",
@@ -39,7 +41,8 @@ export function PasswordStrengthMeter({
     );
   }
 
-  const value = levelValue[result.level];
+  const level: MeterLevel = result.level;
+  const value = levelValue[level];
 
   return (
     <div id={id} className="mt-3 space-y-2" aria-live="polite">
@@ -63,7 +66,7 @@ export function PasswordStrengthMeter({
             aria-hidden="true"
             className={`h-1.5 rounded-full transition-colors duration-200 ${
               segment <= value
-                ? activeSegmentClass[result.level]
+                ? activeSegmentClass[level]
                 : "bg-primary/10"
             }`}
           />

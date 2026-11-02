@@ -23,6 +23,8 @@ import {
   loadLegalStatus,
   type LegalAcceptancePayload,
 } from "../../features/legal/legalAcceptanceApi";
+import { PasswordStrengthMeter } from "../../features/auth/PasswordStrengthMeter";
+import { validatePassword } from "../../features/auth/passwordStrength";
 
 const emptyConsent: LegalConsentState = {
   termsAccepted: false,
@@ -50,9 +52,7 @@ export function validateProfessionalPersonalData({
   if (!nome.trim()) return "Informe seu nome completo.";
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()))
     return "Informe um e-mail válido.";
-  if (senha.length < 12 || senha.length > 72)
-    return "A senha deve ter entre 12 e 72 caracteres.";
-  return null;
+  return validatePassword(senha);
 }
 
 export function RegisterTrabalhador() {
@@ -263,17 +263,19 @@ export function RegisterTrabalhador() {
                     minLength={12}
                     maxLength={72}
                     required
-                    aria-describedby="professional-password-help"
+                    aria-describedby="professional-password-requirements professional-password-strength"
                     placeholder="Use de 12 a 72 caracteres"
                     value={data.senha}
                     onChange={(e) => updateData("senha", e.target.value)}
                   />
-                  <p
-                    id="professional-password-help"
-                    className="mt-1.5 text-xs leading-5 text-dark-subtle"
-                  >
-                    A senha precisa ter entre 12 e 72 caracteres.
-                  </p>
+                  <span id="professional-password-requirements" className="sr-only">
+                    A senha deve ter entre 12 e 72 caracteres.
+                  </span>
+                  <PasswordStrengthMeter
+                    id="professional-password-strength"
+                    password={data.senha}
+                    userInputs={[data.nome, data.email]}
+                  />
                 </div>
               </div>
             </motion.div>

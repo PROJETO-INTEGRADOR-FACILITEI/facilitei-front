@@ -59,4 +59,24 @@ describe("primeiro passo do cadastro profissional", () => {
       senha: "a".repeat(73),
     })).toBe("A senha deve ter entre 12 e 72 caracteres.");
   });
+
+  it.each([
+    "LuaVerdeAzul",
+    `${"x".repeat(71)}9`,
+    "cafe azul perto da janela",
+  ])("aceita a senha valida %s", (senha) => {
+    expect(validate({
+      nome: "Arthur Faria Estrela",
+      email: "arthur@example.com",
+      senha,
+    })).toBeNull();
+  });
+
+  it("bloqueia escolhas comuns com uma mensagem especifica", () => {
+    expect(validate({
+      nome: "Arthur Faria Estrela",
+      email: "arthur@example.com",
+      senha: "senha12345678",
+    })).toBe("Escolha uma senha menos comum e mais difícil de adivinhar.");
+  });
 });

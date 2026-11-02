@@ -15,6 +15,8 @@ import {
   loadLegalStatus,
   type LegalAcceptancePayload,
 } from "../../features/legal/legalAcceptanceApi";
+import { PasswordStrengthMeter } from "../../features/auth/PasswordStrengthMeter";
+import { validatePassword } from "../../features/auth/passwordStrength";
 
 const emptyConsent: LegalConsentState = {
   termsAccepted: false,
@@ -27,6 +29,23 @@ const formatTelefone = (v: string) =>
     .replace(/\D/g, "")
     .replace(/^(\d{2})(\d{5})(\d{4})$/, "($1) $2-$3")
     .slice(0, 15);
+
+type ClientPersonalData = {
+  nome: string;
+  email: string;
+  senha: string;
+};
+
+export function validateClientPersonalData({
+  nome,
+  email,
+  senha,
+}: ClientPersonalData): string | null {
+  if (!nome.trim()) return "Informe seu nome completo.";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()))
+    return "Informe um e-mail válido.";
+  return validatePassword(senha);
+}
 
 export function RegisterCliente() {
   const navigate = useNavigate();
@@ -65,8 +84,8 @@ export function RegisterCliente() {
 
   const handleNext = () => {
     if (step === 1) {
-      if (!data.nome || !data.email.includes("@") || data.senha.length < 12)
-        return toast.error("Preencha os dados corretamente.");
+      const personalDataError = validateClientPersonalData(data);
+      if (personalDataError) return toast.error(personalDataError);
       setStep(2);
     } else {
       if (!legalAcceptance) {
@@ -173,6 +192,8 @@ export function RegisterCliente() {
               <Input
                 label="Nome Completo"
                 name="nome"
+                autoComplete="name"
+                required
                 value={data.nome}
                 onChange={(e) => updateData("nome", e.target.value)}
                 placeholder="Ex: Maria Oliveira"
@@ -181,6 +202,8 @@ export function RegisterCliente() {
                 label="E-mail"
                 name="email"
                 type="email"
+                autoComplete="email"
+                required
                 value={data.email}
                 onChange={(e) => updateData("email", e.target.value)}
                 placeholder="maria@email.com"
@@ -196,14 +219,29 @@ export function RegisterCliente() {
                   maxLength={15}
                   placeholder="(00) 00000-0000"
                 />
-                <Input
-                  label="Senha"
-                  name="senha"
-                  type="password"
-                  value={data.senha}
-                  onChange={(e) => updateData("senha", e.target.value)}
-                  placeholder="Min 12 caracteres"
-                />
+                <div>
+                  <Input
+                    label="Senha"
+                    name="senha"
+                    type="password"
+                    autoComplete="new-password"
+                    minLength={12}
+                    maxLength={72}
+                    required
+                    aria-describedby="client-password-requirements client-password-strength"
+                    value={data.senha}
+                    onChange={(e) => updateData("senha", e.target.value)}
+                    placeholder="Use de 12 a 72 caracteres"
+                  />
+                  <span id="client-password-requirements" className="sr-only">
+                    A senha deve ter entre 12 e 72 caracteres.
+                  </span>
+                  <PasswordStrengthMeter
+                    id="client-password-strength"
+                    password={data.senha}
+                    userInputs={[data.nome, data.email]}
+                  />
+                </div>
               </div>
             </motion.div>
           )}
