@@ -4,6 +4,7 @@ import { Link, useParams } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import { api, ensureCsrfToken } from "../lib/api";
 import { getErrorMessage } from "../lib/httpError";
+import { reportedUserAction } from "../lib/adminSupport";
 import {
   formatSupportDate,
   supportCategoryLabels,
@@ -30,6 +31,7 @@ export function AdminSupportCasePage() {
   const [status, setStatus] = useState<SupportStatus>("ABERTO");
   const [priority, setPriority] = useState<SupportPriority>("NORMAL");
   const [resolution, setResolution] = useState("");
+  const [accountReason, setAccountReason] = useState("");
 
   const detailQuery = useQuery({
     queryKey,
@@ -69,12 +71,30 @@ export function AdminSupportCasePage() {
     },
     onError: (error) => toast.error(getErrorMessage(error, "Não foi possível registrar a mensagem.")),
   });
+  const updateReportedUser = useMutation({
+    mutationFn: async (suspended: boolean) => {
+      await ensureCsrfToken();
+      return api.patch<SupportCaseDetail>(
+        `/admin/support/cases/${caseId}/reported-user-status`,
+        { suspended, reason: accountReason },
+      ).then(({ data }) => data);
+    },
+    onSuccess: (data) => {
+      queryClient.setQueryData(queryKey, data);
+      setAccountReason("");
+      toast.success(data.reportedUserAccountStatus === "SUSPENDED" ? "Conta suspensa." : "Conta reativada.");
+    },
+    onError: (error) => toast.error(getErrorMessage(error, "Não foi possível alterar o estado da conta.")),
+  });
 
   if (detailQuery.isLoading) return <div className="h-96 animate-pulse rounded-[2rem] bg-dark-surface" />;
   const item = detailQuery.data;
   if (!item) return <Card className="p-10 text-center text-dark-subtle">Atendimento não encontrado.</Card>;
   const assignedToMe = String(item.assignedAdminId) === String(user?.id);
   const closed = ["RESOLVIDO", "REJEITADO"].includes(item.status);
+  const accountAction = item.reportedUserId
+    ? reportedUserAction(item.reportedUserAccountStatus ?? "ACTIVE")
+    : null;
 
   const saveDecision = () => {
     update.mutate({ status, priority, resolution: ["RESOLVIDO", "REJEITADO"].includes(status) ? resolution : null });
@@ -157,6 +177,35 @@ export function AdminSupportCasePage() {
               <Button className="w-full" onClick={saveDecision} disabled={update.isPending || (["RESOLVIDO", "REJEITADO"].includes(status) && !resolution.trim())}>{update.isPending ? "Salvando..." : "Salvar decisão"}</Button>
             </div>
           </Card>
+
+          {accountAction && (
+            <Card className="p-5">
+              <div className="flex items-center gap-2"><ShieldCheckIcon className="h-5 w-5 text-primary" /><h2 className="font-display font-bold text-dark-text">Estado da conta reportada</h2></div>
+              <p className="mt-2 text-sm leading-6 text-dark-subtle">
+                {item.reportedUserAccountStatus === "SUSPENDED"
+                  ? "Esta conta está suspensa e não consegue acessar o sistema."
+                  : "Suspenda somente após analisar as evidências e registrar uma justificativa."}
+              </p>
+              <div className="mt-4 space-y-3">
+                <Textarea
+                  name="account-action-reason"
+                  label="Justificativa obrigatória"
+                  value={accountReason}
+                  onChange={(event) => setAccountReason(event.target.value)}
+                  maxLength={2000}
+                  placeholder={accountAction.suspended ? "Explique por que a conta será suspensa..." : "Explique por que a conta será reativada..."}
+                />
+                <Button
+                  className="w-full"
+                  variant={accountAction.suspended ? "danger" : "outline"}
+                  disabled={!accountReason.trim() || updateReportedUser.isPending}
+                  onClick={() => updateReportedUser.mutate(accountAction.suspended)}
+                >
+                  {updateReportedUser.isPending ? "Salvando..." : accountAction.label}
+                </Button>
+              </div>
+            </Card>
+          )}
 
           <Card className="p-5">
             <div className="flex items-center gap-2"><DocumentTextIcon className="h-5 w-5 text-primary" /><h2 className="font-display font-bold text-dark-text">Trilha de auditoria</h2></div>

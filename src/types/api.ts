@@ -294,6 +294,7 @@ export interface AppNotification {
   read: boolean;
 }
 
+export type AccountStatus = "ACTIVE" | "SUSPENDED";
 export type SupportCaseType = "DENUNCIA" | "DISPUTA";
 export type SupportCategory =
   | "COMPORTAMENTO_INADEQUADO"
@@ -317,7 +318,9 @@ export type SupportEventType =
   | "STATUS_ALTERADO"
   | "PRIORIDADE_ALTERADA"
   | "RESPOSTA_ENVIADA"
-  | "NOTA_INTERNA";
+  | "NOTA_INTERNA"
+  | "USUARIO_SUSPENSO"
+  | "USUARIO_REATIVADO";
 
 export interface SupportCaseSummary {
   id: number;
@@ -360,6 +363,7 @@ export interface SupportCaseDetail extends SupportCaseSummary {
   description: string;
   reportedUserId?: number;
   reportedUserName?: string;
+  reportedUserAccountStatus?: AccountStatus;
   evidenceUrls: string[];
   resolution?: string;
   closedAt?: string;
