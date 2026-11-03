@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "../ui/Button";
 import { Input } from "../ui/Input";
+import { PasswordInput } from "../ui/PasswordInput";
 import { Typography } from "../ui/Typography";
 import { Textarea } from "../ui/Textarea"; // <--- Importado
 import { AddressForm } from "./AddressForm";
@@ -238,10 +239,9 @@ export function RegisterTrabalhador() {
                   }
                 />
                 <div>
-                  <Input
+                  <PasswordInput
                     label="Senha"
                     name="pass"
-                    type="password"
                     autoComplete="new-password"
                     minLength={12}
                     maxLength={72}

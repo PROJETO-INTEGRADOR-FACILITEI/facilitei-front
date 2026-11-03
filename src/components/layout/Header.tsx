@@ -5,11 +5,12 @@ import { api, ensureCsrfToken, refreshCsrfToken } from "../../lib/api";
 import { useAuthStore } from "../../store/useAuthStore";
 import { Avatar } from "../ui/Avatar";
 import { Button } from "../ui/Button";
-import { ArrowUpRightIcon, MenuIcon, XMarkIcon } from "../ui/Icons";
+import { ArrowUpRightIcon, ChatBubbleLeftRightIcon, MenuIcon, XMarkIcon } from "../ui/Icons";
 import { Logo } from "../ui/Logo";
 import { ThemeToggle } from "../theme/ThemeToggle";
 import { NotificationCenter } from "../notifications/NotificationCenter";
 import { disablePushNotifications } from "../../lib/pushNotifications";
+import { getPanelNavigationLinks, supportUtilityLink } from "./panelNavigation";
 
 type NavigationLink = {
   to: string;
@@ -35,27 +36,9 @@ export function Header() {
   const profilePath = user ? "/painel/perfil" : "/login";
 
   const navigationLinks = useMemo<NavigationLink[]>(() => {
-    if (isAdminArea && user?.admin) {
-      return [
-        { to: "/admin", label: "Visão geral", end: true },
-        { to: "/painel/suporte", label: "Meus atendimentos" },
-        { to: "/painel", label: "Meu painel" },
-      ];
-    }
-
-    if (!isPanelArea || !user) return publicLinks;
-
-    return [
-      { to: "/painel", label: "Visão geral", end: true },
-      ...(user.role === "cliente"
-        ? [{ to: "/profissionais", label: "Encontrar profissionais" }]
-        : [{ to: "/painel/assinatura", label: "Assinatura" }]),
-      { to: profilePath, label: "Meu perfil" },
-      { to: "/painel/suporte", label: "Suporte" },
-      ...(user.admin ? [{ to: "/admin", label: "Admin" }] : []),
-      { to: "/painel/configuracoes", label: "Configurações" },
-    ];
-  }, [isAdminArea, isPanelArea, profilePath, user]);
+    if ((!isPanelArea && !isAdminArea) || !user) return publicLinks;
+    return getPanelNavigationLinks(user, isAdminArea);
+  }, [isAdminArea, isPanelArea, user]);
 
   useEffect(() => {
     const onScroll = () => setIsScrolled(window.scrollY > 12);
@@ -123,6 +106,16 @@ export function Header() {
 
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             {isAuthenticated && user && <NotificationCenter />}
+            {isAuthenticated && user && (
+              <Link
+                to={supportUtilityLink.to}
+                aria-label={supportUtilityLink.label}
+                title={supportUtilityLink.label}
+                className="hidden size-11 items-center justify-center rounded-full border border-primary/15 bg-dark-surface text-dark-subtle transition-colors hover:bg-primary/10 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:inline-flex"
+              >
+                <ChatBubbleLeftRightIcon aria-hidden="true" className="size-5" />
+              </Link>
+            )}
 
             <div className="hidden items-center gap-2 lg:flex">
               <ThemeToggle />
@@ -241,6 +234,23 @@ export function Header() {
                   </motion.div>
                 ))}
               </nav>
+
+              {isAuthenticated && user && (
+                <Link
+                  to={supportUtilityLink.to}
+                  onClick={() => setIsMenuOpen(false)}
+                  className="mb-4 flex min-h-16 items-center gap-3 rounded-2xl border border-[#C7F36B]/25 bg-[#C7F36B]/10 px-4 py-3 text-[#F5F1E8]"
+                >
+                  <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-[#C7F36B] text-[#173D36]">
+                    <ChatBubbleLeftRightIcon aria-hidden="true" className="size-5" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-bold">{supportUtilityLink.label}</span>
+                    <span className="block text-xs text-[#F5F1E8]/65">Acompanhe seus chamados</span>
+                  </span>
+                  <ArrowUpRightIcon aria-hidden="true" className="size-5 text-[#C7F36B]" />
+                </Link>
+              )}
 
               <div className="space-y-3">
                 <div className="flex items-center gap-3">

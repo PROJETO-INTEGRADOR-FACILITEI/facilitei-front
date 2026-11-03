@@ -434,3 +434,20 @@ export function UsersIcon(props: ComponentProps<"svg">) {
     </svg>
   );
 }
+
+export function EyeIcon(props: ComponentProps<"svg">) {
+  return (
+    <svg viewBox="0 0 24 24" {...props} className={`${iconBase} ${props.className ?? ""}`}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 12s3.5-6 9.75-6 9.75 6 9.75 6-3.5 6-9.75 6S2.25 12 2.25 12Z" />
+      <circle cx="12" cy="12" r="2.75" />
+    </svg>
+  );
+}
+
+export function EyeSlashIcon(props: ComponentProps<"svg">) {
+  return (
+    <svg viewBox="0 0 24 24" {...props} className={`${iconBase} ${props.className ?? ""}`}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="m3 3 18 18M10.6 6.12A10.9 10.9 0 0 1 12 6c6.25 0 9.75 6 9.75 6a17.5 17.5 0 0 1-2.05 2.79M6.18 6.18C3.58 8 2.25 12 2.25 12s3.5 6 9.75 6c1.48 0 2.8-.34 3.96-.86M9.88 9.88a3 3 0 0 0 4.24 4.24" />
+    </svg>
+  );
+}

@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "../components/ui/Button";
 import { Card } from "../components/ui/Card";
 import { Input } from "../components/ui/Input";
+import { PasswordInput } from "../components/ui/PasswordInput";
 import { Typography } from "../components/ui/Typography";
 import { useAuthStore } from "../store/useAuthStore";
 import { toast } from "react-hot-toast";
@@ -86,10 +87,9 @@ export function LoginPage() {
               className="bg-dark-background/50 border-primary/20 focus:border-accent/50"
             />
             <div className="relative">
-              <Input
+              <PasswordInput
                 label="Senha"
                 name="senha"
-                type="password"
                 value={senha}
                 onChange={(e) => setsenha(e.target.value)}
                 required

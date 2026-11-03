@@ -63,9 +63,9 @@ export function HomePage() {
             <div className="absolute -inset-3 rotate-3 rounded-[2rem] bg-[#C7F36B]" />
             <div className="relative overflow-hidden rounded-[1.65rem] border-4 border-[#F5F1E8]/90 bg-[#E8E5DC] shadow-2xl">
               <img src="/avatars/trabalhador-2.png" alt="Profissional de reformas sorrindo" className="aspect-[16/12] w-full object-cover object-[55%_35%] sm:aspect-[4/4.45] sm:object-[55%_center]" />
-              <div className="absolute inset-x-4 bottom-4 rounded-2xl bg-white/95 p-4 text-[#173D36] shadow-xl backdrop-blur sm:inset-x-6 sm:bottom-6">
+              <div data-context-card className="absolute inset-x-4 bottom-4 rounded-2xl border border-[#173D36]/10 bg-[#FFFDF8] p-4 text-[#173D36] shadow-xl sm:inset-x-6 sm:bottom-6">
                 <div className="flex items-center justify-between gap-3">
-                  <div><p className="font-display text-base font-bold">Escolha com mais contexto</p><p className="mt-1 text-xs text-[#536B64]">Veja portfólio, especialidades e avaliações</p></div>
+                  <div><p className="font-display text-base font-bold text-[#173D36]">Escolha com mais contexto</p><p className="mt-1 text-xs text-[#36544B]">Veja portfólio, especialidades e avaliações</p></div>
                   <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#C7F36B]"><CheckIcon className="h-5 w-5 stroke-[2.5]" /></div>
                 </div>
               </div>

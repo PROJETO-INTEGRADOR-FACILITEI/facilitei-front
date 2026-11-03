@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "../ui/Button";
 import { Input } from "../ui/Input";
+import { PasswordInput } from "../ui/PasswordInput";
 import { AddressForm } from "./AddressForm";
 import { ImageUpload } from "../ui/ImageUpload";
 import { useAuthStore } from "../../store/useAuthStore";
@@ -203,10 +204,9 @@ export function RegisterCliente() {
                   placeholder="(00) 00000-0000"
                 />
                 <div>
-                  <Input
+                  <PasswordInput
                     label="Senha"
                     name="senha"
-                    type="password"
                     autoComplete="new-password"
                     minLength={12}
                     maxLength={72}
