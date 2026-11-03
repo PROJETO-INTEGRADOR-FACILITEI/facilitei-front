@@ -45,6 +45,11 @@ export interface Cliente {
   endereco: Endereco;
 }
 
+export type ClienteUpdate = Pick<
+  Cliente,
+  "nome" | "email" | "telefone" | "avatarUrl" | "endereco"
+>;
+
 export interface ClienteResumo {
   id: string;
   nome: string;

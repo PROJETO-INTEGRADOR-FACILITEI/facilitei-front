@@ -5,7 +5,7 @@ import { Typography } from "../components/ui/Typography";
 import { Input } from "../components/ui/Input";
 import { Button } from "../components/ui/Button";
 import { ImageUpload } from "../components/ui/ImageUpload";
-import type { Cliente } from "../types/api";
+import type { Cliente, ClienteUpdate } from "../types/api";
 import { motion } from "framer-motion";
 import { toast } from "react-hot-toast";
 import { api } from "../lib/api";
@@ -35,11 +35,19 @@ export function ClienteSettingsPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!formData || !user) return;
     setIsLoading(true);
     try {
+      const payload: ClienteUpdate = {
+        nome: formData.nome,
+        email: formData.email,
+        telefone: formData.telefone,
+        avatarUrl: formData.avatarUrl,
+        endereco: formData.endereco,
+      };
       const { data: updatedUser } = await api.put<Cliente>(
-        `/clientes/editar/${user!.id}`,
-        formData
+        `/clientes/editar/${user.id}`,
+        payload
       );
       login({ ...updatedUser, role: "cliente" });
       queryClient.setQueryData(["cliente", String(updatedUser.id)], updatedUser);
