@@ -20,14 +20,19 @@ const itemVariants = {
 export function AboutPage() {
   return (
     <motion.div
-      className="relative mx-auto max-w-5xl space-y-10 py-6 sm:space-y-16 sm:py-10"
+      className="relative isolate mx-auto max-w-5xl space-y-10 py-6 sm:space-y-16 sm:py-10"
       variants={containerVariants}
       initial="hidden"
       animate="visible"
     >
-      {/* Background Blobs */}
-      <div className="absolute top-0 left-1/4 w-96 h-96 bg-primary/10 rounded-full blur-[120px] -z-10" />
-      <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-accent/10 rounded-full blur-[120px] -z-10" />
+      <div
+        data-testid="about-decoration"
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
+      >
+        <div className="absolute left-1/4 top-0 h-64 w-64 rounded-full bg-primary/10 blur-[120px] sm:h-96 sm:w-96" />
+        <div className="absolute bottom-0 right-1/4 h-64 w-64 rounded-full bg-accent/10 blur-[120px] sm:h-96 sm:w-96" />
+      </div>
 
       <motion.section className="text-center" variants={itemVariants}>
         <Typography
