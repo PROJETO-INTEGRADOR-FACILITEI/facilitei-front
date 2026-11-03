@@ -109,6 +109,7 @@ export function NotificationCenter() {
         type="button"
         aria-label={unread ? `${unread} notificações não lidas` : "Notificações"}
         aria-expanded={open}
+        aria-controls="notification-panel"
         onClick={() => setOpen((value) => !value)}
         className="relative flex h-11 w-11 touch-manipulation items-center justify-center rounded-full border border-primary/15 bg-dark-surface text-dark-subtle transition-colors hover:border-primary/35 hover:text-primary"
       >
@@ -121,7 +122,12 @@ export function NotificationCenter() {
       </button>
 
       {open && (
-        <div className="fixed inset-x-3 top-[4.5rem] z-[70] overflow-hidden rounded-[1.5rem] border border-primary/15 bg-dark-surface shadow-2xl sm:left-auto sm:right-4 sm:w-[390px] lg:absolute lg:right-0 lg:top-12">
+        <div
+          id="notification-panel"
+          role="region"
+          aria-label="Painel de notificações"
+          className="fixed inset-x-3 top-[4.5rem] z-[70] overflow-hidden rounded-[1.5rem] border border-primary/15 bg-dark-surface shadow-2xl sm:left-auto sm:right-4 sm:w-[390px] lg:absolute lg:right-0 lg:top-12"
+        >
           <div className="flex items-center justify-between border-b border-primary/10 px-5 py-4">
             <div>
               <p className="font-display text-lg font-bold text-dark-text">Notificações</p>

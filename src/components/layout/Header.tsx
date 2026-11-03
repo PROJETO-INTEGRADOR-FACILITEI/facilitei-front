@@ -57,6 +57,15 @@ export function Header() {
 
   useEffect(() => setIsMenuOpen(false), [pathname]);
 
+  useEffect(() => {
+    if (!isMenuOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setIsMenuOpen(false);
+    };
+    document.addEventListener("keydown", closeOnEscape);
+    return () => document.removeEventListener("keydown", closeOnEscape);
+  }, [isMenuOpen]);
+
   const handleLogout = async () => {
     try {
       await disablePushNotifications().catch(() => undefined);
@@ -186,6 +195,8 @@ export function Header() {
               type="button"
               onClick={() => setIsMenuOpen(true)}
               aria-label="Abrir menu"
+              aria-expanded={isMenuOpen}
+              aria-controls="mobile-navigation-menu"
               className="flex h-11 w-11 touch-manipulation items-center justify-center rounded-2xl border border-primary/15 bg-dark-surface text-dark-text shadow-sm lg:hidden"
             >
               <MenuIcon className="h-6 w-6" />
@@ -204,6 +215,7 @@ export function Header() {
             className="fixed inset-0 z-[60] flex items-end bg-black/45 text-[#F5F1E8] backdrop-blur-sm lg:hidden"
           >
             <motion.div
+              id="mobile-navigation-menu"
               initial={{ y: "100%" }}
               animate={{ y: 0 }}
               exit={{ y: "100%" }}
