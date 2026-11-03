@@ -5,7 +5,7 @@ import { api, ensureCsrfToken, refreshCsrfToken } from "../../lib/api";
 import { useAuthStore } from "../../store/useAuthStore";
 import { Avatar } from "../ui/Avatar";
 import { Button } from "../ui/Button";
-import { ArrowUpRightIcon, ChatBubbleLeftRightIcon, MenuIcon, XMarkIcon } from "../ui/Icons";
+import { ArrowUpRightIcon, ChatBubbleLeftRightIcon, CogIcon, MenuIcon, XMarkIcon } from "../ui/Icons";
 import { Logo } from "../ui/Logo";
 import { ThemeToggle } from "../theme/ThemeToggle";
 import { NotificationCenter } from "../notifications/NotificationCenter";
@@ -147,6 +147,16 @@ export function Header() {
                     {user.nome.split(" ")[0]}
                   </span>
                 </Link>
+                {isPanelArea && (
+                  <Link
+                    to="/painel/configuracoes"
+                    aria-label="Configurações"
+                    title="Configurações"
+                    className="flex size-10 shrink-0 items-center justify-center rounded-full border border-primary/15 bg-dark-surface text-dark-subtle transition-colors hover:bg-primary/10 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  >
+                    <CogIcon aria-hidden="true" className="size-5" />
+                  </Link>
+                )}
                 <Button size="sm" variant="ghost" onClick={handleLogout}>
                   Sair
                 </Button>

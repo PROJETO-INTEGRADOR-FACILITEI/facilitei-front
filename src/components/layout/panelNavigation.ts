@@ -34,9 +34,7 @@ export function getPanelNavigationLinks(
     user.role === "cliente"
       ? { to: "/profissionais", label: "Encontrar profissionais" }
       : { to: "/painel/assinatura", label: "Assinatura" },
-    { to: "/painel/perfil", label: "Meu perfil" },
     ...(user.admin ? [{ to: "/admin", label: "Admin" }] : []),
-    { to: "/painel/configuracoes", label: "Configurações" },
   ];
 }
 

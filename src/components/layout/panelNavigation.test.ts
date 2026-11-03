@@ -24,4 +24,16 @@ describe("panelNavigation", () => {
     expect(links).toHaveLength(4);
     expect(links.some((link) => link.to === "/painel/suporte")).toBe(false);
   });
+
+  it("deixa perfil e configurações fora da navegação desktop e preserva os atalhos mobile", () => {
+    const desktopLinks = getPanelNavigationLinks({ role: "cliente", admin: false }, false);
+    const mobileLinks = getMobilePanelLinks({ role: "cliente", admin: false });
+
+    expect(desktopLinks.map((link) => link.to)).toEqual([
+      "/painel",
+      "/profissionais",
+    ]);
+    expect(mobileLinks.some((link) => link.to === "/painel/perfil")).toBe(true);
+    expect(mobileLinks.some((link) => link.to === "/painel/configuracoes")).toBe(true);
+  });
 });
