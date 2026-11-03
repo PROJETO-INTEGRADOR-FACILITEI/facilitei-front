@@ -95,7 +95,7 @@ export const router = createBrowserRouter([
       { path: "dashboard", element: <Navigate to="/painel" replace /> },
       {
         path: "dashboard/solicitar",
-        element: <Navigate to="/painel/profissionais" replace />,
+        element: <Navigate to="/profissionais" replace />,
       },
       {
         path: "dashboard/configuracoes",
