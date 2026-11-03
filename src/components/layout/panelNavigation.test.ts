@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  getMobileMenuNavigationLinks,
   getMobilePanelLinks,
   getPanelNavigationLinks,
   supportUtilityLink,
@@ -35,5 +36,30 @@ describe("panelNavigation", () => {
     ]);
     expect(mobileLinks.some((link) => link.to === "/painel/perfil")).toBe(true);
     expect(mobileLinks.some((link) => link.to === "/painel/configuracoes")).toBe(true);
+  });
+
+  it("mantém perfil e configurações no menu hambúrguer do painel para clientes e administradores", () => {
+    const clientLinks = getMobileMenuNavigationLinks(
+      { role: "cliente", admin: false },
+      false,
+    );
+    const adminLinks = getMobileMenuNavigationLinks(
+      { role: "cliente", admin: true },
+      false,
+    );
+
+    expect(clientLinks.map((link) => link.to)).toEqual([
+      "/painel",
+      "/profissionais",
+      "/painel/perfil",
+      "/painel/configuracoes",
+    ]);
+    expect(adminLinks.map((link) => link.to)).toEqual([
+      "/painel",
+      "/profissionais",
+      "/painel/perfil",
+      "/admin",
+      "/painel/configuracoes",
+    ]);
   });
 });

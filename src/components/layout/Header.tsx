@@ -10,7 +10,11 @@ import { Logo } from "../ui/Logo";
 import { ThemeToggle } from "../theme/ThemeToggle";
 import { NotificationCenter } from "../notifications/NotificationCenter";
 import { disablePushNotifications } from "../../lib/pushNotifications";
-import { getPanelNavigationLinks, supportUtilityLink } from "./panelNavigation";
+import {
+  getMobileMenuNavigationLinks,
+  getPanelNavigationLinks,
+  supportUtilityLink,
+} from "./panelNavigation";
 
 type NavigationLink = {
   to: string;
@@ -38,6 +42,11 @@ export function Header() {
   const navigationLinks = useMemo<NavigationLink[]>(() => {
     if ((!isPanelArea && !isAdminArea) || !user) return publicLinks;
     return getPanelNavigationLinks(user, isAdminArea);
+  }, [isAdminArea, isPanelArea, user]);
+
+  const mobileNavigationLinks = useMemo<NavigationLink[]>(() => {
+    if ((!isPanelArea && !isAdminArea) || !user) return publicLinks;
+    return getMobileMenuNavigationLinks(user, isAdminArea);
   }, [isAdminArea, isPanelArea, user]);
 
   useEffect(() => {
@@ -226,7 +235,7 @@ export function Header() {
                 className="my-5 flex flex-col overflow-y-auto"
                 aria-label={isPanelArea || isAdminArea ? "Navegação do painel" : "Navegação principal"}
               >
-                {navigationLinks.map((link, index) => (
+                {mobileNavigationLinks.map((link, index) => (
                   <motion.div
                     key={link.to}
                     initial={{ opacity: 0, x: 20 }}

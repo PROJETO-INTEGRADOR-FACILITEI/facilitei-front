@@ -38,6 +38,25 @@ export function getPanelNavigationLinks(
   ];
 }
 
+export function getMobileMenuNavigationLinks(
+  user: PanelNavigationUser,
+  isAdminArea: boolean,
+): PanelNavigationLink[] {
+  if (isAdminArea && user.admin) {
+    return getPanelNavigationLinks(user, true);
+  }
+
+  return [
+    { to: "/painel", label: "Visão geral", end: true },
+    user.role === "cliente"
+      ? { to: "/profissionais", label: "Encontrar profissionais" }
+      : { to: "/painel/assinatura", label: "Assinatura" },
+    { to: "/painel/perfil", label: "Meu perfil" },
+    ...(user.admin ? [{ to: "/admin", label: "Admin" }] : []),
+    { to: "/painel/configuracoes", label: "Configurações" },
+  ];
+}
+
 export function getMobilePanelLinks(user: PanelNavigationUser): MobilePanelLink[] {
   return [
     { to: "/painel", label: "Painel", icon: "dashboard", end: true },
