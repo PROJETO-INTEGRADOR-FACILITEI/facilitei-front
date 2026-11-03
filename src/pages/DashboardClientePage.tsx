@@ -26,6 +26,7 @@ import { AvaliacaoModal } from "../components/ui/AvaliacaoModal";
 import { get, put } from "../lib/api";
 import { StatusBadge } from "../components/ui/StatusBadge";
 import { terminalServiceStatuses } from "../lib/serviceStatus";
+import { panelProfessionalsPath } from "../lib/professionalNavigation";
 
 // --- FETCHERS MANTIDOS IGUAIS ---
 const fetchServicosCliente = async (clienteId: string): Promise<Servico[]> =>
@@ -204,7 +205,7 @@ export function DashboardClientePage() {
               variant="secondary"
               size="lg"
               className="w-full shadow-glow-accent sm:w-auto"
-              onClick={() => navigate("/profissionais")}
+              onClick={() => navigate(panelProfessionalsPath)}
             >
               {isAuthenticated ? "Novo Pedido +" : "Explorar Profissionais"}
             </Button>

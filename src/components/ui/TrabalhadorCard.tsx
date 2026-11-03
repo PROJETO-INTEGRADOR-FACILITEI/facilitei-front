@@ -1,6 +1,6 @@
 import { type KeyboardEvent } from "react";
 import { type Variants } from "framer-motion";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import {
   formatTipoServico,
   type TipoServico,
@@ -10,6 +10,7 @@ import { cardItemVariants } from "../../lib/variants";
 import { Avatar } from "./Avatar";
 import { Card } from "./Card";
 import { Rating } from "./Rating";
+import { getProfessionalProfilePath } from "../../lib/professionalNavigation";
 
 interface TrabalhadorCardProps {
   trabalhador: Trabalhador;
@@ -23,7 +24,8 @@ export function TrabalhadorCard({
   variants = cardItemVariants,
 }: TrabalhadorCardProps) {
   const navigate = useNavigate();
-  const profilePath = `/trabalhador/${trabalhador.id}`;
+  const { pathname } = useLocation();
+  const profilePath = getProfessionalProfilePath(trabalhador.id, pathname);
   const tipoExibido = tipoServico || trabalhador.servicoPrincipal;
   const resumoAvaliacao = trabalhador.avaliacoesPorServico?.find(
     (resumo) => resumo.tipoServico === tipoExibido,

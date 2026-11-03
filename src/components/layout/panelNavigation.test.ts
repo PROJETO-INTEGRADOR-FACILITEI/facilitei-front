@@ -32,7 +32,7 @@ describe("panelNavigation", () => {
 
     expect(desktopLinks.map((link) => link.to)).toEqual([
       "/painel",
-      "/profissionais",
+      "/painel/profissionais",
     ]);
     expect(mobileLinks.some((link) => link.to === "/painel/perfil")).toBe(true);
     expect(mobileLinks.some((link) => link.to === "/painel/configuracoes")).toBe(true);
@@ -50,16 +50,24 @@ describe("panelNavigation", () => {
 
     expect(clientLinks.map((link) => link.to)).toEqual([
       "/painel",
-      "/profissionais",
+      "/painel/profissionais",
       "/painel/perfil",
       "/painel/configuracoes",
     ]);
     expect(adminLinks.map((link) => link.to)).toEqual([
       "/painel",
-      "/profissionais",
+      "/painel/profissionais",
       "/painel/perfil",
       "/admin",
       "/painel/configuracoes",
     ]);
+  });
+
+  it("mantém a busca do cliente dentro do painel na barra inferior", () => {
+    const links = getMobilePanelLinks({ role: "cliente", admin: false });
+
+    expect(links.find((link) => link.icon === "search")?.to).toBe(
+      "/painel/profissionais",
+    );
   });
 });

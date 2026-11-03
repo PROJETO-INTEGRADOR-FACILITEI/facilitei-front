@@ -71,6 +71,8 @@ export const router = createBrowserRouter([
         element: <ProtectedRoute />,
         children: [
           { index: true, element: page(<DashboardRootPage />) },
+          { path: "profissionais", element: page(<SolicitarServicoPage />) },
+          { path: "profissionais/:id", element: page(<TrabalhadorProfilePage />) },
           { path: "perfil", element: page(<MyProfilePage />) },
           { path: "configuracoes", element: page(<SettingsRootPage />) },
           { path: "assinatura", element: page(<AssinaturaPrestadorPage />) },
@@ -93,7 +95,7 @@ export const router = createBrowserRouter([
       { path: "dashboard", element: <Navigate to="/painel" replace /> },
       {
         path: "dashboard/solicitar",
-        element: <Navigate to="/profissionais" replace />,
+        element: <Navigate to="/painel/profissionais" replace />,
       },
       {
         path: "dashboard/configuracoes",

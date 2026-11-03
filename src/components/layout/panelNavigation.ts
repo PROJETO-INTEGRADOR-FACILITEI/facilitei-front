@@ -1,3 +1,5 @@
+import { panelProfessionalsPath } from "../../lib/professionalNavigation";
+
 export type PanelNavigationLink = {
   to: string;
   label: string;
@@ -32,7 +34,7 @@ export function getPanelNavigationLinks(
   return [
     { to: "/painel", label: "Visão geral", end: true },
     user.role === "cliente"
-      ? { to: "/profissionais", label: "Encontrar profissionais" }
+      ? { to: panelProfessionalsPath, label: "Encontrar profissionais" }
       : { to: "/painel/assinatura", label: "Assinatura" },
     ...(user.admin ? [{ to: "/admin", label: "Admin" }] : []),
   ];
@@ -49,7 +51,7 @@ export function getMobileMenuNavigationLinks(
   return [
     { to: "/painel", label: "Visão geral", end: true },
     user.role === "cliente"
-      ? { to: "/profissionais", label: "Encontrar profissionais" }
+      ? { to: panelProfessionalsPath, label: "Encontrar profissionais" }
       : { to: "/painel/assinatura", label: "Assinatura" },
     { to: "/painel/perfil", label: "Meu perfil" },
     ...(user.admin ? [{ to: "/admin", label: "Admin" }] : []),
@@ -61,7 +63,7 @@ export function getMobilePanelLinks(user: PanelNavigationUser): MobilePanelLink[
   return [
     { to: "/painel", label: "Painel", icon: "dashboard", end: true },
     user.role === "cliente"
-      ? { to: "/profissionais", label: "Buscar", icon: "search" }
+      ? { to: panelProfessionalsPath, label: "Buscar", icon: "search" }
       : { to: "/painel/assinatura", label: "Plano", icon: "credit-card" },
     user.admin
       ? { to: "/admin", label: "Admin", icon: "shield" }
