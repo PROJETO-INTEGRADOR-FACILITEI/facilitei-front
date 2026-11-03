@@ -104,13 +104,13 @@ export function NotificationCenter() {
   const items = notificationsQuery.data ?? [];
 
   return (
-    <div ref={rootRef} className="relative">
+    <div ref={rootRef} className="relative shrink-0">
       <button
         type="button"
         aria-label={unread ? `${unread} notificações não lidas` : "Notificações"}
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
-        className="relative flex h-10 w-10 items-center justify-center rounded-full border border-primary/15 bg-dark-surface text-dark-subtle transition-colors hover:border-primary/35 hover:text-primary"
+        className="relative flex h-11 w-11 touch-manipulation items-center justify-center rounded-full border border-primary/15 bg-dark-surface text-dark-subtle transition-colors hover:border-primary/35 hover:text-primary"
       >
         <BellIcon className="h-5 w-5" />
         {unread > 0 && (

@@ -75,14 +75,14 @@ export function Header() {
   return (
     <>
       <header
-        className={`safe-top fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
+        className={`safe-top fixed inset-x-0 top-0 z-50 w-full max-w-[100vw] overflow-x-clip transition-all duration-300 ${
           isScrolled || isPanelArea || isAdminArea
             ? "border-b border-primary/10 bg-dark-background/92 py-2.5 shadow-sm backdrop-blur-xl sm:py-3"
             : "border-b border-primary/10 bg-dark-background/92 py-2.5 backdrop-blur-xl sm:py-3 lg:border-transparent lg:bg-transparent lg:py-5 lg:backdrop-blur-none"
         }`}
       >
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <div className="flex min-w-0 items-center gap-2 min-[380px]:gap-3">
+        <div className="mx-auto flex w-full min-w-0 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+          <div className="flex min-w-0 shrink items-center gap-2 overflow-hidden min-[380px]:gap-3">
             <Logo />
             {(isPanelArea || isAdminArea) && (
               <span className="hidden shrink-0 rounded-full border border-primary/20 bg-primary/10 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.16em] text-primary min-[380px]:inline-flex">
