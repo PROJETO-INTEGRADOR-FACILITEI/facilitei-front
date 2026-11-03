@@ -45,7 +45,11 @@ export function getMobileMenuNavigationLinks(
   isAdminArea: boolean,
 ): PanelNavigationLink[] {
   if (isAdminArea && user.admin) {
-    return getPanelNavigationLinks(user, true);
+    return [
+      ...getPanelNavigationLinks(user, true),
+      { to: "/painel/perfil", label: "Meu perfil" },
+      { to: "/painel/configuracoes", label: "Configurações" },
+    ];
   }
 
   return [

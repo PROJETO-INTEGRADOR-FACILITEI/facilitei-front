@@ -63,6 +63,20 @@ describe("panelNavigation", () => {
     ]);
   });
 
+  it("mantém perfil e configurações no menu hambúrguer dentro da área administrativa", () => {
+    const links = getMobileMenuNavigationLinks(
+      { role: "cliente", admin: true },
+      true,
+    );
+
+    expect(links.map((link) => link.to)).toEqual([
+      "/admin",
+      "/painel",
+      "/painel/perfil",
+      "/painel/configuracoes",
+    ]);
+  });
+
   it("mantém a busca do cliente dentro do painel na barra inferior", () => {
     const links = getMobilePanelLinks({ role: "cliente", admin: false });
 
