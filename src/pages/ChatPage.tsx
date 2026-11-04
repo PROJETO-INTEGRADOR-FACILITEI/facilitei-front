@@ -9,6 +9,10 @@ import { Card } from "../components/ui/Card";
 import { api, getCsrfToken, uploadFile } from "../lib/api";
 import { toast } from "react-hot-toast";
 import { motion } from "framer-motion";
+import {
+  OUTGOING_MESSAGE_META_STYLE,
+  OUTGOING_MESSAGE_STYLE,
+} from "../lib/chatPresentation";
 
 interface ChatMessage {
   id: number;
@@ -171,9 +175,10 @@ export function ChatPage() {
               className={`flex ${isMe ? "justify-end" : "justify-start"}`}
             >
               <div
+                style={isMe ? OUTGOING_MESSAGE_STYLE : undefined}
                 className={`max-w-[85%] rounded-2xl p-3 text-sm shadow-md sm:max-w-[60%] sm:p-4 sm:text-base ${
                   isMe
-                    ? "bg-primary text-slate-50 rounded-tr-none"
+                    ? "rounded-tr-none"
                     : "bg-dark-surface text-dark-text rounded-tl-none border border-white/10"
                 }`}
               >
@@ -195,8 +200,9 @@ export function ChatPage() {
                 )}
 
                 <p
+                  style={isMe ? OUTGOING_MESSAGE_META_STYLE : undefined}
                   className={`text-[10px] mt-2 text-right ${
-                    isMe ? "text-white/60" : "text-dark-subtle"
+                    isMe ? "" : "text-dark-subtle"
                   }`}
                 >
                   {new Date(msg.dataEnvio).toLocaleTimeString([], {

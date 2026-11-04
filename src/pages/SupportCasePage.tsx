@@ -11,6 +11,10 @@ import { Card } from "../components/ui/Card";
 import { Textarea } from "../components/ui/Textarea";
 import { SupportPriorityLabel, SupportStatusBadge } from "../components/support/SupportStatusBadge";
 import { ArrowRightIcon, CheckCircleIcon, ChevronLeftIcon, DocumentTextIcon } from "../components/ui/Icons";
+import {
+  OUTGOING_MESSAGE_META_STYLE,
+  OUTGOING_MESSAGE_STYLE,
+} from "../lib/chatPresentation";
 
 export function SupportCasePage() {
   const { caseId } = useParams();
@@ -97,8 +101,14 @@ export function SupportCasePage() {
                 <p className="py-8 text-center text-sm text-dark-subtle">A equipe ainda não enviou mensagens.</p>
               ) : item.messages.map((entry) => (
                 <div key={entry.id} className={`flex ${entry.admin ? "justify-start" : "justify-end"}`}>
-                  <div className={`min-w-0 max-w-[92%] rounded-2xl px-4 py-3 sm:max-w-[85%] ${entry.admin ? "bg-primary/10 text-dark-text" : "bg-primary text-white"}`}>
-                    <div className="flex flex-col gap-1 text-[10px] font-bold uppercase tracking-wider opacity-70 min-[390px]:flex-row min-[390px]:items-center min-[390px]:justify-between min-[390px]:gap-4">
+                  <div
+                    style={entry.admin ? undefined : OUTGOING_MESSAGE_STYLE}
+                    className={`min-w-0 max-w-[92%] rounded-2xl px-4 py-3 sm:max-w-[85%] ${entry.admin ? "bg-primary/10 text-dark-text" : ""}`}
+                  >
+                    <div
+                      style={entry.admin ? undefined : OUTGOING_MESSAGE_META_STYLE}
+                      className={`flex flex-col gap-1 text-[10px] font-bold uppercase tracking-wider min-[390px]:flex-row min-[390px]:items-center min-[390px]:justify-between min-[390px]:gap-4 ${entry.admin ? "text-dark-subtle" : ""}`}
+                    >
                       <span>{entry.admin ? "Equipe Facilitei" : "Você"}</span>
                       <span>{formatSupportDate(entry.createdAt)}</span>
                     </div>
