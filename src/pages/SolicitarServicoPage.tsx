@@ -26,6 +26,7 @@ import {
 import { api } from "../lib/api";
 import { Select } from "../components/ui/Select";
 import { SlidersIcon } from "../components/ui/Icons";
+import { HorizontalScrollProgress } from "../components/ui/HorizontalScrollProgress";
 
 // --- MAP ICONES ---
 const categoryIcons: Record<CategoriaGrupo | "TODOS", ReactElement> = {
@@ -125,6 +126,7 @@ export function SolicitarServicoPage() {
   const [locationTerm, setLocationTerm] = useState("");
   const [showMoreFilters, setShowMoreFilters] = useState(false);
   const loadMoreRef = useRef<HTMLDivElement>(null);
+  const categoryScrollRef = useRef<HTMLDivElement>(null);
   const debouncedSearchTerm = useDebouncedValue(
     searchTerm.trim(),
     SEARCH_DEBOUNCE_MS,
@@ -218,7 +220,12 @@ export function SolicitarServicoPage() {
             >
               <SparklesIcon className="w-5 h-5 text-accent" /> Categorias
             </Typography>
-            <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:grid lg:grid-cols-1 lg:overflow-visible lg:px-0 lg:pb-0">
+            <div
+              ref={categoryScrollRef}
+              role="region"
+              aria-label="Categorias de profissionais"
+              className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:grid lg:grid-cols-1 lg:overflow-visible lg:px-0 lg:pb-0"
+            >
               {["TODOS", ...allCategoryGroups].map((group) => {
                 const isActive = selectedGroup === group;
                 return (
@@ -243,6 +250,10 @@ export function SolicitarServicoPage() {
                 );
               })}
             </div>
+            <HorizontalScrollProgress
+              targetRef={categoryScrollRef}
+              className="mx-1 mt-2 lg:hidden"
+            />
           </div>
 
           <div className="space-y-4 border-t border-white/10 pt-4">
