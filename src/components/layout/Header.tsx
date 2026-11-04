@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { api, ensureCsrfToken, refreshCsrfToken } from "../../lib/api";
@@ -84,10 +84,17 @@ export function Header() {
   return (
     <>
       <header
-        className={`safe-top fixed inset-x-0 top-0 z-50 w-full max-w-[100vw] overflow-x-clip transition-all duration-300 ${
+        style={
+          {
+            paddingTop:
+              "calc(env(safe-area-inset-top) + var(--header-block-padding))",
+            paddingBottom: "var(--header-block-padding)",
+          } as CSSProperties
+        }
+        className={`fixed inset-x-0 top-0 z-50 w-full max-w-[100vw] overflow-x-clip [--header-block-padding:0.625rem] transition-all duration-300 sm:[--header-block-padding:0.75rem] ${
           isScrolled || isPanelArea || isAdminArea
-            ? "border-b border-primary/10 bg-dark-background/92 py-2.5 shadow-sm backdrop-blur-xl sm:py-3"
-            : "border-b border-primary/10 bg-dark-background/92 py-2.5 backdrop-blur-xl sm:py-3 lg:border-transparent lg:bg-transparent lg:py-5 lg:backdrop-blur-none"
+            ? "border-b border-primary/10 bg-dark-background/92 shadow-sm backdrop-blur-xl lg:[--header-block-padding:0.75rem]"
+            : "border-b border-primary/10 bg-dark-background/92 backdrop-blur-xl lg:border-transparent lg:bg-transparent lg:[--header-block-padding:1.25rem] lg:backdrop-blur-none"
         }`}
       >
         <div className="mx-auto flex w-full min-w-0 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">

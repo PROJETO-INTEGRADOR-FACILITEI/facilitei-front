@@ -95,6 +95,17 @@ describe("Header mobile", () => {
     expect(menuButton.parentElement?.className).toContain("shrink-0");
   });
 
+  it("soma a safe area ao espaçamento vertical sem colar as ações no topo", () => {
+    const { container } = renderWithProviders(<Header />);
+    const header = container.querySelector("header") as HTMLElement;
+
+    expect(header.style.paddingTop).toBe(
+      "calc(env(safe-area-inset-top) + var(--header-block-padding))",
+    );
+    expect(header.style.paddingBottom).toBe("var(--header-block-padding)");
+    expect(header.className).toContain("[--header-block-padding:0.625rem]");
+  });
+
   it("mantém o alvo de toque das notificações com pelo menos 44 pixels", () => {
     renderWithProviders(<NotificationCenter />);
 
