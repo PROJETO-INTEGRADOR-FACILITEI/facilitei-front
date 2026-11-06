@@ -12,6 +12,7 @@ import {
   consultarAssinatura,
   formatarValidade,
   formatarValorMensal,
+  getSubscriptionPresentation,
   iniciarCheckout,
 } from "../lib/assinatura";
 import { ensureCsrfToken } from "../lib/api";
@@ -116,6 +117,7 @@ export function AssinaturaPrestadorPage() {
   }
 
   const assinatura = assinaturaQuery.data;
+  const presentation = getSubscriptionPresentation(assinatura);
   const processando = checkoutMutation.isPending || cancelamentoMutation.isPending;
   const iniciarOuContinuar = assinatura.status === "PENDING"
     ? "Continuar pagamento"
@@ -131,17 +133,17 @@ export function AssinaturaPrestadorPage() {
     <div className="mx-auto max-w-4xl space-y-8">
       <div className="text-center">
         <span className="inline-flex rounded-full border border-accent/30 bg-accent/10 px-4 py-1 text-xs font-bold uppercase tracking-[0.18em] text-accent">
-          Plano do profissional
+          {presentation.eyebrow}
         </span>
         <Typography as="h1" className="mt-4 !text-4xl font-extrabold">
-          Sua vitrine ativa no Facilitei
+          {presentation.title}
         </Typography>
         <p className="mx-auto mt-3 max-w-2xl text-dark-subtle">
-          A mensalidade mantém seu perfil visível para clientes e libera o recebimento e aceite de novos serviços.
+          {presentation.description}
         </p>
       </div>
 
-      {assinatura.testEnvironment && (
+      {presentation.showTestEnvironment && (
         <div className="rounded-3xl border border-status-pending/40 bg-status-pending/10 px-5 py-4 text-center" role="status">
           <p className="font-extrabold uppercase tracking-[0.16em] text-status-pending">Ambiente de teste</p>
           <p className="mt-1 text-sm leading-6 text-dark-subtle">
@@ -150,11 +152,11 @@ export function AssinaturaPrestadorPage() {
         </div>
       )}
 
-      {!assinatura.cobrancaHabilitada ? (
-        <Card className="border-status-pending/40 p-8 text-center">
-          <Typography as="h2" className="!text-2xl">Cobrança em configuração</Typography>
+      {!presentation.showCheckout ? (
+        <Card className="border-status-success/30 p-8 text-center">
+          <Typography as="h2" className="!text-2xl">Acesso liberado</Typography>
           <p className="mt-3 text-dark-subtle">
-            O plano ainda não foi habilitado pelo Facilitei. Sua conta continua disponível enquanto isso.
+            Você já pode publicar seu perfil, receber solicitações e conversar com clientes sem cobrança durante o beta.
           </p>
           <Link to="/painel"><Button className="mt-6" variant="outline">Voltar ao painel</Button></Link>
         </Card>

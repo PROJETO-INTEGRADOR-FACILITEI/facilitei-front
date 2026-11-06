@@ -3,6 +3,30 @@ import { api } from "./api";
 
 export const assinaturaQueryKey = ["assinatura-prestador"] as const;
 
+export function getSubscriptionPresentation(
+  assinatura: AssinaturaPrestador,
+) {
+  if (!assinatura.cobrancaHabilitada) {
+    return {
+      eyebrow: "Beta gratuito",
+      title: "Sua vitrine está liberada",
+      description:
+        "Durante o beta, seu perfil, suas solicitações e o chat ficam liberados sem mensalidade.",
+      showCheckout: false,
+      showTestEnvironment: false,
+    };
+  }
+
+  return {
+    eyebrow: "Plano do profissional",
+    title: "Sua vitrine ativa no Facilitei",
+    description:
+      "A mensalidade mantém seu perfil visível para clientes e libera o recebimento e aceite de novos serviços.",
+    showCheckout: true,
+    showTestEnvironment: assinatura.testEnvironment,
+  };
+}
+
 export async function consultarAssinatura(): Promise<AssinaturaPrestador> {
   const { data } = await api.get<AssinaturaPrestador>(
     "/assinaturas/prestador",
