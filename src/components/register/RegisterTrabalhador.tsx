@@ -26,6 +26,7 @@ import {
 } from "../../features/legal/legalAcceptanceApi";
 import { PasswordStrengthMeter } from "../../features/auth/PasswordStrengthMeter";
 import { validateProfessionalPersonalData } from "./personalDataValidation";
+import { professionalPostRegistrationPath } from "../../lib/professionalNavigation";
 
 const emptyConsent: LegalConsentState = {
   termsAccepted: false,
@@ -156,7 +157,7 @@ export function RegisterTrabalhador() {
         setLegalCheckState("error");
       }
       toast.success("Bem-vindo ao time!");
-      navigate("/painel/assinatura", { replace: true });
+      navigate(professionalPostRegistrationPath, { replace: true });
     } catch (error: unknown) {
       toast.error(getErrorMessage(error, "Erro ao cadastrar."));
     } finally {

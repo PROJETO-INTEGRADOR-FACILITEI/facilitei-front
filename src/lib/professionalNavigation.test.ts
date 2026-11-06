@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { getProfessionalProfilePath } from "./professionalNavigation";
+import {
+  getProfessionalProfilePath,
+  professionalPostRegistrationPath,
+} from "./professionalNavigation";
 
 describe("professionalNavigation", () => {
+  it("leva o profissional recém-cadastrado direto para o painel", () => {
+    expect(professionalPostRegistrationPath).toBe("/painel");
+  });
+
   it("mantém o perfil no painel quando o card pertence à jornada autenticada", () => {
     expect(getProfessionalProfilePath("42", "/painel")).toBe(
       "/painel/profissionais/42",

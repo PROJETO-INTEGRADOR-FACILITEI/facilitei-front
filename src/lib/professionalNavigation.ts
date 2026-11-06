@@ -1,4 +1,5 @@
 export const panelProfessionalsPath = "/painel/profissionais";
+export const professionalPostRegistrationPath = "/painel";
 
 export function getProfessionalProfilePath(
   workerId: string,

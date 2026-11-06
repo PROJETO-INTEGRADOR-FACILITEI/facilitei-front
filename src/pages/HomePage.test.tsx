@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 
-import { render, screen } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { HomePage } from "./HomePage";
 
 beforeAll(() => {
@@ -16,7 +16,23 @@ beforeAll(() => {
   );
 });
 
+afterEach(cleanup);
+
 describe("HomePage", () => {
+  it("informa que o acesso profissional está gratuito durante o beta", () => {
+    render(
+      <MemoryRouter>
+        <HomePage />
+      </MemoryRouter>,
+    );
+
+    expect(
+      screen.getByText(
+        "Durante o beta, profissionais usam o Facilitei sem mensalidade.",
+      ),
+    ).toBeTruthy();
+  });
+
   it("mantém contraste explícito no card sobre a imagem em modo claro", () => {
     render(
       <MemoryRouter>

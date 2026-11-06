@@ -122,7 +122,10 @@ export function HomePage() {
         <div className="relative max-w-2xl">
           <p className="mb-4 text-xs font-extrabold uppercase tracking-[0.18em]">Para quem faz acontecer</p>
           <h2 className="balance font-display text-3xl font-extrabold tracking-[-0.045em] sm:text-5xl">Seu talento merece mais clientes.</h2>
-          <p className="mt-4 max-w-xl leading-7 text-[#173D36]/75">Crie seu perfil, mostre seus trabalhos e receba oportunidades perto de você. A assinatura profissional é exibida com transparência antes da ativação.</p>
+          <p className="mt-4 max-w-xl leading-7 text-[#173D36]/75">
+            <span className="font-bold text-[#173D36]">Durante o beta, profissionais usam o Facilitei sem mensalidade.</span>{" "}
+            Crie seu perfil, mostre seus trabalhos e receba oportunidades perto de você.
+          </p>
         </div>
         <Button onClick={() => navigate("/cadastro")} className="relative mt-8 w-full shrink-0 bg-[#173D36] px-7 text-[#F5F1E8] hover:bg-[#0C2D27] sm:w-auto lg:mt-0">Quero fazer parte →</Button>
       </section>
