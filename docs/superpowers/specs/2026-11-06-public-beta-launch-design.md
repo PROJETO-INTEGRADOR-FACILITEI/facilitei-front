@@ -71,12 +71,12 @@ Excluir rotas, telas e tabelas de assinatura. Foi descartada porque cria retraba
 
 - Restaurar o backup MySQL criado imediatamente antes do reset.
 - Reverter os textos e o redirecionamento do frontend se necessário.
-- Nenhuma assinatura ou dado financeiro será apagado.
+- O reset apaga as assinaturas e eventos financeiros do banco operacional; a recuperação desses dados depende do backup validado antes da operação.
 - O Mercado Pago continuará no código e poderá ser reativado posteriormente com configuração legal completa, credencial LIVE e valor mensal positivo.
 
 ## Fora do escopo de hoje
 
 - Cobrança real ou ativação do Mercado Pago LIVE.
-- Exclusão definitiva dos dados de demonstração.
+- Exclusão dos objetos órfãos no S3, que ficará para uma limpeza posterior e separada.
 - Campanhas de marketing, analytics ou automação comercial.
 - Mudança no pagamento negociado diretamente entre cliente e profissional.
