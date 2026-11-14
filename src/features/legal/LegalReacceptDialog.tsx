@@ -57,6 +57,20 @@ export function LegalReacceptDialog() {
     return () => document.removeEventListener("keydown", trapFocus);
   }, [legalCheckState]);
 
+  // Nunca fica preso em "Verificando seus aceites...": se ninguém iniciou a
+  // verificação, o próprio aviso consulta o status.
+  const autoCheckStarted = useRef(false);
+  useEffect(() => {
+    if (legalCheckState !== "loading" || autoCheckStarted.current) return;
+    autoCheckStarted.current = true;
+    loadLegalStatus()
+      .then(setLegalStatus)
+      .catch(() => setLegalCheckState("error"))
+      .finally(() => {
+        autoCheckStarted.current = false;
+      });
+  }, [legalCheckState, setLegalStatus, setLegalCheckState]);
+
   const retryStatus = async () => {
     setLegalCheckState("loading");
     setMessage(null);

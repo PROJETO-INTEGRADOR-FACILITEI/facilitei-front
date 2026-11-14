@@ -8,12 +8,26 @@ type UpdateServiceWorker = ReturnType<typeof registerSW>;
 export function PwaStatus() {
   const updateServiceWorker = useRef<UpdateServiceWorker | null>(null);
   const [updateAvailable, setUpdateAvailable] = useState(false);
+  const pendingUpdate = useRef(false);
+  useEffect(() => {
+    pendingUpdate.current = updateAvailable;
+  }, [updateAvailable]);
   const [isOnline, setIsOnline] = useState(() => navigator.onLine);
 
   useEffect(() => {
     updateServiceWorker.current = registerSW({
       immediate: true,
-      onNeedRefresh: () => setUpdateAvailable(true),
+      onNeedRefresh: () => {
+        setUpdateAvailable(true);
+        // Se a aba já estiver em segundo plano, atualiza sem interromper ninguém.
+        if (document.visibilityState === "hidden") void updateServiceWorker.current?.(true);
+      },
+      // Antes a nova versão só era detectada ao abrir o app: quem deixava a aba
+      // aberta ficava dias na versão antiga. Agora checa a cada 5 minutos.
+      onRegisteredSW: (_url, registration) => {
+        if (!registration) return;
+        window.setInterval(() => void registration.update().catch(() => undefined), 5 * 60 * 1000);
+      },
       onOfflineReady: () =>
         toast.success("Facilitei pronto para abrir mesmo sem internet."),
       onRegisterError: (error) =>
@@ -26,6 +40,14 @@ export function PwaStatus() {
     };
     const handleOffline = () => setIsOnline(false);
 
+    // Nova versão pendente + usuário saiu da aba: aplica a atualização agora.
+    const handleVisibility = () => {
+      if (document.visibilityState === "hidden" && pendingUpdate.current) {
+        void updateServiceWorker.current?.(true);
+      }
+    };
+    document.addEventListener("visibilitychange", handleVisibility);
+
     window.addEventListener("online", handleOnline);
     window.addEventListener("offline", handleOffline);
     const handlePushMessage = (event: MessageEvent) => {
@@ -35,6 +57,7 @@ export function PwaStatus() {
     };
     navigator.serviceWorker?.addEventListener("message", handlePushMessage);
     return () => {
+      document.removeEventListener("visibilitychange", handleVisibility);
       window.removeEventListener("online", handleOnline);
       window.removeEventListener("offline", handleOffline);
       navigator.serviceWorker?.removeEventListener("message", handlePushMessage);

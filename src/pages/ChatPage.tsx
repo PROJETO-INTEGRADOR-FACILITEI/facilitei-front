@@ -10,6 +10,7 @@ import { api, get, getCsrfToken, uploadFile } from "../lib/api";
 import { useQuery } from "@tanstack/react-query";
 import type { Servico } from "../types/api";
 import { terminalServiceStatuses } from "../lib/serviceStatus";
+import { Avatar } from "../components/ui/Avatar";
 import { toast } from "react-hot-toast";
 import { motion } from "framer-motion";
 import {
@@ -64,8 +65,9 @@ export function ChatPage() {
     refetchInterval: 15_000,
   });
   const isClosed = !!servico && terminalServiceStatuses.includes(servico.statusServico);
-  const otherPartyName =
-    user?.role === "cliente" ? servico?.trabalhadorNome : servico?.cliente?.nome;
+  const isCliente = user?.role === "cliente";
+  const otherPartyName = isCliente ? servico?.trabalhadorNome : servico?.cliente?.nome;
+  const otherPartyAvatar = isCliente ? servico?.trabalhadorAvatarUrl : servico?.cliente?.avatarUrl;
 
   useEffect(() => {
     if (!user || !servicoId) return;
@@ -174,12 +176,19 @@ export function ChatPage() {
           >
             ← Voltar
           </button>
+          <Avatar
+            src={otherPartyAvatar ?? undefined}
+            name={otherPartyName ?? undefined}
+            className="h-11 w-11 shrink-0 rounded-full border border-white/10"
+          />
           <div className="min-w-0">
             <Typography as="h2" className="truncate !text-base font-bold sm:!text-lg">
-              {servico?.titulo ?? `Chat do Serviço #${servicoId}`}
+              {otherPartyName ?? `Chat do Serviço #${servicoId}`}
             </Typography>
-            {otherPartyName && (
-              <p className="truncate text-xs text-dark-subtle">com {otherPartyName}</p>
+            {servico?.titulo && (
+              <p className="truncate text-xs text-dark-subtle">
+                {isCliente ? "Profissional" : "Cliente"} · {servico.titulo}
+              </p>
             )}
             <span
               className={`text-xs flex items-center gap-1 ${

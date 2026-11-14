@@ -31,7 +31,17 @@ export const useAuthStore = create<AuthState>()(
       isInitialized: false,
       legalStatus: null,
       legalCheckState: 'idle',
-      login: (user) => set({ user, isAuthenticated: true, legalCheckState: 'loading' }),
+      // Mesmo usuário já validado (ex.: dados do perfil recarregados): mantém o aceite
+      // confirmado. Só um login de verdade volta a checar os documentos.
+      login: (user) =>
+        set((state) =>
+          state.isAuthenticated
+          && state.user
+          && String(state.user.id) === String(user.id)
+          && state.legalCheckState === 'ready'
+            ? { user: { ...state.user, ...user } }
+            : { user, isAuthenticated: true, legalCheckState: 'loading' },
+        ),
       updateUser: (patch) =>
         set((state) => (state.user ? { user: { ...state.user, ...patch } as User } : {})),
       logout: () => set({ user: null, isAuthenticated: false, legalStatus: null, legalCheckState: 'idle' }),
