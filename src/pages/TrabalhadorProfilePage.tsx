@@ -216,7 +216,7 @@ export function TrabalhadorProfilePage({
                 {trabalhador!.nome}
               </h1>
               <p className="text-accent font-semibold uppercase tracking-wider text-sm mb-4">
-                {trabalhador!.servicoPrincipal.replace(/_/g, " ")}
+                {trabalhador!.servicoPrincipal?.replace(/_/g, " ") ?? "Serviços personalizados"}
               </p>
 
               <Rating score={trabalhador!.notaTrabalhador} />
