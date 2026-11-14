@@ -27,6 +27,8 @@ export function getPanelNavigationLinks(
   if (isAdminArea && user.admin) {
     return [
       { to: "/admin", label: "Visão geral", end: true },
+      { to: "/admin/usuarios", label: "Usuários" },
+      { to: "/admin/servicos", label: "Serviços" },
       { to: "/painel", label: "Meu painel" },
     ];
   }

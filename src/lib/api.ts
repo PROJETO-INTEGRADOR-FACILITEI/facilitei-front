@@ -1,4 +1,6 @@
 import axios, { AxiosHeaders, type InternalAxiosRequestConfig } from 'axios';
+import { isAccountSuspendedBody, saveSuspension } from './accountSuspension';
+import { useAuthStore } from '../store/useAuthStore';
 
 // Sempre mesma origem: /api. Em producao o proxy do Vercel (vercel.json)
 // encaminha /api para a API no Railway (https://facilitei.velika.com.br); em desenvolvimento o proxy do Vite
@@ -88,6 +90,16 @@ api.interceptors.response.use(
       && csrfProtectedMethods.has(method)
       && config !== undefined
       && !config._csrfRetried;
+
+    // Conta punida pela administração: mostra motivo e prazo em vez de um erro genérico.
+    if (error.response?.status === 403 && isAccountSuspendedBody(error.response.data)) {
+      saveSuspension(error.response.data);
+      useAuthStore.getState().logout();
+      if (typeof window !== 'undefined' && window.location.pathname !== '/conta-suspensa') {
+        window.location.assign('/conta-suspensa');
+      }
+      return Promise.reject(error);
+    }
 
     if (isRecoverableCsrfFailure) {
       config._csrfRetried = true;

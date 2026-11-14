@@ -4,7 +4,7 @@ import { Link, useParams } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import { api, ensureCsrfToken } from "../lib/api";
 import { getErrorMessage } from "../lib/httpError";
-import { reportedUserAction } from "../lib/adminSupport";
+import { reportedUserAction, resolveSuspensionDays, suspensionDurations } from "../lib/adminSupport";
 import {
   formatSupportDate,
   supportCategoryLabels,
@@ -71,12 +71,15 @@ export function AdminSupportCasePage() {
     },
     onError: (error) => toast.error(getErrorMessage(error, "Não foi possível registrar a mensagem.")),
   });
+  const [durationChoice, setDurationChoice] = useState("7");
+  const [customDays, setCustomDays] = useState("");
   const updateReportedUser = useMutation({
     mutationFn: async (suspended: boolean) => {
+      const durationDays = suspended ? resolveSuspensionDays(durationChoice, customDays) : null;
       await ensureCsrfToken();
       return api.patch<SupportCaseDetail>(
         `/admin/support/cases/${caseId}/reported-user-status`,
-        { suspended, reason: accountReason },
+        { suspended, durationDays, reason: accountReason },
       ).then(({ data }) => data);
     },
     onSuccess: (data) => {
@@ -84,7 +87,12 @@ export function AdminSupportCasePage() {
       setAccountReason("");
       toast.success(data.reportedUserAccountStatus === "SUSPENDED" ? "Conta suspensa." : "Conta reativada.");
     },
-    onError: (error) => toast.error(getErrorMessage(error, "Não foi possível alterar o estado da conta.")),
+    onError: (error) =>
+      toast.error(
+        error instanceof Error && !("isAxiosError" in error)
+          ? error.message
+          : getErrorMessage(error, "Não foi possível alterar o estado da conta."),
+      ),
   });
 
   if (detailQuery.isLoading) return <div className="h-96 animate-pulse rounded-[2rem] bg-dark-surface" />;
@@ -187,6 +195,34 @@ export function AdminSupportCasePage() {
                   : "Suspenda somente após analisar as evidências e registrar uma justificativa."}
               </p>
               <div className="mt-4 space-y-3">
+                {accountAction.suspended && (
+                  <div className="space-y-2">
+                    <label className="block text-sm font-medium text-dark-subtle" htmlFor="suspension-duration">
+                      Duração da punição
+                    </label>
+                    <select
+                      id="suspension-duration"
+                      value={durationChoice}
+                      onChange={(event) => setDurationChoice(event.target.value)}
+                      className="w-full rounded-xl border border-white/10 bg-dark-background/60 p-3 text-sm text-dark-text"
+                    >
+                      {suspensionDurations.map((option) => (
+                        <option key={option.value} value={option.value}>{option.label}</option>
+                      ))}
+                    </select>
+                    {durationChoice === "custom" && (
+                      <input
+                        type="number"
+                        min={1}
+                        max={3650}
+                        value={customDays}
+                        onChange={(event) => setCustomDays(event.target.value)}
+                        placeholder="Quantidade de dias"
+                        className="w-full rounded-xl border border-white/10 bg-dark-background/60 p-3 text-sm text-dark-text"
+                      />
+                    )}
+                  </div>
+                )}
                 <Textarea
                   name="account-action-reason"
                   label="Justificativa obrigatória"

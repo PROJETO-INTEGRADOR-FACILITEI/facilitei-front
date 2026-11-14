@@ -9,7 +9,12 @@ import type {
   Trabalhador,
   StatusServico,
   AvaliacaoServico,
+  SolicitacaoServico,
 } from "../types/api";
+import { Avatar } from "../components/ui/Avatar";
+import { Modal } from "../components/ui/Modal";
+import { toast } from "react-hot-toast";
+import { getErrorMessage } from "../lib/httpError";
 import { useNavigate } from "react-router-dom";
 import { TrabalhadorCard } from "../components/ui/TrabalhadorCard";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -23,7 +28,7 @@ import {
 
 } from "../components/ui/Icons";
 import { AvaliacaoModal } from "../components/ui/AvaliacaoModal";
-import { get, put } from "../lib/api";
+import { get, post, put } from "../lib/api";
 import { StatusBadge } from "../components/ui/StatusBadge";
 import { terminalServiceStatuses } from "../lib/serviceStatus";
 import { panelProfessionalsPath } from "../lib/professionalNavigation";
@@ -42,6 +47,15 @@ const updateServicoStatus = async ({
   const requestDTO = { ...currentService, statusServico: status };
   return put(`/servicos/${id}`, requestDTO);
 };
+const fetchSolicitacoesCliente = async (): Promise<SolicitacaoServico[]> =>
+  get<SolicitacaoServico[]>("/solicitacoes-servico");
+
+type CancelTarget =
+  | { kind: "solicitacao"; id: string; titulo: string }
+  | { kind: "servico"; id: string; titulo: string };
+
+const formatTipo = (tipo: string) => tipo.replace(/_/g, " ").toLowerCase();
+
 const fetchTrabalhadores = async (): Promise<Trabalhador[]> =>
   get<Trabalhador[]>("/trabalhadores/listar");
 const fetchServicosAvaliados = async (
@@ -74,6 +88,46 @@ export function DashboardClientePage() {
     queryFn: () => fetchServicosCliente(clienteId!),
     enabled: !!clienteId && isAuthenticated,
     refetchInterval: 3000,
+  });
+
+  // Pedidos enviados que o profissional ainda não respondeu ("Em análise")
+  const { data: solicitacoes } = useQuery<SolicitacaoServico[]>({
+    queryKey: ["solicitacoesCliente", clienteId],
+    queryFn: fetchSolicitacoesCliente,
+    enabled: !!clienteId && isAuthenticated,
+    refetchInterval: 5000,
+  });
+  const solicitacoesEmAnalise = useMemo(
+    () =>
+      (solicitacoes ?? [])
+        .filter((s) => s.status === "PENDENTE")
+        .sort((a, b) => Number(b.id) - Number(a.id)),
+    [solicitacoes],
+  );
+  const solicitacoesRecusadas = useMemo(
+    () =>
+      (solicitacoes ?? [])
+        .filter((s) => s.status === "RECUSADA" || (s.status === "CANCELADA" && !s.servicoId))
+        .sort((a, b) => Number(b.id) - Number(a.id))
+        .slice(0, 6),
+    [solicitacoes],
+  );
+
+  const [cancelTarget, setCancelTarget] = useState<CancelTarget | null>(null);
+  const [cancelReason, setCancelReason] = useState("");
+  const cancelMutation = useMutation({
+    mutationFn: async (target: CancelTarget) =>
+      target.kind === "solicitacao"
+        ? post(`/solicitacoes-servico/${target.id}/cancelar`, { motivo: cancelReason || null })
+        : post(`/servicos/${target.id}/cancelar`, { motivo: cancelReason }),
+    onSuccess: (_data, target) => {
+      toast.success(target.kind === "solicitacao" ? "Pedido cancelado." : "Serviço cancelado.");
+      setCancelTarget(null);
+      setCancelReason("");
+      queryClient.invalidateQueries({ queryKey: ["solicitacoesCliente", clienteId] });
+      queryClient.invalidateQueries({ queryKey: ["servicosCliente", clienteId] });
+    },
+    onError: (error) => toast.error(getErrorMessage(error, "Não foi possível cancelar.")),
   });
 
   const { data: trabalhadores, isLoading: isLoadingTrabalhadores } = useQuery<
@@ -216,6 +270,74 @@ export function DashboardClientePage() {
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:gap-8">
           {isAuthenticated ? (
             <section className="lg:col-span-2 space-y-6">
+              {solicitacoesEmAnalise.length > 0 && (
+                <div className="space-y-3">
+                  <Typography as="h2" className="!text-2xl">
+                    Pedidos em análise
+                  </Typography>
+                  <p className="text-sm text-dark-subtle">
+                    O profissional ainda vai aceitar ou recusar. Você recebe uma notificação assim que ele responder.
+                  </p>
+                  {solicitacoesEmAnalise.map((sol) => (
+                    <div
+                      key={sol.id}
+                      className="flex flex-col gap-4 rounded-[1.25rem] border border-l-4 border-violet-400/30 border-l-violet-400 bg-dark-surface/90 p-4 shadow-soft sm:flex-row sm:items-center sm:justify-between sm:p-5"
+                    >
+                      <div className="flex min-w-0 items-center gap-3">
+                        <Avatar
+                          src={sol.trabalhadorAvatarUrl ?? undefined}
+                          name={sol.trabalhadorNome ?? undefined}
+                          className="h-12 w-12 rounded-full"
+                        />
+                        <div className="min-w-0">
+                          <p className="break-words font-bold text-white">
+                            {sol.titulo || `Pedido de ${formatTipo(sol.tipoServico)}`}
+                          </p>
+                          <p className="truncate text-sm text-dark-subtle">
+                            {sol.trabalhadorNome}
+                            {sol.dataSolicitacao &&
+                              ` · enviado em ${new Date(sol.dataSolicitacao).toLocaleDateString("pt-BR")}`}
+                          </p>
+                          <span className="mt-2 inline-flex items-center gap-2 rounded-full border border-violet-400/40 bg-violet-400/10 px-3 py-1 text-xs font-semibold text-violet-300">
+                            <span className="h-2 w-2 animate-pulse rounded-full bg-violet-300" />
+                            Em análise pelo profissional
+                          </span>
+                        </div>
+                      </div>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="!border-status-danger !text-status-danger hover:bg-status-danger/10"
+                        onClick={() =>
+                          setCancelTarget({
+                            kind: "solicitacao",
+                            id: sol.id,
+                            titulo: sol.titulo || `Pedido de ${formatTipo(sol.tipoServico)}`,
+                          })
+                        }
+                      >
+                        Cancelar pedido
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {solicitacoesRecusadas.length > 0 && (
+                <div className="space-y-2">
+                  {solicitacoesRecusadas.map((sol) => (
+                    <p
+                      key={sol.id}
+                      className="rounded-xl border border-white/10 bg-dark-surface/60 px-4 py-3 text-sm text-dark-subtle"
+                    >
+                      {sol.status === "RECUSADA"
+                        ? `${sol.trabalhadorNome ?? "O profissional"} não pôde aceitar seu pedido de ${formatTipo(sol.tipoServico)}.`
+                        : `Você cancelou o pedido de ${formatTipo(sol.tipoServico)}.`}
+                    </p>
+                  ))}
+                </div>
+              )}
+
               <motion.div
                 variants={itemVariants}
                 className="flex items-center gap-3 mb-2"
@@ -301,15 +423,33 @@ export function DashboardClientePage() {
                             )}
                           </div>
                         </div>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            navigate(`/painel/suporte?novo=disputa&servicoId=${servico.id}`)
-                          }
-                          className="mt-3 text-xs font-semibold text-dark-subtle transition hover:text-primary"
-                        >
-                          Precisa de ajuda? Abrir disputa
-                        </button>
+                        {servico.trabalhadorNome && (
+                          <p className="mt-2 text-sm text-dark-subtle">
+                            Profissional: {servico.trabalhadorNome}
+                          </p>
+                        )}
+                        <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              navigate(`/painel/suporte?novo=disputa&servicoId=${servico.id}`)
+                            }
+                            className="text-xs font-semibold text-dark-subtle transition hover:text-primary"
+                          >
+                            Precisa de ajuda? Abrir disputa
+                          </button>
+                          {servico.statusServico !== "PENDENTE_APROVACAO" && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setCancelTarget({ kind: "servico", id: servico.id, titulo: servico.titulo })
+                              }
+                              className="text-xs font-semibold text-status-danger transition hover:underline"
+                            >
+                              Cancelar serviço
+                            </button>
+                          )}
+                        </div>
                       </Card>
                     ))
                   ) : (
@@ -384,6 +524,11 @@ export function DashboardClientePage() {
                       <div className="mt-2">
                         <StatusBadge status={servico.statusServico} />
                       </div>
+                      {servico.motivoCancelamento && (
+                        <p className="mt-2 break-words text-xs text-dark-subtle">
+                          Motivo: {servico.motivoCancelamento}
+                        </p>
+                      )}
                     </div>
                     {servico.statusServico !== "FINALIZADO" ? null : isReviewed ? (
                       <span className="text-xs text-accent flex items-center">
@@ -406,6 +551,56 @@ export function DashboardClientePage() {
           </section>
         )}
       </motion.div>
+
+      <Modal
+        isOpen={!!cancelTarget}
+        onClose={() => {
+          setCancelTarget(null);
+          setCancelReason("");
+        }}
+        title={cancelTarget?.kind === "servico" ? "Cancelar serviço" : "Cancelar pedido"}
+      >
+        <div className="space-y-4">
+          <p className="text-sm text-dark-subtle">
+            {cancelTarget?.kind === "servico"
+              ? "O profissional será avisado e o serviço será encerrado. Conte o motivo para ele entender."
+              : "O pedido será retirado da fila do profissional."}
+          </p>
+          <p className="font-semibold text-white">{cancelTarget?.titulo}</p>
+          <textarea
+            value={cancelReason}
+            onChange={(e) => setCancelReason(e.target.value.slice(0, 500))}
+            rows={3}
+            placeholder={
+              cancelTarget?.kind === "servico"
+                ? "Motivo do cancelamento (obrigatório)"
+                : "Motivo (opcional)"
+            }
+            className="w-full rounded-xl border border-white/10 bg-dark-background/60 p-3 text-sm text-white outline-none focus:border-primary"
+          />
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <Button
+              variant="outline"
+              onClick={() => {
+                setCancelTarget(null);
+                setCancelReason("");
+              }}
+            >
+              Voltar
+            </Button>
+            <Button
+              className="!bg-status-danger !text-white"
+              disabled={
+                cancelMutation.isPending ||
+                (cancelTarget?.kind === "servico" && !cancelReason.trim())
+              }
+              onClick={() => cancelTarget && cancelMutation.mutate(cancelTarget)}
+            >
+              {cancelMutation.isPending ? "Cancelando..." : "Confirmar cancelamento"}
+            </Button>
+          </div>
+        </div>
+      </Modal>
 
       <AnimatePresence>
         {reviewingService && (

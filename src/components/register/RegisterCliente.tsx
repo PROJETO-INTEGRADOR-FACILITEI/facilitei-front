@@ -7,7 +7,7 @@ import { PasswordInput } from "../ui/PasswordInput";
 import { AddressForm } from "./AddressForm";
 import { ImageUpload } from "../ui/ImageUpload";
 import { useAuthStore } from "../../store/useAuthStore";
-import { api, ensureCsrfToken, refreshCsrfToken } from "../../lib/api";
+import { api, ensureCsrfToken, refreshCsrfToken, uploadFile } from "../../lib/api";
 import { toast } from "react-hot-toast";
 import { getErrorMessage } from "../../lib/httpError";
 import { LegalConsentFields } from "../../features/legal/LegalConsentFields";
@@ -33,7 +33,8 @@ const formatTelefone = (v: string) =>
 
 export function RegisterCliente() {
   const navigate = useNavigate();
-  const { login, setLegalStatus, setLegalCheckState } = useAuthStore();
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const { login, updateUser, setLegalStatus, setLegalCheckState } = useAuthStore();
   const [step, setStep] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
   const [legalConsent, setLegalConsent] = useState(emptyConsent);
@@ -95,7 +96,8 @@ export function RegisterCliente() {
           ...data.endereco,
           cep: data.endereco.cep.replace(/\D/g, ""),
         },
-        avatarUrl: data.avatarUrl || null,
+        // A foto é enviada depois do login (o upload exige conta autenticada).
+        avatarUrl: null,
         legalAcceptance,
       };
       await api.post("/clientes", payload);
@@ -105,6 +107,15 @@ export function RegisterCliente() {
       });
       login({ ...session.user, role: session.role });
       await refreshCsrfToken();
+      if (avatarFile) {
+        try {
+          const avatarUrl = await uploadFile(avatarFile);
+          const { data: updated } = await api.put(`/clientes/editar/${session.user.id}`, { avatarUrl });
+          updateUser(updated);
+        } catch (error: unknown) {
+          toast.error(getErrorMessage(error, "Conta criada, mas a foto não foi enviada. Tente de novo nas configurações."));
+        }
+      }
       try {
         setLegalStatus(await loadLegalStatus());
       } catch {
@@ -172,6 +183,7 @@ export function RegisterCliente() {
                 label="Foto de Perfil"
                 value={data.avatarUrl}
                 onChange={(url) => updateData("avatarUrl", url)}
+                onFileSelected={setAvatarFile}
               />
               <Input
                 label="Nome Completo"

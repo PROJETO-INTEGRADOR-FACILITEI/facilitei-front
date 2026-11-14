@@ -15,6 +15,8 @@ type AuthState = {
   legalStatus: LegalStatus | null;
   legalCheckState: 'idle' | 'loading' | 'ready' | 'error';
   login: (user: User) => void;
+  /** Atualiza dados do perfil sem refazer o login (mantém admin e o estado do aceite legal). */
+  updateUser: (patch: Partial<Cliente & Trabalhador>) => void;
   logout: () => void;
   markInitialized: () => void;
   setLegalStatus: (status: LegalStatus) => void;
@@ -30,6 +32,8 @@ export const useAuthStore = create<AuthState>()(
       legalStatus: null,
       legalCheckState: 'idle',
       login: (user) => set({ user, isAuthenticated: true, legalCheckState: 'loading' }),
+      updateUser: (patch) =>
+        set((state) => (state.user ? { user: { ...state.user, ...patch } as User } : {})),
       logout: () => set({ user: null, isAuthenticated: false, legalStatus: null, legalCheckState: 'idle' }),
       markInitialized: () => set({ isInitialized: true }),
       setLegalStatus: (legalStatus) => set({ legalStatus, legalCheckState: 'ready' }),

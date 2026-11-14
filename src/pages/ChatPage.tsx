@@ -6,7 +6,10 @@ import { Typography } from "../components/ui/Typography";
 import { Input } from "../components/ui/Input";
 import { Button } from "../components/ui/Button";
 import { Card } from "../components/ui/Card";
-import { api, getCsrfToken, uploadFile } from "../lib/api";
+import { api, get, getCsrfToken, uploadFile } from "../lib/api";
+import { useQuery } from "@tanstack/react-query";
+import type { Servico } from "../types/api";
+import { terminalServiceStatuses } from "../lib/serviceStatus";
 import { toast } from "react-hot-toast";
 import { motion } from "framer-motion";
 import {
@@ -18,7 +21,8 @@ interface ChatMessage {
   id: number;
   remetente: string;
   conteudo: string;
-  tipo: "TEXTO" | "IMAGEM";
+  // RESUMO: resumo automático do pedido; SISTEMA: avisos (ex.: cancelamento)
+  tipo: "TEXTO" | "IMAGEM" | "RESUMO" | "SISTEMA";
   urlArquivo?: string;
   dataEnvio: string;
 }
@@ -53,6 +57,16 @@ export function ChatPage() {
     }
   }, [servicoId]);
 
+  const { data: servico } = useQuery({
+    queryKey: ["servico", servicoId],
+    queryFn: () => get<Servico>(`/servicos/${servicoId}`),
+    enabled: !!servicoId,
+    refetchInterval: 15_000,
+  });
+  const isClosed = !!servico && terminalServiceStatuses.includes(servico.statusServico);
+  const otherPartyName =
+    user?.role === "cliente" ? servico?.trabalhadorNome : servico?.cliente?.nome;
+
   useEffect(() => {
     if (!user || !servicoId) return;
     const client = new Client(stompConfig);
@@ -71,7 +85,24 @@ export function ChatPage() {
     client.onWebSocketError = () => setIsConnected(false);
     client.activate();
 
+    // Com a aba escondida o usuário não está "dentro" da conversa: desconecta para
+    // voltar a receber notificações e, ao voltar, recarrega o que chegou.
+    const handleVisibility = () => {
+      if (document.visibilityState === "hidden") {
+        void client.deactivate();
+        setIsConnected(false);
+      } else if (!client.active) {
+        api
+          .get<ChatMessage[]>(`/chat/historico/${servicoId}`)
+          .then((res) => setMessages(res.data))
+          .catch(() => undefined);
+        client.activate();
+      }
+    };
+    document.addEventListener("visibilitychange", handleVisibility);
+
     return () => {
+      document.removeEventListener("visibilitychange", handleVisibility);
       client.deactivate();
       setIsConnected(false);
     };
@@ -145,8 +176,11 @@ export function ChatPage() {
           </button>
           <div className="min-w-0">
             <Typography as="h2" className="truncate !text-base font-bold sm:!text-lg">
-              Chat do Serviço #{servicoId}
+              {servico?.titulo ?? `Chat do Serviço #${servicoId}`}
             </Typography>
+            {otherPartyName && (
+              <p className="truncate text-xs text-dark-subtle">com {otherPartyName}</p>
+            )}
             <span
               className={`text-xs flex items-center gap-1 ${
                 isConnected ? "text-accent" : "text-red-500"
@@ -166,6 +200,29 @@ export function ChatPage() {
       {/* Área de Mensagens */}
       <Card className="min-h-0 flex-1 space-y-4 overflow-y-auto border-white/5 bg-dark-background/40 p-3 sm:p-6">
         {messages.map((msg, idx) => {
+          if (msg.tipo === "RESUMO") {
+            return (
+              <div key={msg.id || idx} className="flex justify-center">
+                <div className="w-full max-w-xl rounded-2xl border border-accent/40 bg-accent/5 p-4 text-sm shadow-md">
+                  <p className="mb-2 text-xs font-bold uppercase tracking-[0.14em] text-accent">
+                    Resumo do pedido
+                  </p>
+                  <p className="whitespace-pre-line break-words leading-relaxed text-dark-text">
+                    {msg.conteudo.replace(/^Resumo do pedido\n/, "")}
+                  </p>
+                </div>
+              </div>
+            );
+          }
+          if (msg.tipo === "SISTEMA") {
+            return (
+              <div key={msg.id || idx} className="flex justify-center">
+                <p className="max-w-xl rounded-full border border-white/10 bg-dark-surface px-4 py-2 text-center text-xs text-dark-subtle">
+                  {msg.conteudo}
+                </p>
+              </div>
+            );
+          }
           const isMe = msg.remetente === user?.nome;
           return (
             <motion.div
@@ -217,8 +274,16 @@ export function ChatPage() {
         <div ref={messagesEndRef} />
       </Card>
 
+      {isClosed && (
+        <p className="mt-3 rounded-xl border border-white/10 bg-dark-surface p-3 text-center text-sm text-dark-subtle">
+          Este serviço foi {servico?.statusServico === "CANCELADO" ? "cancelado" : "encerrado"}
+          {servico?.motivoCancelamento ? ` — ${servico.motivoCancelamento}` : ""}. A conversa fica
+          disponível apenas para consulta.
+        </p>
+      )}
+
       {/* Input Area */}
-      <div className="mt-3 flex shrink-0 items-center gap-1 rounded-xl border border-primary/20 bg-dark-surface p-1.5 shadow-lg sm:mt-4 sm:gap-2 sm:p-2">
+      <div className={`${isClosed ? "hidden" : "flex"} mt-3 shrink-0 items-center gap-1 rounded-xl border border-primary/20 bg-dark-surface p-1.5 shadow-lg sm:mt-4 sm:gap-2 sm:p-2`}>
         <label
           className={`shrink-0 cursor-pointer rounded-full p-2.5 text-dark-subtle transition-colors hover:bg-white/5 hover:text-accent sm:p-3 ${
             isUploading ? "opacity-50 cursor-not-allowed" : ""

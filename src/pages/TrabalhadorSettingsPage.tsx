@@ -13,11 +13,12 @@ import { motion } from "framer-motion";
 import { toast } from "react-hot-toast";
 import { api } from "../lib/api";
 import { PortfolioManager } from "../components/ui/PortfolioManager";
+import { ServicosOferecidosManager } from "../components/ui/ServicosOferecidosManager";
 import { getErrorMessage } from "../lib/httpError";
 import { Select } from "../components/ui/Select";
 
 export function TrabalhadorSettingsPage() {
-  const { user, login } = useAuthStore();
+  const { user, updateUser } = useAuthStore();
   const [formData, setFormData] = useState<Trabalhador | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -55,12 +56,23 @@ export function TrabalhadorSettingsPage() {
     if (!formData) return;
     setIsLoading(true);
     try {
-      const payload = { ...formData, habilidades: formData.servicos };
+      // Só os campos editáveis desta tela. Antes o objeto inteiro (com endereço
+      // incompleto, avaliações etc.) era enviado e a validação do endereço barrava o salvamento.
+      const payload = {
+        nome: formData.nome,
+        email: formData.email,
+        telefone: formData.telefone,
+        disponibilidade: formData.disponibilidade,
+        sobre: formData.sobre,
+        avatarUrl: formData.avatarUrl,
+        habilidades: formData.servicos,
+        servicoPrincipal: formData.servicoPrincipal,
+      };
       const { data } = await api.put<Trabalhador>(
         `/trabalhadores/atualizar/${user!.id}`,
         payload
       );
-      login({ ...data, role: "trabalhador" });
+      updateUser(data);
       toast.success("Perfil atualizado!");
     } catch (error: unknown) {
       toast.error(getErrorMessage(error, "Erro ao salvar."));
@@ -93,15 +105,20 @@ export function TrabalhadorSettingsPage() {
           <Card className="flex flex-col items-center p-6 text-center lg:sticky lg:top-24">
             <ImageUpload
               value={formData.avatarUrl}
-              onChange={(url) =>
-                setFormData((p) => (p ? { ...p, avatarUrl: url } : null))
-              }
+              onChange={async (url) => {
+                setFormData((p) => (p ? { ...p, avatarUrl: url } : null));
+                const { data } = await api.put<Trabalhador>(
+                  `/trabalhadores/atualizar/${user!.id}`,
+                  { avatarUrl: url },
+                );
+                updateUser(data);
+              }}
             />
             <Typography as="h3" className="mt-4 font-bold">
               {formData.nome}
             </Typography>
             <p className="text-accent font-medium mb-4">
-              {formData.servicoPrincipal.replace(/_/g, " ")}
+              {formData.servicoPrincipal?.replace(/_/g, " ")}
             </p>
             <div className="w-full border-t border-white/10 pt-4 text-left">
               <p className="text-xs text-dark-subtle mb-1">Nota Atual</p>
@@ -256,6 +273,11 @@ export function TrabalhadorSettingsPage() {
           </Card>
         </div>
       </form>
+
+      {/* Fora do formulário do perfil: tem salvamento próprio */}
+      <div className="mt-8 lg:ml-[calc(33.333%+0.667rem)]">
+        <ServicosOferecidosManager trabalhadorId={String(formData.id)} />
+      </div>
     </motion.div>
   );
 }

@@ -1,12 +1,19 @@
 import React, { useState } from "react";
 import { uploadFile } from "../../lib/api";
+import { getErrorMessage } from "../../lib/httpError";
 import { toast } from "react-hot-toast";
 
 interface ImageUploadProps {
   value?: string;
-  onChange: (url: string) => void;
+  /** Pode ser assíncrono: um erro aqui (ex.: ao salvar no perfil) é mostrado ao usuário. */
+  onChange: (url: string) => void | Promise<void>;
   label?: string;
   className?: string;
+  /**
+   * Modo cadastro: o envio exige login, então a foto fica só no navegador (prévia)
+   * e o arquivo é entregue aqui para ser enviado depois que a conta for criada.
+   */
+  onFileSelected?: (file: File) => void;
 }
 
 export function ImageUpload({
@@ -14,6 +21,7 @@ export function ImageUpload({
   onChange,
   label,
   className = "",
+  onFileSelected,
 }: ImageUploadProps) {
   const [isLoading, setIsLoading] = useState(false);
 
@@ -26,18 +34,30 @@ export function ImageUpload({
       return;
     }
 
+    if (onFileSelected) {
+      if (value?.startsWith("blob:")) URL.revokeObjectURL(value);
+      onFileSelected(file);
+      await onChange(URL.createObjectURL(file));
+      e.target.value = "";
+      return;
+    }
+
     setIsLoading(true);
     const toastId = toast.loading("Enviando foto...");
 
     try {
       const url = await uploadFile(file);
-      onChange(url);
-      toast.success("Foto atualizada!", { id: toastId });
+      await onChange(url);
+      toast.success("Foto enviada!", { id: toastId });
     } catch (error) {
       console.error(error);
-      toast.error("Erro ao enviar imagem.", { id: toastId });
+      toast.error(getErrorMessage(error, "Erro ao enviar imagem. Tente uma foto JPG, PNG ou WEBP de até 5MB."), {
+        id: toastId,
+      });
     } finally {
       setIsLoading(false);
+      // Permite escolher o mesmo arquivo de novo após um erro
+      e.target.value = "";
     }
   };
 

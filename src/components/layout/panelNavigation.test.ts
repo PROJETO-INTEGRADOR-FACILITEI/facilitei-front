@@ -71,6 +71,8 @@ describe("panelNavigation", () => {
 
     expect(links.map((link) => link.to)).toEqual([
       "/admin",
+      "/admin/usuarios",
+      "/admin/servicos",
       "/painel",
       "/painel/perfil",
       "/painel/configuracoes",

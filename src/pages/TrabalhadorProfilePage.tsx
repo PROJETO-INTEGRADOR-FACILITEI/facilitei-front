@@ -29,6 +29,11 @@ import { Avatar } from "../components/ui/Avatar";
 import { PortfolioGallery } from "../components/ui/PortfolioGallery";
 import { fetchPortfolio } from "../lib/portfolio";
 import { getErrorMessage } from "../lib/httpError";
+import {
+  formatPreco,
+  listarServicosOferecidos,
+  servicosOferecidosQueryKey,
+} from "../lib/servicosOferecidos";
 import { Select } from "../components/ui/Select";
 
 type SolicitacaoRequest = {
@@ -37,7 +42,11 @@ type SolicitacaoRequest = {
   tipoServico: TipoServico;
   descricao: string;
   statusSolicitacao: "PENDENTE";
+  servicoOferecidoId?: number;
 };
+
+/** Opção do select: "tipo:ELETRICISTA" (categoria) ou "oferta:12" (serviço criado pelo profissional). */
+type PedidoOption = string;
 
 const fetchTrabalhadorById = async (id: string): Promise<Trabalhador> =>
   get<Trabalhador>(`/trabalhadores/buscarPorId/${id}`);
@@ -69,7 +78,7 @@ export function TrabalhadorProfilePage({
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [descricao, setDescricao] = useState("");
-  const [selectedServico, setSelectedServico] = useState<TipoServico | "">("");
+  const [selectedServico, setSelectedServico] = useState<PedidoOption>("");
   const [filtroAvaliacao, setFiltroAvaliacao] = useState<
     TipoServico | "TODOS"
   >("TODOS");
@@ -114,15 +123,23 @@ export function TrabalhadorProfilePage({
     mutationFn: async (data: SolicitacaoRequest) =>
       post("/solicitacoes-servico", data),
     onSuccess: () => {
-      toast.success("Solicitação enviada! Aguarde o aceite.");
+      toast.success("Pedido enviado! Acompanhe o status “Em análise” no seu painel.");
       setIsModalOpen(false);
       setDescricao("");
+      navigate("/painel");
     },
     onError: (error: unknown) =>
       toast.error(getErrorMessage(error, "Erro ao enviar.")),
   });
 
-  const handleOpenModal = () => {
+  const { data: servicosOferecidos = [] } = useQuery({
+    queryKey: servicosOferecidosQueryKey(trabalhadorId),
+    queryFn: () => listarServicosOferecidos(trabalhadorId),
+    enabled: !!trabalhadorId,
+  });
+
+  const handleOpenModal = (preselected?: PedidoOption) => {
+    if (typeof preselected === "string") setSelectedServico(preselected);
     if (!isAuthenticated) {
       toast("Faça login para contratar.");
       navigate(`/login?redirectTo=${location.pathname}`);
@@ -139,12 +156,22 @@ export function TrabalhadorProfilePage({
     if (!selectedServico) return toast.error("Selecione um serviço.");
     if (descricao.length < 10)
       return toast.error("Descreva melhor (mín. 10 caracteres).");
+    const [kind, value] = selectedServico.split(":");
+    const oferta =
+      kind === "oferta" ? servicosOferecidos.find((s) => String(s.id) === value) : undefined;
+    const tipoServico = (
+      kind === "tipo"
+        ? value
+        : oferta?.tipoServico ?? trabalhador!.servicoPrincipal ?? trabalhador!.servicos[0]
+    ) as TipoServico;
+    if (!tipoServico) return toast.error("Selecione um serviço.");
     mutationCreateSolicitacao.mutate({
       clienteId: user!.id,
       trabalhadorId,
-      tipoServico: selectedServico,
+      tipoServico,
       descricao,
       statusSolicitacao: "PENDENTE",
+      ...(oferta ? { servicoOferecidoId: Number(oferta.id) } : {}),
     });
   };
 
@@ -228,7 +255,7 @@ export function TrabalhadorProfilePage({
                     variant="secondary"
                     size="lg"
                     className="w-full mt-8 shadow-glow-accent font-bold text-lg"
-                    onClick={handleOpenModal}
+                    onClick={() => handleOpenModal()}
                   >
                     Contratar agora <ArrowRightIcon className="ml-2 h-5 w-5" />
                   </Button>
@@ -320,6 +347,42 @@ export function TrabalhadorProfilePage({
                 </div>
               </Card>
             </motion.div>
+
+            {servicosOferecidos.length > 0 && (
+              <Card className="p-5 sm:p-8">
+                <Typography as="h3" className="mb-2 !text-xl">
+                  Serviços oferecidos
+                </Typography>
+                <p className="mb-5 text-sm text-dark-subtle">
+                  Serviços criados por {trabalhador!.nome.split(" ")[0]}, com preço e descrição próprios.
+                </p>
+                <ul className="grid gap-3 sm:grid-cols-2">
+                  {servicosOferecidos.map((oferta) => (
+                    <li
+                      key={oferta.id}
+                      className="flex flex-col justify-between gap-3 rounded-xl border border-white/10 bg-dark-background px-4 py-4"
+                    >
+                      <div>
+                        <div className="flex items-start justify-between gap-3">
+                          <p className="break-words font-bold text-white">{oferta.titulo}</p>
+                          <span className="shrink-0 text-sm font-bold text-accent">
+                            {formatPreco(oferta.preco)}
+                          </span>
+                        </div>
+                        <p className="mt-2 break-words text-sm text-dark-subtle">{oferta.descricao}</p>
+                      </div>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => handleOpenModal(`oferta:${oferta.id}`)}
+                      >
+                        Solicitar este serviço
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+              </Card>
+            )}
 
             <motion.div
               initial={{ opacity: 0, x: 20 }}
@@ -428,10 +491,16 @@ export function TrabalhadorProfilePage({
             <Select
               value={selectedServico}
               onChange={setSelectedServico}
-              options={trabalhador!.servicos.map((servico) => ({
-                value: servico,
-                label: formatTipoServico(servico),
-              }))}
+              options={[
+                ...servicosOferecidos.map((oferta) => ({
+                  value: `oferta:${oferta.id}`,
+                  label: `${oferta.titulo} — ${formatPreco(oferta.preco)}`,
+                })),
+                ...trabalhador!.servicos.map((servico) => ({
+                  value: `tipo:${servico}`,
+                  label: formatTipoServico(servico),
+                })),
+              ]}
               ariaLabel="Tipo de serviço"
             />
           </div>

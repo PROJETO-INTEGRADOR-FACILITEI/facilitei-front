@@ -9,7 +9,7 @@ import { Textarea } from "../ui/Textarea"; // <--- Importado
 import { AddressForm } from "./AddressForm";
 import { ImageUpload } from "../ui/ImageUpload";
 import { useAuthStore } from "../../store/useAuthStore";
-import { api, ensureCsrfToken, refreshCsrfToken } from "../../lib/api";
+import { api, ensureCsrfToken, refreshCsrfToken, uploadFile } from "../../lib/api";
 import {
   allServicosList,
   formatTipoServico,
@@ -42,7 +42,8 @@ const formatTelefone = (v: string) =>
 
 export function RegisterTrabalhador() {
   const navigate = useNavigate();
-  const { login, setLegalStatus, setLegalCheckState } = useAuthStore();
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const { login, updateUser, setLegalStatus, setLegalCheckState } = useAuthStore();
   const [step, setStep] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
   const [legalConsent, setLegalConsent] = useState(emptyConsent);
@@ -141,7 +142,8 @@ export function RegisterTrabalhador() {
         disponibilidade: data.disponibilidade,
         sobre: data.sobre,
         notaTrabalhador: 0.0, // <--- Começando do zero, como deve ser
-        avatarUrl: data.avatarUrl || null,
+        // A foto é enviada depois do login (o upload exige conta autenticada).
+        avatarUrl: null,
         legalAcceptance,
       };
       await api.post("/trabalhadores", payload);
@@ -151,6 +153,15 @@ export function RegisterTrabalhador() {
       });
       login({ ...session.user, role: session.role });
       await refreshCsrfToken();
+      if (avatarFile) {
+        try {
+          const avatarUrl = await uploadFile(avatarFile);
+          const { data: updated } = await api.put(`/trabalhadores/atualizar/${session.user.id}`, { avatarUrl });
+          updateUser(updated);
+        } catch (error: unknown) {
+          toast.error(getErrorMessage(error, "Conta criada, mas a foto não foi enviada. Tente de novo nas configurações."));
+        }
+      }
       try {
         setLegalStatus(await loadLegalStatus());
       } catch {
@@ -212,6 +223,7 @@ export function RegisterTrabalhador() {
                 label="Foto de Perfil"
                 value={data.avatarUrl}
                 onChange={(url) => updateData("avatarUrl", url)}
+                onFileSelected={setAvatarFile}
               />
               <Input
                 label="Nome Completo"

@@ -9,10 +9,11 @@ import type { Cliente, ClienteUpdate } from "../types/api";
 import { motion } from "framer-motion";
 import { toast } from "react-hot-toast";
 import { api } from "../lib/api";
+import { getErrorMessage } from "../lib/httpError";
 import { useQueryClient } from "@tanstack/react-query";
 
 export function ClienteSettingsPage() {
-  const { user, login } = useAuthStore();
+  const { user, updateUser } = useAuthStore();
   const queryClient = useQueryClient();
   const [formData, setFormData] = useState<Cliente | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -49,11 +50,11 @@ export function ClienteSettingsPage() {
         `/clientes/editar/${user.id}`,
         payload
       );
-      login({ ...updatedUser, role: "cliente" });
+      updateUser(updatedUser);
       queryClient.setQueryData(["cliente", String(updatedUser.id)], updatedUser);
       toast.success("Perfil atualizado!");
-    } catch {
-      toast.error("Erro ao atualizar.");
+    } catch (error: unknown) {
+      toast.error(getErrorMessage(error, "Erro ao atualizar o perfil."));
     } finally {
       setIsLoading(false);
     }
@@ -83,9 +84,16 @@ export function ClienteSettingsPage() {
           <Card className="flex flex-col items-center p-6 text-center md:sticky md:top-24">
             <ImageUpload
               value={formData.avatarUrl}
-              onChange={(url) =>
-                setFormData((p) => (p ? { ...p, avatarUrl: url } : null))
-              }
+              onChange={async (url) => {
+                setFormData((p) => (p ? { ...p, avatarUrl: url } : null));
+                // Salva a foto na hora: antes ela só era gravada ao clicar em "Salvar".
+                const { data: updatedUser } = await api.put<Cliente>(
+                  `/clientes/editar/${user!.id}`,
+                  { avatarUrl: url },
+                );
+                updateUser(updatedUser);
+                queryClient.setQueryData(["cliente", String(updatedUser.id)], updatedUser);
+              }}
             />
             <Typography as="h3" className="mt-4 font-bold">
               {formData.nome}

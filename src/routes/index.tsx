@@ -26,6 +26,9 @@ const AdminDashboardPage = lazy(() => import("../pages/AdminDashboardPage").then
 const AdminSupportCasePage = lazy(() => import("../pages/AdminSupportCasePage").then((module) => ({ default: module.AdminSupportCasePage })));
 const TermosPage = lazy(() => import("../pages/TermosPage").then((module) => ({ default: module.TermosPage })));
 const PrivacidadePage = lazy(() => import("../pages/PrivacidadePage").then((module) => ({ default: module.PrivacidadePage })));
+const ContaSuspensaPage = lazy(() => import("../pages/ContaSuspensaPage").then((module) => ({ default: module.ContaSuspensaPage })));
+const AdminUsersPage = lazy(() => import("../pages/AdminUsersPage").then((module) => ({ default: module.AdminUsersPage })));
+const AdminServicesPage = lazy(() => import("../pages/AdminServicesPage").then((module) => ({ default: module.AdminServicesPage })));
 const AssinaturaCancelamentoPage = lazy(() => import("../pages/AssinaturaCancelamentoPage").then((module) => ({ default: module.AssinaturaCancelamentoPage })));
 
 const page = (element: ReactNode) => (
@@ -58,6 +61,7 @@ export const router = createBrowserRouter([
       { path: "cadastro", element: page(<RegisterPage />) },
       { path: "termos", element: page(<TermosPage />) },
       { path: "privacidade", element: page(<PrivacidadePage />) },
+      { path: "conta-suspensa", element: page(<ContaSuspensaPage />) },
       { path: "assinatura-cancelamento", element: page(<AssinaturaCancelamentoPage />) },
 
       // Área pública.
@@ -88,6 +92,8 @@ export const router = createBrowserRouter([
         children: [
           { index: true, element: page(<AdminDashboardPage />) },
           { path: "suporte/:caseId", element: page(<AdminSupportCasePage />) },
+          { path: "usuarios", element: page(<AdminUsersPage />) },
+          { path: "servicos", element: page(<AdminServicesPage />) },
         ],
       },
 

@@ -12,8 +12,8 @@ import { useNavigate } from "react-router-dom";
 import type {
   Servico,
   Trabalhador,
-  ClienteResumo,
   AvaliacaoCliente,
+  SolicitacaoServico,
 } from "../types/api";
 import {
   BellIcon,
@@ -36,22 +36,11 @@ import {
   consultarAssinatura,
 } from "../lib/assinatura";
 
-// Interface para Solicitação
-interface SolicitacaoServico {
-  id: string;
-  clienteId: string;
-  trabalhadorId: string;
-  tipoServico: string;
-  servicoId?: string | null;
-  descricao: string;
-  status: "PENDENTE" | "ACEITA" | "RECUSADA";
-  cliente: ClienteResumo;
-}
-
 interface WorkerData {
   newRequests: SolicitacaoServico[];
   activeServices: Servico[];
-  finishedServices: Servico[];
+  completedServices: Servico[];
+  closedServices: Servico[];
 }
 
 const containerVariants = {
@@ -70,9 +59,10 @@ const fetchWorkerData = async (workerId: string): Promise<WorkerData> => {
   const activeServices = allServices.filter(
     (service) => !terminalServiceStatuses.includes(service.statusServico),
   );
-  const finishedServices = allServices.filter(
-    (service) => terminalServiceStatuses.includes(service.statusServico),
-  );
+  // Mais recentes primeiro
+  const finishedServices = allServices
+    .filter((service) => terminalServiceStatuses.includes(service.statusServico))
+    .sort((a, b) => Number(b.id) - Number(a.id));
   const allSolicitations = await get<SolicitacaoServico[]>(
     "/solicitacoes-servico"
   );
@@ -85,7 +75,8 @@ const fetchWorkerData = async (workerId: string): Promise<WorkerData> => {
   return {
     newRequests: myNewRequests,
     activeServices,
-    finishedServices,
+    completedServices: finishedServices.filter((s) => s.statusServico === "FINALIZADO"),
+    closedServices: finishedServices.filter((s) => s.statusServico !== "FINALIZADO"),
   };
 };
 
@@ -110,6 +101,7 @@ export function DashboardTrabalhadorPage() {
   const [reviewingClientService, setReviewingClientService] =
     useState<Servico | null>(null);
   const [isMutating, setIsMutating] = useState(false);
+  const [historyTab, setHistoryTab] = useState<"concluidos" | "encerrados">("concluidos");
 
   const { data: assinatura } = useQuery({
     queryKey: assinaturaQueryKey,
@@ -155,8 +147,10 @@ export function DashboardTrabalhadorPage() {
     }
     setIsMutating(true);
     try {
-      await post<Servico>("/servicos", {
-        titulo: `Serviço: ${solicitacao.tipoServico.replace(/_/g, " ")}`,
+      const servicoCriado = await post<Servico>("/servicos", {
+        titulo:
+          solicitacao.titulo?.trim() ||
+          `Serviço: ${solicitacao.tipoServico.replace(/_/g, " ")}`,
         descricao: solicitacao.descricao,
         trabalhadorId: Number(solicitacao.trabalhadorId),
         clienteId: Number(solicitacao.clienteId),
@@ -164,8 +158,10 @@ export function DashboardTrabalhadorPage() {
         tipoServico: solicitacao.tipoServico,
         statusServico: "EM_ANDAMENTO",
       });
-      toast.success("Serviço aceito! O chat foi liberado.");
+      toast.success("Serviço aceito! Veja o resumo do pedido no chat.");
       queryClient.invalidateQueries({ queryKey: ["workerData"] });
+      // Abre o chat direto: a primeira mensagem é o resumo do que o cliente precisa.
+      navigate(`/painel/chat/${servicoCriado.id}`);
     } catch (error: unknown) {
       toast.error(getErrorMessage(error, "Erro ao aceitar serviço."));
     } finally {
@@ -214,6 +210,9 @@ export function DashboardTrabalhadorPage() {
 
   const newRequestsCount = data?.newRequests.length || 0;
   const activeServicesCount = data?.activeServices.length || 0;
+  const completedCount = data?.completedServices.length || 0;
+  const historyServices =
+    historyTab === "concluidos" ? data?.completedServices ?? [] : data?.closedServices ?? [];
 
   return (
     <motion.div
@@ -323,6 +322,15 @@ export function DashboardTrabalhadorPage() {
               <CalendarDaysIcon className="w-6 h-6" />
             </div>
           </Card>
+          <Card className="flex-1 p-5 flex items-center justify-between bg-dark-surface/50 backdrop-blur-md border-primary/20">
+            <div>
+              <p className="text-dark-subtle text-sm">Trabalhos Concluídos</p>
+              <p className="text-2xl font-bold text-white">{completedCount}</p>
+            </div>
+            <div className="p-3 rounded-full bg-accent/15 text-accent">
+              <CheckCircleIcon className="w-6 h-6" />
+            </div>
+          </Card>
         </motion.div>
       </div>
 
@@ -356,6 +364,11 @@ export function DashboardTrabalhadorPage() {
                           <h3 className="text-lg font-bold text-white">
                             {sol.cliente?.nome}
                           </h3>
+                          {sol.titulo && (
+                            <p className="break-words text-sm font-bold text-white">
+                              {sol.titulo}
+                            </p>
+                          )}
                           <p className="break-words text-sm font-medium uppercase tracking-wide text-primary">
                             {sol.tipoServico.replace(/_/g, " ")}
                           </p>
@@ -420,7 +433,7 @@ export function DashboardTrabalhadorPage() {
                 >
                   {servico.statusServico === "PENDENTE_APROVACAO" && (
                     <div className="absolute top-0 right-0 bg-status-pending text-slate-950 text-[10px] font-bold px-2 py-1 rounded-bl-lg">
-                      AGUARDANDO CLIENTE
+                      AGUARDANDO APROVAÇÃO DO CLIENTE
                     </div>
                   )}
                   <div className="flex items-center gap-3 mb-3">
@@ -484,31 +497,52 @@ export function DashboardTrabalhadorPage() {
         </aside>
       </div>
 
-      {/* Histórico - AQUI ESTAVA O PROBLEMA */}
-      {data?.finishedServices && data.finishedServices.length > 0 && (
-        <section className="space-y-6">
-          <motion.div
-            variants={itemVariants}
-            className="border-t border-white/10 pt-8"
-          >
-            <Typography as="h2" className="!text-2xl">
-              <CheckCircleIcon className="h-6 w-6 text-primary" /> Histórico
-            </Typography>
-          </motion.div>
+      {/* Histórico: sempre visível, com os trabalhos concluídos em destaque */}
+      <section className="space-y-6">
+        <motion.div
+          variants={itemVariants}
+          className="flex flex-col gap-3 border-t border-white/10 pt-8 sm:flex-row sm:items-center sm:justify-between"
+        >
+          <Typography as="h2" className="flex items-center gap-2 !text-2xl">
+            <CheckCircleIcon className="h-6 w-6 text-primary" /> Histórico
+          </Typography>
+          <div className="flex rounded-xl border border-white/10 p-1 text-sm" role="tablist">
+            {([
+              ["concluidos", `Concluídos (${completedCount})`],
+              ["encerrados", `Cancelados/recusados (${data?.closedServices.length || 0})`],
+            ] as const).map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                role="tab"
+                aria-selected={historyTab === key}
+                onClick={() => setHistoryTab(key)}
+                className={`rounded-lg px-3 py-2 font-semibold transition ${
+                  historyTab === key
+                    ? "bg-primary/20 text-white"
+                    : "text-dark-subtle hover:text-white"
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </motion.div>
+        {historyServices.length === 0 ? (
+          <div className="rounded-xl border-2 border-dashed border-white/10 py-10 text-center text-sm text-dark-subtle">
+            {historyTab === "concluidos"
+              ? "Nenhum trabalho concluído ainda. Quando o cliente aprovar a conclusão, ele aparece aqui."
+              : "Nenhum serviço cancelado ou recusado."}
+          </div>
+        ) : (
           <div className="grid md:grid-cols-2 gap-4">
-            {data.finishedServices.map((servico) => {
-              // Verifica se já avaliou usando o Set
-              const isReviewed = reviewedClientServiceIds.has(
-                String(servico.id)
-              );
+            {historyServices.map((servico) => {
+              const isReviewed = reviewedClientServiceIds.has(String(servico.id));
               return (
-                <Card
+                <div
                   key={servico.id}
-                  variants={itemVariants}
-                  className={`p-5 transition-opacity ${
-                    isReviewed
-                      ? "opacity-60 border-white/5"
-                      : "border-accent/30 hover:border-accent"
+                  className={`rounded-[1.25rem] border bg-dark-surface/90 p-5 shadow-soft transition-opacity ${
+                    isReviewed ? "border-white/5 opacity-70" : "border-accent/30 hover:border-accent"
                   }`}
                 >
                   <div className="flex flex-col gap-4 min-[390px]:flex-row min-[390px]:items-center min-[390px]:justify-between">
@@ -519,35 +553,47 @@ export function DashboardTrabalhadorPage() {
                         <Typography as="h3" className="break-words !text-lg">
                           {servico.titulo}
                         </Typography>
-                        <StatusBadge status={servico.statusServico} />
+                        <p className="truncate text-xs text-dark-subtle">{servico.cliente?.nome}</p>
+                        <div className="mt-1">
+                          <StatusBadge status={servico.statusServico} />
+                        </div>
+                        {servico.motivoCancelamento && (
+                          <p className="mt-2 break-words text-xs text-dark-subtle">
+                            Motivo: {servico.motivoCancelamento}
+                          </p>
+                        )}
                       </div>
                     </div>
-                    {servico.statusServico !== "FINALIZADO" ? null : isReviewed ? (
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        disabled
-                        className="opacity-50 cursor-not-allowed border-none text-accent"
+                    <div className="flex flex-col gap-2 min-[390px]:items-end">
+                      {servico.statusServico !== "FINALIZADO" ? null : isReviewed ? (
+                        <span className="flex items-center text-xs text-accent">
+                          <CheckIcon className="w-4 h-4 mr-1" /> Cliente avaliado
+                        </span>
+                      ) : (
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          className="w-full min-[390px]:w-auto"
+                          onClick={() => setReviewingClientService(servico)}
+                        >
+                          Avaliar cliente
+                        </Button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => navigate(`/painel/chat/${servico.id}`)}
+                        className="text-xs font-semibold text-dark-subtle transition hover:text-primary"
                       >
-                        <CheckIcon className="w-4 h-4 mr-1" /> Avaliado
-                      </Button>
-                    ) : (
-                      <Button
-                        size="sm"
-                        variant="secondary"
-                        className="w-full min-[390px]:w-auto"
-                        onClick={() => setReviewingClientService(servico)}
-                      >
-                        Avaliar
-                      </Button>
-                    )}
+                        Ver conversa
+                      </button>
+                    </div>
                   </div>
-                </Card>
+                </div>
               );
             })}
           </div>
-        </section>
-      )}
+        )}
+      </section>
 
       <AnimatePresence>
         {reviewingClientService && (

@@ -223,6 +223,44 @@ export interface Servico {
   tipoServico: TipoServico;
   statusServico: StatusServico;
   cliente?: ClienteResumo;
+  motivoCancelamento?: string | null;
+  trabalhadorNome?: string | null;
+  trabalhadorAvatarUrl?: string | null;
+}
+
+export type StatusSolicitacao =
+  | "PENDENTE"
+  | "ACEITA"
+  | "RECUSADA"
+  | "EM_ANDAMENTO"
+  | "CONCLUIDA"
+  | "CANCELADA";
+
+export interface SolicitacaoServico {
+  id: string;
+  clienteId: string;
+  trabalhadorId: string;
+  servicoId?: string | null;
+  tipoServico: TipoServico;
+  descricao: string;
+  status: StatusSolicitacao;
+  cliente: ClienteResumo;
+  titulo?: string | null;
+  servicoOferecidoId?: string | null;
+  trabalhadorNome?: string | null;
+  trabalhadorAvatarUrl?: string | null;
+  dataSolicitacao?: string | null;
+  motivoCancelamento?: string | null;
+}
+
+/** Serviço criado pelo próprio profissional (além das categorias fixas). */
+export interface ServicoOferecido {
+  id: string;
+  trabalhadorId: string;
+  titulo: string;
+  descricao: string;
+  preco?: number | null;
+  tipoServico?: TipoServico | null;
 }
 
 export interface AvaliacaoServico {
@@ -299,7 +337,7 @@ export interface AppNotification {
   read: boolean;
 }
 
-export type AccountStatus = "ACTIVE" | "SUSPENDED";
+export type AccountStatus = "ACTIVE" | "SUSPENDED" | "DELETED";
 export type SupportCaseType = "SUPORTE" | "DENUNCIA" | "DISPUTA";
 export type SupportCategory =
   | "COMPORTAMENTO_INADEQUADO"
