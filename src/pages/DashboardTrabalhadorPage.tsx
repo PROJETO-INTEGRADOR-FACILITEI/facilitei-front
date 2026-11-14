@@ -25,6 +25,7 @@ import {
   CheckIcon,
 } from "../components/ui/Icons";
 import { AvaliacaoClienteModal } from "../components/ui/AvaliacaoClienteModal";
+import { ClienteReputacao } from "../components/ui/ClienteReputacao";
 import { get, post, patch, put } from "../lib/api";
 import { toast } from "react-hot-toast";
 import { StatusBadge } from "../components/ui/StatusBadge";
@@ -364,6 +365,7 @@ export function DashboardTrabalhadorPage() {
                           <h3 className="text-lg font-bold text-white">
                             {sol.cliente?.nome}
                           </h3>
+                          <ClienteReputacao cliente={sol.cliente} />
                           {sol.titulo && (
                             <p className="break-words text-sm font-bold text-white">
                               {sol.titulo}

@@ -54,6 +54,16 @@ export interface ClienteResumo {
   id: string;
   nome: string;
   avatarUrl?: string;
+  /** Média das notas dadas por profissionais (null = sem avaliações). */
+  notaCliente?: number | null;
+  quantidadeAvaliacoes?: number;
+  servicosConcluidos?: number;
+  avaliacoesRecentes?: {
+    nota: number;
+    comentario?: string | null;
+    autorNome?: string | null;
+    data?: string | null;
+  }[];
 }
 
 export type TipoServico =
