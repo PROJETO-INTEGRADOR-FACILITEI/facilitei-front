@@ -135,7 +135,8 @@ export function RegisterCliente() {
           const { data: updated } = await api.put(`/clientes/editar/${session.user.id}`, { avatarUrl });
           updateUser(updated);
         } catch (error: unknown) {
-          toast.error(getErrorMessage(error, "Conta criada, mas a foto não foi enviada. Tente de novo nas configurações."));
+          toast.error(`Conta criada, mas a foto não foi enviada: ${getErrorMessage(error, "erro desconhecido")}
+Tente de novo em Configurações.`, { duration: 10000 });
         }
       }
       try {

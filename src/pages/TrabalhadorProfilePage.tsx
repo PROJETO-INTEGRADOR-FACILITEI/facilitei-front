@@ -186,6 +186,13 @@ export function TrabalhadorProfilePage({
       </div>
     );
 
+  // Destaque do perfil: serviço principal da lista ou, se não houver, o primeiro serviço próprio.
+  const destaque = trabalhador!.servicoPrincipal
+    ? formatTipoServico(trabalhador!.servicoPrincipal)
+    : servicosOferecidos.length > 0
+      ? servicosOferecidos[servicosOferecidos.length - 1].titulo
+      : "Profissional";
+
   return (
     <>
       {/* HERO BANNER (Fundo do Perfil) */}
@@ -216,7 +223,7 @@ export function TrabalhadorProfilePage({
                 {trabalhador!.nome}
               </h1>
               <p className="text-accent font-semibold uppercase tracking-wider text-sm mb-4">
-                {trabalhador!.servicoPrincipal?.replace(/_/g, " ") ?? "Serviços personalizados"}
+                {destaque}
               </p>
 
               <Rating score={trabalhador!.notaTrabalhador} />
@@ -293,9 +300,7 @@ export function TrabalhadorProfilePage({
                   {trabalhador!.sobre ||
                     `Olá! Sou ${
                       trabalhador!.nome
-                    }, especialista em ${(trabalhador!.servicoPrincipal ?? "serviços personalizados")
-                      .replace(/_/g, " ")
-                      .toLowerCase()}. Estou pronto para resolver seu problema com qualidade e dedicação.`}
+                    }, especialista em ${destaque.toLowerCase()}. Estou pronto para resolver seu problema com qualidade e dedicação.`}
                 </p>
               </Card>
             </motion.div>
@@ -315,6 +320,20 @@ export function TrabalhadorProfilePage({
                   </Typography>
                 </div>
                 <div className="grid gap-3 sm:grid-cols-2">
+                  {trabalhador!.servicos.length === 0 && servicosOferecidos.length === 0 && (
+                    <p className="text-sm text-dark-subtle sm:col-span-2">
+                      Nenhuma habilidade cadastrada ainda.
+                    </p>
+                  )}
+                  {servicosOferecidos.map((oferta) => (
+                    <div
+                      key={`oferta-${oferta.id}`}
+                      className="flex items-center justify-between gap-3 rounded-xl border border-accent/30 bg-dark-background px-4 py-3"
+                    >
+                      <span className="break-words text-sm font-medium text-white">{oferta.titulo}</span>
+                      <span className="shrink-0 text-xs text-dark-subtle">Serviço próprio</span>
+                    </div>
+                  ))}
                   {trabalhador!.servicos.map((servico) => {
                     const resumo = trabalhador!.avaliacoesPorServico?.find(
                       (item) => item.tipoServico === servico,
