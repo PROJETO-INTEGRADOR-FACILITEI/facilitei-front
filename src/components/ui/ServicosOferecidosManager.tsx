@@ -187,7 +187,9 @@ export function ServicosOferecidosManager({ trabalhadorId }: { trabalhadorId: st
                   {formatTipoServico(servico.tipoServico)}
                 </p>
               )}
-              <p className="mt-2 break-words text-sm text-dark-subtle">{servico.descricao}</p>
+              {servico.descricao && servico.descricao !== servico.titulo && (
+                <p className="mt-2 break-words text-sm text-dark-subtle">{servico.descricao}</p>
+              )}
               <div className="mt-3 flex gap-4 text-xs font-semibold">
                 <button type="button" className="text-dark-subtle hover:text-primary" onClick={() => startEdit(servico)}>
                   Editar

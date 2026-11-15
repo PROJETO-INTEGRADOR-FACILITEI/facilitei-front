@@ -27,15 +27,7 @@ import {
 import { PasswordStrengthMeter } from "../../features/auth/PasswordStrengthMeter";
 import { validateProfessionalPersonalData } from "./personalDataValidation";
 import { professionalPostRegistrationPath } from "../../lib/professionalNavigation";
-import {
-  criarServicoOferecido,
-  formatPreco,
-  type ServicoOferecidoInput,
-} from "../../lib/servicosOferecidos";
-
-const emptyCustomService = { titulo: "", descricao: "", preco: "", tipoServico: "" as TipoServico | "" };
-const customInputClass =
-  "w-full rounded-xl border border-white/10 bg-dark-background/60 p-3 text-sm text-dark-text outline-none focus:border-primary";
+import { criarServicoOferecido } from "../../lib/servicosOferecidos";
 
 const emptyConsent: LegalConsentState = {
   termsAccepted: false,
@@ -54,9 +46,8 @@ export function RegisterTrabalhador() {
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   // Serviços criados pelo próprio profissional (além das categorias fixas).
   // São salvos logo depois que a conta é criada, porque a API exige login.
-  const [servicosProprios, setServicosProprios] = useState<ServicoOferecidoInput[]>([]);
-  const [customService, setCustomService] = useState(emptyCustomService);
-  const [showCustomForm, setShowCustomForm] = useState(false);
+  const [servicosProprios, setServicosProprios] = useState<string[]>([]);
+  const [customServiceName, setCustomServiceName] = useState("");
   const { login, updateUser, setLegalStatus, setLegalCheckState } = useAuthStore();
   const [step, setStep] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
@@ -113,28 +104,31 @@ export function RegisterTrabalhador() {
     });
   };
 
-  const categoriasProprias = servicosProprios
-    .map((s) => s.tipoServico)
-    .filter((t): t is TipoServico => !!t);
-  const todasHabilidades = Array.from(new Set([...data.habilidades, ...categoriasProprias]));
+  const todasHabilidades = data.habilidades;
 
-  const addCustomService = () => {
-    const titulo = customService.titulo.trim();
-    const descricao = customService.descricao.trim();
-    if (!titulo) return toast.error("Dê um nome ao seu serviço.");
-    if (descricao.length < 10) return toast.error("Descreva o serviço (mín. 10 letras).");
-    const preco = customService.preco.trim() ? Number(customService.preco.replace(",", ".")) : null;
-    if (preco != null && (Number.isNaN(preco) || preco < 0))
-      return toast.error("Informe um preço válido ou deixe em branco para “a combinar”.");
-    if (data.habilidades.length === 0 && !customService.tipoServico)
-      return toast.error("Escolha a categoria do serviço para os clientes te encontrarem na busca.");
-    if (servicosProprios.length >= 30) return toast.error("Você pode criar até 30 serviços.");
-    setServicosProprios((list) => [
-      ...list,
-      { titulo, descricao, preco, tipoServico: customService.tipoServico || null },
-    ]);
-    setCustomService(emptyCustomService);
-    setShowCustomForm(false);
+  // Retorna a lista atualizada (ou null se o nome for inválido).
+  const addCustomService = (): string[] | null => {
+    const titulo = customServiceName.trim().replace(/\s+/g, " ");
+    if (!titulo) {
+      toast.error("Digite o nome do serviço.");
+      return null;
+    }
+    if (titulo.length < 3) {
+      toast.error("O nome do serviço precisa ter pelo menos 3 letras.");
+      return null;
+    }
+    if (servicosProprios.some((s) => s.toLowerCase() === titulo.toLowerCase())) {
+      toast.error("Você já adicionou esse serviço.");
+      return null;
+    }
+    if (servicosProprios.length >= 30) {
+      toast.error("Você pode criar até 30 serviços.");
+      return null;
+    }
+    const next = [...servicosProprios, titulo];
+    setServicosProprios(next);
+    setCustomServiceName("");
+    return next;
   };
 
   const removeCustomService = (index: number) =>
@@ -148,13 +142,18 @@ export function RegisterTrabalhador() {
     if (step === 2 && (data.endereco.cep.length < 8 || !data.endereco.rua))
       return toast.error("Endereço incompleto.");
     if (step === 3) {
-      if (showCustomForm && customService.titulo.trim())
-        return toast.error("Clique em “Adicionar serviço” para salvar o serviço que você está criando.");
-      if (todasHabilidades.length === 0)
+      let proprios = servicosProprios;
+      // Se digitou um nome e não clicou em "Adicionar", adiciona automaticamente.
+      if (customServiceName.trim()) {
+        const added = addCustomService();
+        if (!added) return;
+        proprios = added;
+      }
+      if (data.habilidades.length === 0 && proprios.length === 0)
         return toast.error("Escolha ao menos um serviço da lista ou crie o seu próprio.");
     }
     if (step === 4) {
-      if (!data.servicoPrincipal)
+      if (data.habilidades.length > 0 && !data.servicoPrincipal)
         return toast.error("Selecione seu serviço principal.");
       if (!data.disponibilidade)
         return toast.error("Informe sua disponibilidade.");
@@ -209,7 +208,10 @@ export function RegisterTrabalhador() {
         }
       }
       if (servicosProprios.length > 0) {
-        const results = await Promise.allSettled(servicosProprios.map(criarServicoOferecido));
+        const results = await Promise.allSettled(
+          // A API pede uma descrição; usamos o próprio nome (o profissional pode detalhar depois).
+          servicosProprios.map((titulo) => criarServicoOferecido({ titulo, descricao: titulo, preco: null })),
+        );
         if (results.some((r) => r.status === "rejected")) {
           toast.error("Conta criada, mas alguns serviços não foram salvos. Confira em Configurações > Meus serviços.");
         }
@@ -378,110 +380,57 @@ export function RegisterTrabalhador() {
 
               {/* Serviços próprios */}
               <div className="mt-5 space-y-3 rounded-xl border border-primary/20 bg-dark-background/30 p-4">
-                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                  <div>
-                    <p className="text-sm font-bold text-white">Não achou o que faz? Crie seu próprio serviço</p>
-                    <p className="text-xs text-dark-subtle">
-                      Nome, descrição e preço do seu jeito. Você pode usar a lista acima, criar os seus, ou os dois.
-                    </p>
-                  </div>
-                  {!showCustomForm && (
-                    <Button type="button" size="sm" variant="outline" onClick={() => setShowCustomForm(true)}>
-                      + Criar serviço
-                    </Button>
-                  )}
+                <div>
+                  <p className="text-sm font-bold text-white">Não achou o que faz? Crie seu próprio serviço</p>
+                  <p className="text-xs text-dark-subtle">
+                    Digite o nome e clique em Adicionar. Pode usar a lista acima, criar os seus, ou os dois.
+                  </p>
+                </div>
+
+                <div className="flex flex-col gap-2 sm:flex-row">
+                  <input
+                    className="min-w-0 flex-1 rounded-xl border border-white/10 bg-dark-background/60 px-4 py-3 text-sm text-dark-text outline-none focus:border-primary"
+                    placeholder="Ex.: Montagem de móveis planejados"
+                    maxLength={100}
+                    value={customServiceName}
+                    onChange={(e) => setCustomServiceName(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        addCustomService();
+                      }
+                    }}
+                    aria-label="Nome do serviço"
+                  />
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    onClick={() => addCustomService()}
+                    className="shrink-0 whitespace-nowrap px-6"
+                  >
+                    + Adicionar
+                  </Button>
                 </div>
 
                 {servicosProprios.length > 0 && (
-                  <ul className="space-y-2">
-                    {servicosProprios.map((servico, index) => (
+                  <ul className="flex flex-wrap gap-2">
+                    {servicosProprios.map((titulo, index) => (
                       <li
-                        key={`${servico.titulo}-${index}`}
-                        className="flex items-start justify-between gap-3 rounded-lg border border-accent/30 bg-accent/5 p-3"
+                        key={titulo}
+                        className="flex max-w-full items-center gap-2 rounded-full border border-accent/40 bg-accent/10 py-1.5 pl-3 pr-1.5 text-xs font-bold text-white"
                       >
-                        <div className="min-w-0">
-                          <p className="break-words text-sm font-bold text-white">
-                            {servico.titulo} · <span className="text-accent">{formatPreco(servico.preco)}</span>
-                          </p>
-                          {servico.tipoServico && (
-                            <p className="text-[11px] uppercase tracking-wide text-primary">
-                              {formatTipoServico(servico.tipoServico)}
-                            </p>
-                          )}
-                          <p className="mt-1 break-words text-xs text-dark-subtle">{servico.descricao}</p>
-                        </div>
+                        <span className="break-words">{titulo}</span>
                         <button
                           type="button"
                           onClick={() => removeCustomService(index)}
-                          className="shrink-0 text-xs font-semibold text-status-danger hover:underline"
+                          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-sm text-dark-subtle hover:bg-white/10 hover:text-status-danger"
+                          aria-label={`Remover ${titulo}`}
                         >
-                          Remover
+                          ×
                         </button>
                       </li>
                     ))}
                   </ul>
-                )}
-
-                {showCustomForm && (
-                  <div className="space-y-3">
-                    <input
-                      className={customInputClass}
-                      placeholder="Nome do serviço (ex.: Montagem de móveis planejados)"
-                      maxLength={100}
-                      value={customService.titulo}
-                      onChange={(e) => setCustomService((c) => ({ ...c, titulo: e.target.value }))}
-                    />
-                    <textarea
-                      className={customInputClass}
-                      rows={3}
-                      maxLength={500}
-                      placeholder="O que está incluso, tempo médio, materiais..."
-                      value={customService.descricao}
-                      onChange={(e) => setCustomService((c) => ({ ...c, descricao: e.target.value }))}
-                    />
-                    <div className="grid gap-3 sm:grid-cols-2">
-                      <input
-                        className={customInputClass}
-                        inputMode="decimal"
-                        placeholder="Preço em R$ (vazio = a combinar)"
-                        value={customService.preco}
-                        onChange={(e) => setCustomService((c) => ({ ...c, preco: e.target.value }))}
-                      />
-                      <select
-                        className={customInputClass}
-                        value={customService.tipoServico}
-                        onChange={(e) =>
-                          setCustomService((c) => ({ ...c, tipoServico: e.target.value as TipoServico | "" }))
-                        }
-                        aria-label="Categoria do serviço"
-                      >
-                        <option value="">
-                          {data.habilidades.length === 0 ? "Categoria (obrigatória)" : "Categoria (opcional)"}
-                        </option>
-                        {allServicosList.map((tipo) => (
-                          <option key={tipo} value={tipo}>
-                            {formatTipoServico(tipo)}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                    <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        onClick={() => {
-                          setShowCustomForm(false);
-                          setCustomService(emptyCustomService);
-                        }}
-                      >
-                        Cancelar
-                      </Button>
-                      <Button type="button" size="sm" variant="secondary" onClick={addCustomService}>
-                        Adicionar serviço
-                      </Button>
-                    </div>
-                  </div>
                 )}
               </div>
             </motion.div>
@@ -496,6 +445,7 @@ export function RegisterTrabalhador() {
               exit={{ opacity: 0, x: -20 }}
               className="space-y-5"
             >
+              {todasHabilidades.length > 0 && (
               <div>
                 <Typography
                   as="h3"
@@ -519,6 +469,7 @@ export function RegisterTrabalhador() {
                   ariaLabel="Serviço principal"
                 />
               </div>
+              )}
 
               <Input
                 label="Disponibilidade"

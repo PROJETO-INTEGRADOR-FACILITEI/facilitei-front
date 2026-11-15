@@ -369,7 +369,9 @@ export function TrabalhadorProfilePage({
                             {formatPreco(oferta.preco)}
                           </span>
                         </div>
-                        <p className="mt-2 break-words text-sm text-dark-subtle">{oferta.descricao}</p>
+                        {oferta.descricao && oferta.descricao !== oferta.titulo && (
+                          <p className="mt-2 break-words text-sm text-dark-subtle">{oferta.descricao}</p>
+                        )}
                       </div>
                       <Button
                         size="sm"
