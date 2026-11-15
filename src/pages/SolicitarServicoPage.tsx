@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactElement } from "react";
+import { useProfissoes } from "../lib/profissoes";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
 import { Typography } from "../components/ui/Typography";
@@ -36,6 +37,7 @@ const categoryIcons: Record<CategoriaGrupo | "TODOS", ReactElement> = {
   "Serviços Técnicos": <WrenchIcon className="w-6 h-6" />,
   "Jardinagem e Exteriores": <LeafIcon className="w-6 h-6" />,
   "Educação e Aulas": <BookIcon className="w-6 h-6" />,
+  "Outras profissões": <WrenchIcon className="w-6 h-6" />,
 };
 
 const PAGE_SIZE = 12;
@@ -117,6 +119,8 @@ const getServicoEmDestaque = (
 };
 
 export function SolicitarServicoPage() {
+  // Carrega a lista de profissões (inclui as criadas pelos profissionais em "Outras profissões").
+  useProfissoes();
   const [selectedGroup, setSelectedGroup] = useState<CategoriaGrupo | "TODOS">(
     "TODOS",
   );
@@ -226,7 +230,7 @@ export function SolicitarServicoPage() {
               aria-label="Categorias de profissionais"
               className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:grid lg:grid-cols-1 lg:overflow-visible lg:px-0 lg:pb-0"
             >
-              {["TODOS", ...allCategoryGroups].map((group) => {
+              {["TODOS", ...allCategoryGroups.filter((g) => serviceCategories[g].length > 0)].map((group) => {
                 const isActive = selectedGroup === group;
                 return (
                   <button

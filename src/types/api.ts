@@ -66,40 +66,11 @@ export interface ClienteResumo {
   }[];
 }
 
-export type TipoServico =
-  // Construção e Reformas
-  | "PEDREIRO"
-  | "ELETRICISTA"
-  | "ENCANADOR"
-  | "PINTOR"
-  | "GESSEIRO"
-  | "AZULEJISTA"
-  | "MARCENEIRO"
-  | "SERRALHEIRO"
-  // Serviços Domésticos
-  | "DIARISTA"
-  | "FAXINEIRA"
-  | "PASSADEIRA"
-  | "COZINHEIRA"
-  | "CUIDADOR_IDOSOS"
-  | "BABA"
-  // Serviços Técnicos
-  | "TECNICO_INFORMATICA"
-  | "TECNICO_ELETRODOMESTICOS"
-  | "INSTALADOR_AR_CONDICIONADO"
-  | "TECNICO_REDES"
-  | "INSTALADOR_CAMERAS"
-  // Jardinagem e Exteriores
-  | "JARDINEIRO"
-  | "PAISAGISTA"
-  | "DEDETIZADOR"
-  | "LIMPADOR_PISCINA"
-  // Educação e Aulas Particulares
-  | "REFORCO_ESCOLAR"
-  | "AULAS_INGLES"
-  | "AULAS_MUSICA"
-  | "AULAS_INFORMATICA"
-  | "PERSONAL_TRAINER";
+/**
+ * Código da profissão (ex.: "PEDREIRO", "MONTADOR_DE_MOVEIS"). Agora é texto:
+ * a lista vem da API (/profissoes) e os profissionais podem criar novas.
+ */
+export type TipoServico = string;
 
 export interface ResumoAvaliacaoTipoServico {
   tipoServico: TipoServico;
@@ -117,11 +88,56 @@ export interface PageResponse<T> {
   last: boolean;
 }
 
-export const formatTipoServico = (tipoServico: TipoServico): string =>
-  tipoServico
-    .toLowerCase()
-    .replace(/_/g, " ")
-    .replace(/(^|\s)\S/g, (letra) => letra.toUpperCase());
+// Nomes das profissões para mostrar na tela. Começa com as da plataforma e
+// recebe as personalizadas quando a lista é carregada da API.
+const profissaoLabels = new Map<string, string>([
+  ["PEDREIRO", "Pedreiro"],
+  ["ELETRICISTA", "Eletricista"],
+  ["ENCANADOR", "Encanador"],
+  ["PINTOR", "Pintor"],
+  ["GESSEIRO", "Gesseiro"],
+  ["AZULEJISTA", "Azulejista"],
+  ["MARCENEIRO", "Marceneiro"],
+  ["SERRALHEIRO", "Serralheiro"],
+  ["DIARISTA", "Diarista"],
+  ["FAXINEIRA", "Faxineira"],
+  ["PASSADEIRA", "Passadeira"],
+  ["COZINHEIRA", "Cozinheira"],
+  ["CUIDADOR_IDOSOS", "Cuidador de idosos"],
+  ["BABA", "Babá"],
+  ["TECNICO_INFORMATICA", "Técnico de informática"],
+  ["TECNICO_ELETRODOMESTICOS", "Técnico de eletrodomésticos"],
+  ["INSTALADOR_AR_CONDICIONADO", "Instalador de ar-condicionado"],
+  ["TECNICO_REDES", "Técnico de redes"],
+  ["INSTALADOR_CAMERAS", "Instalador de câmeras"],
+  ["JARDINEIRO", "Jardineiro"],
+  ["PAISAGISTA", "Paisagista"],
+  ["DEDETIZADOR", "Dedetizador"],
+  ["LIMPADOR_PISCINA", "Limpador de piscina"],
+  ["REFORCO_ESCOLAR", "Reforço escolar"],
+  ["AULAS_INGLES", "Aulas de inglês"],
+  ["AULAS_MUSICA", "Aulas de música"],
+  ["AULAS_INFORMATICA", "Aulas de informática"],
+  ["PERSONAL_TRAINER", "Personal trainer"],
+]);
+
+export const registerProfissaoLabels = (
+  lista: { codigo: string; nome: string; personalizada?: boolean }[],
+) => {
+  for (const p of lista) profissaoLabels.set(p.codigo, p.nome);
+  const outras = serviceCategories["Outras profissões"];
+  outras.splice(0, outras.length, ...lista.filter((p) => p.personalizada).map((p) => p.codigo));
+};
+
+export const formatTipoServico = (tipoServico: TipoServico | null | undefined): string => {
+  if (!tipoServico) return "";
+  const label = profissaoLabels.get(tipoServico);
+  if (label) return label;
+  // Código desconhecido (ex.: profissão nova ainda não carregada) ou nome digitado.
+  if (!/^[A-Z0-9_]+$/.test(tipoServico)) return tipoServico;
+  const texto = tipoServico.toLowerCase().replace(/_/g, " ");
+  return texto.charAt(0).toUpperCase() + texto.slice(1);
+};
 
 // --- ARRAY HELPER (para RegisterPage) ---
 export const allServicosList: TipoServico[] = [
@@ -161,7 +177,8 @@ export type CategoriaGrupo =
   | "Serviços Domésticos"
   | "Serviços Técnicos"
   | "Jardinagem e Exteriores"
-  | "Educação e Aulas";
+  | "Educação e Aulas"
+  | "Outras profissões";
 
 export const serviceCategories: Record<CategoriaGrupo, TipoServico[]> = {
   "Construção e Reformas": [
@@ -202,6 +219,8 @@ export const serviceCategories: Record<CategoriaGrupo, TipoServico[]> = {
     "AULAS_INFORMATICA",
     "PERSONAL_TRAINER",
   ],
+  // Preenchida com as profissões criadas pelos profissionais quando a lista chega da API.
+  "Outras profissões": [],
 };
 
 // Helper para pegar todos os nomes dos grupos

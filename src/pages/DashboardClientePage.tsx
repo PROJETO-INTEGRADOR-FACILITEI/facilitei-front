@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useProfissoes } from "../lib/profissoes";
 import { motion, LayoutGroup, AnimatePresence } from "framer-motion";
 import { Button } from "../components/ui/Button";
 import { Card } from "../components/ui/Card";
@@ -74,6 +75,8 @@ const itemVariants = {
 };
 
 export function DashboardClientePage() {
+  // Garante os nomes das profissões (inclui as criadas pelos profissionais).
+  useProfissoes();
   const { user, isAuthenticated } = useAuthStore();
   const navigate = useNavigate();
   const queryClient = useQueryClient();

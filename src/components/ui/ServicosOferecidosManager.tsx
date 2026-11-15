@@ -5,7 +5,8 @@ import { Card } from "./Card";
 import { Button } from "./Button";
 import { Typography } from "./Typography";
 import { getErrorMessage } from "../../lib/httpError";
-import { allServicosList, formatTipoServico } from "../../types/api";
+import { formatTipoServico } from "../../types/api";
+import { useProfissoes } from "../../lib/profissoes";
 import type { ServicoOferecido, TipoServico } from "../../types/api";
 import {
   atualizarServicoOferecido,
@@ -32,6 +33,7 @@ const inputClass =
 /** O profissional cria os próprios serviços (nome, descrição e preço livres), além das categorias fixas. */
 export function ServicosOferecidosManager({ trabalhadorId }: { trabalhadorId: string }) {
   const queryClient = useQueryClient();
+  const { profissoes } = useProfissoes();
   const queryKey = servicosOferecidosQueryKey(trabalhadorId);
   const [form, setForm] = useState<FormState>(emptyForm);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -145,9 +147,9 @@ export function ServicosOferecidosManager({ trabalhadorId }: { trabalhadorId: st
               aria-label="Categoria do serviço"
             >
               <option value="">Categoria (opcional)</option>
-              {allServicosList.map((tipo) => (
-                <option key={tipo} value={tipo}>
-                  {formatTipoServico(tipo)}
+              {profissoes.map((p) => (
+                <option key={p.codigo} value={p.codigo}>
+                  {p.nome}
                 </option>
               ))}
             </select>

@@ -1,4 +1,5 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
+import { useProfissoes } from "../lib/profissoes";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Card } from "../components/ui/Card";
@@ -69,6 +70,8 @@ type TrabalhadorProfilePageProps = {
 export function TrabalhadorProfilePage({
   profileId,
 }: TrabalhadorProfilePageProps = {}) {
+  // Garante os nomes das profissões (inclui as criadas pelos profissionais).
+  useProfissoes();
   const { id } = useParams<{ id: string }>();
   const trabalhadorId = profileId || id || "0";
   const { user, isAuthenticated } = useAuthStore();

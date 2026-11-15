@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react"; // Importar useMemo
+import { useProfissoes } from "../lib/profissoes";
 import {
   useQuery,
   useQueryClient,
@@ -95,6 +96,8 @@ const fetchAvaliacoesFeitas = async (
 };
 
 export function DashboardTrabalhadorPage() {
+  // Garante os nomes das profissões (inclui as criadas pelos profissionais).
+  useProfissoes();
   const navigate = useNavigate();
   const { user } = useAuthStore();
   const queryClient = useQueryClient();

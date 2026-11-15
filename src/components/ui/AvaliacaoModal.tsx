@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useProfissoes } from "../../lib/profissoes";
 import { getErrorMessage } from "../../lib/httpError";
 import { useAuthStore } from "../../store/useAuthStore";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -17,6 +18,8 @@ interface AvaliacaoModalProps {
 }
 
 export function AvaliacaoModal({ servico, onClose }: AvaliacaoModalProps) {
+  // Garante os nomes das profissões (inclui as criadas pelos profissionais).
+  useProfissoes();
   const [nota, setNota] = useState(5);
   const [comentario, setComentario] = useState("");
   const { user } = useAuthStore();

@@ -7,8 +7,11 @@ import { Input } from "../components/ui/Input";
 import { Textarea } from "../components/ui/Textarea"; // <--- Importado
 import { Button } from "../components/ui/Button";
 import { ImageUpload } from "../components/ui/ImageUpload";
-import type { Trabalhador, TipoServico } from "../types/api";
-import { allServicosList, formatTipoServico } from "../types/api";
+import type { Trabalhador } from "../types/api";
+import { formatTipoServico } from "../types/api";
+import { useQueryClient } from "@tanstack/react-query";
+import { ProfissoesPicker } from "../components/ui/ProfissoesPicker";
+import { profissoesQueryKey, useProfissoes } from "../lib/profissoes";
 import { motion } from "framer-motion";
 import { toast } from "react-hot-toast";
 import { api } from "../lib/api";
@@ -18,7 +21,10 @@ import { getErrorMessage } from "../lib/httpError";
 import { Select } from "../components/ui/Select";
 
 export function TrabalhadorSettingsPage() {
+  // Garante os nomes das profissões (inclui as criadas pelos profissionais).
+  useProfissoes();
   const { user, updateUser } = useAuthStore();
+  const queryClient = useQueryClient();
   const [formData, setFormData] = useState<Trabalhador | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -37,19 +43,6 @@ export function TrabalhadorSettingsPage() {
     };
     fetch();
   }, [user?.id]);
-
-  const handleServiceToggle = (service: TipoServico) => {
-    setFormData((prev) => {
-      if (!prev) return null;
-      const exists = prev.servicos.includes(service);
-      return {
-        ...prev,
-        servicos: exists
-          ? prev.servicos.filter((s) => s !== service)
-          : [...prev.servicos, service],
-      };
-    });
-  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -73,6 +66,9 @@ export function TrabalhadorSettingsPage() {
         payload
       );
       updateUser(data);
+      setFormData({ ...data, servicos: data.servicos || [] });
+      // Profissões novas criadas aqui passam a aparecer na lista.
+      queryClient.invalidateQueries({ queryKey: profissoesQueryKey });
       toast.success("Perfil atualizado!");
     } catch (error: unknown) {
       toast.error(getErrorMessage(error, "Erro ao salvar."));
@@ -190,34 +186,25 @@ export function TrabalhadorSettingsPage() {
               >
                 Serviços Oferecidos
               </Typography>
-              <div className="grid max-h-60 grid-cols-1 gap-2 overflow-y-auto rounded-lg border border-white/5 bg-dark-background/30 p-2 sm:grid-cols-2">
-                {allServicosList.map((s) => (
-                  <label
-                    key={s}
-                    className={`flex items-center p-2 rounded cursor-pointer transition-all ${
-                      formData.servicos.includes(s)
-                        ? "bg-accent/20 border border-accent/50"
-                        : "hover:bg-white/5"
-                    }`}
-                  >
-                    <input
-                      type="checkbox"
-                      className="hidden"
-                      checked={formData.servicos.includes(s)}
-                      onChange={() => handleServiceToggle(s)}
-                    />
-                    <span
-                      className={`text-sm ${
-                        formData.servicos.includes(s)
-                          ? "text-accent font-bold"
-                          : "text-dark-subtle"
-                      }`}
-                    >
-                      {s.replace(/_/g, " ").toLowerCase()}
-                    </span>
-                  </label>
-                ))}
-              </div>
+              <p className="mb-3 text-sm text-dark-subtle">
+                Escolha na lista. Não achou a sua? Digite e crie: ela entra na lista para todos.
+              </p>
+              <ProfissoesPicker
+                value={formData.servicos}
+                onChange={(servicos) =>
+                  setFormData((prev) =>
+                    prev
+                      ? {
+                          ...prev,
+                          servicos,
+                          servicoPrincipal: servicos.includes(prev.servicoPrincipal)
+                            ? prev.servicoPrincipal
+                            : servicos[0] ?? "",
+                        }
+                      : prev,
+                  )
+                }
+              />
             </div>
 
             {/* Seleção do Serviço Principal também nas configs */}

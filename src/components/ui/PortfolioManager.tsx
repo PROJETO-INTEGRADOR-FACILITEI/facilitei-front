@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useProfissoes } from "../../lib/profissoes";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "react-hot-toast";
 import { Button } from "./Button";
@@ -20,6 +21,8 @@ export function PortfolioManager({
   trabalhadorId: string;
   servicos: TipoServico[];
 }) {
+  // Garante os nomes das profissões (inclui as criadas pelos profissionais).
+  useProfissoes();
   const queryClient = useQueryClient();
   const inputRef = useRef<HTMLInputElement>(null);
   const [tipoServico, setTipoServico] = useState<TipoServico | "">(

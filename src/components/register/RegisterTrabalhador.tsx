@@ -10,11 +10,10 @@ import { AddressForm } from "./AddressForm";
 import { ImageUpload } from "../ui/ImageUpload";
 import { useAuthStore } from "../../store/useAuthStore";
 import { api, ensureCsrfToken, refreshCsrfToken, uploadFile } from "../../lib/api";
-import {
-  allServicosList,
-  formatTipoServico,
-  type TipoServico,
-} from "../../types/api";
+import { formatTipoServico, type TipoServico } from "../../types/api";
+import { ProfissoesPicker } from "../ui/ProfissoesPicker";
+import { useQueryClient } from "@tanstack/react-query";
+import { profissoesQueryKey } from "../../lib/profissoes";
 import { toast } from "react-hot-toast";
 import { getErrorMessage } from "../../lib/httpError";
 import { Select } from "../ui/Select";
@@ -27,7 +26,6 @@ import {
 import { PasswordStrengthMeter } from "../../features/auth/PasswordStrengthMeter";
 import { validateProfessionalPersonalData } from "./personalDataValidation";
 import { professionalPostRegistrationPath } from "../../lib/professionalNavigation";
-import { criarServicoOferecido } from "../../lib/servicosOferecidos";
 import {
   emptyRegisterErrors,
   firstErrorStep,
@@ -56,11 +54,8 @@ const formatTelefone = (v: string) =>
 
 export function RegisterTrabalhador() {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
-  // Serviços criados pelo próprio profissional (além das categorias fixas).
-  // São salvos logo depois que a conta é criada, porque a API exige login.
-  const [servicosProprios, setServicosProprios] = useState<string[]>([]);
-  const [customServiceName, setCustomServiceName] = useState("");
   const { login, updateUser, setLegalStatus, setLegalCheckState } = useAuthStore();
   const [step, setStep] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
@@ -110,53 +105,15 @@ export function RegisterTrabalhador() {
     }
   };
 
-  const toggleService = (service: TipoServico) => {
-    setData((prev) => {
-      const exists = prev.habilidades.includes(service);
-      const newSkills = exists
-        ? prev.habilidades.filter((s) => s !== service)
-        : [...prev.habilidades, service];
-      const newPrincipal =
-        prev.servicoPrincipal === service && exists
-          ? ""
-          : prev.servicoPrincipal;
-      return {
-        ...prev,
-        habilidades: newSkills,
-        servicoPrincipal: newPrincipal,
-      };
-    });
-  };
+  // Profissões escolhidas: códigos da lista ou nomes novos (a API cria e adiciona à lista).
+  const setHabilidades = (habilidades: TipoServico[]) =>
+    setData((prev) => ({
+      ...prev,
+      habilidades,
+      servicoPrincipal: habilidades.includes(prev.servicoPrincipal) ? prev.servicoPrincipal : "",
+    }));
 
   const todasHabilidades = data.habilidades;
-
-  // Retorna a lista atualizada (ou null se o nome for inválido).
-  const addCustomService = (): string[] | null => {
-    const titulo = customServiceName.trim().replace(/\s+/g, " ");
-    if (!titulo) {
-      toast.error("Digite o nome do serviço.");
-      return null;
-    }
-    if (titulo.length < 3) {
-      toast.error("O nome do serviço precisa ter pelo menos 3 letras.");
-      return null;
-    }
-    if (servicosProprios.some((s) => s.toLowerCase() === titulo.toLowerCase())) {
-      toast.error("Você já adicionou esse serviço.");
-      return null;
-    }
-    if (servicosProprios.length >= 30) {
-      toast.error("Você pode criar até 30 serviços.");
-      return null;
-    }
-    const next = [...servicosProprios, titulo];
-    setServicosProprios(next);
-    setCustomServiceName("");
-    return next;
-  };
-
-  const removeCustomService = (index: number) =>
-    setServicosProprios((list) => list.filter((_, i) => i !== index));
 
   const handleNext = () => {
     if (step === 1) {
@@ -165,20 +122,11 @@ export function RegisterTrabalhador() {
     }
     if (step === 2 && (data.endereco.cep.length < 8 || !data.endereco.rua))
       return toast.error("Endereço incompleto.");
-    if (step === 3) {
-      let proprios = servicosProprios;
-      // Se digitou um nome e não clicou em "Adicionar", adiciona automaticamente.
-      if (customServiceName.trim()) {
-        const added = addCustomService();
-        if (!added) return;
-        proprios = added;
-      }
-      if (data.habilidades.length === 0 && proprios.length === 0)
-        return toast.error("Escolha ao menos um serviço da lista ou crie o seu próprio.");
-    }
+    if (step === 3 && data.habilidades.length === 0)
+      return toast.error("Escolha ao menos uma profissão da lista ou crie a sua.");
     if (step === 4) {
-      if (data.habilidades.length > 0 && !data.servicoPrincipal)
-        return toast.error("Selecione seu serviço principal.");
+      if (!data.servicoPrincipal)
+        return toast.error("Selecione sua profissão principal.");
       if (!data.disponibilidade)
         return toast.error("Informe sua disponibilidade.");
       if (!data.sobre || data.sobre.length < 10)
@@ -207,7 +155,6 @@ export function RegisterTrabalhador() {
           cep: data.endereco.cep.replace(/\D/g, ""),
         },
         habilidades: todasHabilidades,
-        // Quem usa só serviços próprios não tem serviço principal; a API não aceita "" (só null).
         servicoPrincipal: data.servicoPrincipal || null,
         // AQUI: Usando os dados reais do formulário
         disponibilidade: data.disponibilidade,
@@ -234,24 +181,13 @@ export function RegisterTrabalhador() {
 Tente de novo em Configurações.`, { duration: 10000 });
         }
       }
-      if (servicosProprios.length > 0) {
-        const results = await Promise.allSettled(
-          // A API pede uma descrição; usamos o próprio nome (o profissional pode detalhar depois).
-          servicosProprios.map((titulo) => criarServicoOferecido({ titulo, descricao: titulo, preco: null })),
-        );
-        const failed = results.find((r): r is PromiseRejectedResult => r.status === "rejected");
-        if (failed) {
-          toast.error(
-            `Conta criada, mas alguns serviços não foram salvos: ${getErrorMessage(failed.reason, "erro desconhecido")}\nAdicione de novo em Configurações > Meus serviços.`,
-            { duration: 10000 },
-          );
-        }
-      }
       try {
         setLegalStatus(await loadLegalStatus());
       } catch {
         setLegalCheckState("error");
       }
+      // Profissões novas criadas no cadastro passam a aparecer na lista.
+      queryClient.invalidateQueries({ queryKey: profissoesQueryKey });
       toast.success("Bem-vindo ao time!");
       navigate(professionalPostRegistrationPath, { replace: true });
     } catch (error: unknown) {
@@ -403,78 +339,10 @@ Tente de novo em Configurações.`, { duration: 10000 });
               >
                 O que você faz?
               </Typography>
-              <div className="grid max-h-80 grid-cols-1 gap-2 overflow-y-auto rounded-xl border border-white/5 bg-dark-background/30 p-2 sm:grid-cols-2">
-                {allServicosList.map((s) => (
-                  <button
-                    key={s}
-                    type="button"
-                    onClick={() => toggleService(s)}
-                    className={`p-3 rounded-lg text-xs font-bold uppercase transition-all border ${
-                      data.habilidades.includes(s)
-                        ? "bg-accent text-on-accent border-accent shadow-glow-accent"
-                        : "bg-transparent border-white/10 text-dark-subtle hover:bg-white/5"
-                    }`}
-                  >
-                    {s.replace(/_/g, " ")}
-                  </button>
-                ))}
-              </div>
-
-              {/* Serviços próprios */}
-              <div className="mt-5 space-y-3 rounded-xl border border-primary/20 bg-dark-background/30 p-4">
-                <div>
-                  <p className="text-sm font-bold text-white">Não achou o que faz? Crie seu próprio serviço</p>
-                  <p className="text-xs text-dark-subtle">
-                    Digite o nome e clique em Adicionar. Pode usar a lista acima, criar os seus, ou os dois.
-                  </p>
-                </div>
-
-                <div className="flex flex-col gap-2 sm:flex-row">
-                  <input
-                    className="min-w-0 flex-1 rounded-xl border border-white/10 bg-dark-background/60 px-4 py-3 text-sm text-dark-text outline-none focus:border-primary"
-                    placeholder="Ex.: Montagem de móveis planejados"
-                    maxLength={100}
-                    value={customServiceName}
-                    onChange={(e) => setCustomServiceName(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") {
-                        e.preventDefault();
-                        addCustomService();
-                      }
-                    }}
-                    aria-label="Nome do serviço"
-                  />
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    onClick={() => addCustomService()}
-                    className="shrink-0 whitespace-nowrap px-6"
-                  >
-                    + Adicionar
-                  </Button>
-                </div>
-
-                {servicosProprios.length > 0 && (
-                  <ul className="flex flex-wrap gap-2">
-                    {servicosProprios.map((titulo, index) => (
-                      <li
-                        key={titulo}
-                        className="flex max-w-full items-center gap-2 rounded-full border border-accent/40 bg-accent/10 py-1.5 pl-3 pr-1.5 text-xs font-bold text-white"
-                      >
-                        <span className="break-words">{titulo}</span>
-                        <button
-                          type="button"
-                          onClick={() => removeCustomService(index)}
-                          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-sm text-dark-subtle hover:bg-white/10 hover:text-status-danger"
-                          aria-label={`Remover ${titulo}`}
-                        >
-                          ×
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
+              <p className="mb-3 text-center text-sm text-dark-subtle">
+                Escolha na lista. Não achou a sua? Digite e crie: ela entra na lista para todos.
+              </p>
+              <ProfissoesPicker value={data.habilidades} onChange={setHabilidades} />
             </motion.div>
           )}
 
@@ -487,13 +355,12 @@ Tente de novo em Configurações.`, { duration: 10000 });
               exit={{ opacity: 0, x: -20 }}
               className="space-y-5"
             >
-              {todasHabilidades.length > 0 && (
               <div>
                 <Typography
                   as="h3"
                   className="!text-sm font-bold text-primary mb-2"
                 >
-                  Seu Serviço Principal
+                  Sua profissão principal (destaque do perfil)
                 </Typography>
                 <Select
                   value={data.servicoPrincipal}
@@ -511,7 +378,6 @@ Tente de novo em Configurações.`, { duration: 10000 });
                   ariaLabel="Serviço principal"
                 />
               </div>
-              )}
 
               <Input
                 label="Disponibilidade"
