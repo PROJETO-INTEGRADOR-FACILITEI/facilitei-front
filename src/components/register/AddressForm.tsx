@@ -28,9 +28,11 @@ interface Props {
   data: AddressData;
   onChange: (field: keyof AddressData, value: string) => void;
   isLoading: boolean;
+  /** Erros vindos da API, por campo (ex.: { cep: "Preencha o campo CEP." }). */
+  errors?: Partial<Record<keyof AddressData, string>>;
 }
 
-export function AddressForm({ data, onChange, isLoading }: Props) {
+export function AddressForm({ data, onChange, isLoading, errors = {} }: Props) {
   const [isCepLoading, setIsCepLoading] = useState(false);
 
   const handleCepBlur = async () => {
@@ -80,6 +82,7 @@ export function AddressForm({ data, onChange, isLoading }: Props) {
         <Input
           label="CEP"
           name="cep"
+          error={errors.cep}
           value={data.cep}
           onChange={handleChange}
           onBlur={handleCepBlur}
@@ -98,6 +101,7 @@ export function AddressForm({ data, onChange, isLoading }: Props) {
       <Input
         label="Rua / Avenida"
         name="rua"
+          error={errors.rua}
         value={data.rua}
         onChange={handleChange}
         required
@@ -109,6 +113,7 @@ export function AddressForm({ data, onChange, isLoading }: Props) {
           id="numero"
           label="Número"
           name="numero"
+          error={errors.numero}
           value={data.numero}
           onChange={handleChange}
           required
@@ -118,6 +123,7 @@ export function AddressForm({ data, onChange, isLoading }: Props) {
           <Input
             label="Bairro"
             name="bairro"
+          error={errors.bairro}
             value={data.bairro}
             onChange={handleChange}
             required
@@ -131,6 +137,7 @@ export function AddressForm({ data, onChange, isLoading }: Props) {
           <Input
             label="Cidade"
             name="cidade"
+          error={errors.cidade}
             value={data.cidade}
             onChange={handleChange}
             required
@@ -140,6 +147,7 @@ export function AddressForm({ data, onChange, isLoading }: Props) {
         <Input
           label="UF"
           name="estado"
+          error={errors.estado}
           value={data.estado}
           onChange={handleChange}
           required

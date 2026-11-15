@@ -179,8 +179,8 @@ export function DashboardTrabalhadorPage() {
       });
       toast.success("Solicitação recusada.");
       queryClient.invalidateQueries({ queryKey: ["workerData"] });
-    } catch {
-      toast.error("Erro ao recusar.");
+    } catch (error) {
+      toast.error(getErrorMessage(error, "Não foi possível recusar o pedido."));
     } finally {
       setIsMutating(false);
     }
@@ -195,8 +195,8 @@ export function DashboardTrabalhadorPage() {
       });
       toast.success("Finalização solicitada ao cliente!");
       queryClient.invalidateQueries({ queryKey: ["workerData"] });
-    } catch {
-      toast.error("Erro ao finalizar.");
+    } catch (error) {
+      toast.error(getErrorMessage(error, "Não foi possível finalizar o serviço."));
     } finally {
       setIsMutating(false);
     }

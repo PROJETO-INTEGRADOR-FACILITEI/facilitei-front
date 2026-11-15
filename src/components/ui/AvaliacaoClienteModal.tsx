@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { getErrorMessage } from "../../lib/httpError";
 import { useAuthStore } from "../../store/useAuthStore";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { Servico } from "../../types/api";
@@ -40,7 +41,7 @@ export function AvaliacaoClienteModal({
       queryClient.invalidateQueries({ queryKey: ["avaliacoesClienteFeitas"] });
       setTimeout(onClose, 500);
     },
-    onError: () => toast.error("Erro ao avaliar."),
+    onError: (error) => toast.error(getErrorMessage(error, "Não foi possível enviar a avaliação.")),
   });
 
   const handleSubmit = () => {

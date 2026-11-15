@@ -28,6 +28,19 @@ import { PasswordStrengthMeter } from "../../features/auth/PasswordStrengthMeter
 import { validateProfessionalPersonalData } from "./personalDataValidation";
 import { professionalPostRegistrationPath } from "../../lib/professionalNavigation";
 import { criarServicoOferecido } from "../../lib/servicosOferecidos";
+import {
+  emptyRegisterErrors,
+  firstErrorStep,
+  splitRegisterErrors,
+  type RegisterFieldErrors,
+} from "./registerFieldErrors";
+
+const STEP_BY_FIELD: Record<string, number> = {
+  nome: 1, email: 1, telefone: 1, senha: 1, avatarUrl: 1,
+  endereco: 2,
+  habilidades: 3,
+  servicoPrincipal: 4, disponibilidade: 4, sobre: 4, legalAcceptance: 4,
+};
 
 const emptyConsent: LegalConsentState = {
   termsAccepted: false,
@@ -75,16 +88,27 @@ export function RegisterTrabalhador() {
     sobre: "",
   });
 
+  // Erros que a API devolveu, mostrados embaixo de cada campo.
+  const [fieldErrors, setFieldErrors] = useState<RegisterFieldErrors>(emptyRegisterErrors);
+
   const updateData = <K extends keyof typeof data>(
     field: K,
     value: (typeof data)[K],
-  ) =>
+  ) => {
     setData((prev) => ({ ...prev, [field]: value }));
-  const updateAddress = (field: string, value: string) =>
+    if (fieldErrors.fields[field as string]) {
+      setFieldErrors((prev) => ({ ...prev, fields: { ...prev.fields, [field]: "" } }));
+    }
+  };
+  const updateAddress = (field: string, value: string) => {
     setData((prev) => ({
       ...prev,
       endereco: { ...prev.endereco, [field]: value },
     }));
+    if (fieldErrors.endereco[field]) {
+      setFieldErrors((prev) => ({ ...prev, endereco: { ...prev.endereco, [field]: "" } }));
+    }
+  };
 
   const toggleService = (service: TipoServico) => {
     setData((prev) => {
@@ -183,6 +207,8 @@ export function RegisterTrabalhador() {
           cep: data.endereco.cep.replace(/\D/g, ""),
         },
         habilidades: todasHabilidades,
+        // Quem usa só serviços próprios não tem serviço principal; a API não aceita "" (só null).
+        servicoPrincipal: data.servicoPrincipal || null,
         // AQUI: Usando os dados reais do formulário
         disponibilidade: data.disponibilidade,
         sobre: data.sobre,
@@ -224,7 +250,13 @@ export function RegisterTrabalhador() {
       toast.success("Bem-vindo ao time!");
       navigate(professionalPostRegistrationPath, { replace: true });
     } catch (error: unknown) {
-      toast.error(getErrorMessage(error, "Erro ao cadastrar."));
+      const errors = splitRegisterErrors(error);
+      setFieldErrors(errors);
+      const errorStep = firstErrorStep(errors, STEP_BY_FIELD);
+      if (errorStep) setStep(errorStep);
+      toast.error(getErrorMessage(error, "Não foi possível concluir o cadastro. Tente novamente."), {
+        duration: 6000,
+      });
     } finally {
       setIsLoading(false);
     }
@@ -285,6 +317,7 @@ export function RegisterTrabalhador() {
                 autoComplete="name"
                 required
                 value={data.nome}
+                error={fieldErrors.fields.nome}
                 onChange={(e) => updateData("nome", e.target.value)}
               />
               <Input
@@ -294,6 +327,7 @@ export function RegisterTrabalhador() {
                 autoComplete="email"
                 required
                 value={data.email}
+                error={fieldErrors.fields.email}
                 onChange={(e) => updateData("email", e.target.value)}
               />
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -301,6 +335,7 @@ export function RegisterTrabalhador() {
                   label="Telefone"
                   name="tel"
                   value={data.telefone}
+                  error={fieldErrors.fields.telefone}
                   onChange={(e) =>
                     updateData("telefone", formatTelefone(e.target.value))
                   }
@@ -316,6 +351,7 @@ export function RegisterTrabalhador() {
                     aria-describedby="professional-password-requirements professional-password-strength"
                     placeholder="Use de 12 a 72 caracteres"
                     value={data.senha}
+                    error={fieldErrors.fields.senha}
                     onChange={(e) => updateData("senha", e.target.value)}
                   />
                   <span id="professional-password-requirements" className="sr-only">
@@ -343,6 +379,7 @@ export function RegisterTrabalhador() {
                 data={data.endereco}
                 onChange={updateAddress}
                 isLoading={isLoading}
+                errors={fieldErrors.endereco}
               />
             </motion.div>
           )}
@@ -476,6 +513,7 @@ export function RegisterTrabalhador() {
                 name="disp"
                 placeholder="Ex: Seg-Sex, 08h às 18h"
                 value={data.disponibilidade}
+                error={fieldErrors.fields.disponibilidade}
                 onChange={(e) => updateData("disponibilidade", e.target.value)}
               />
 
@@ -484,6 +522,7 @@ export function RegisterTrabalhador() {
                 name="sobre"
                 placeholder="Conte sua experiência, tempo de mercado e diferenciais..."
                 value={data.sobre}
+                error={fieldErrors.fields.sobre}
                 onChange={(e) => updateData("sobre", e.target.value)}
                 className="min-h-[100px]"
               />

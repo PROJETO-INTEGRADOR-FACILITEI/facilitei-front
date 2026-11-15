@@ -293,7 +293,7 @@ export function TrabalhadorProfilePage({
                   {trabalhador!.sobre ||
                     `Olá! Sou ${
                       trabalhador!.nome
-                    }, especialista em ${trabalhador!.servicoPrincipal
+                    }, especialista em ${(trabalhador!.servicoPrincipal ?? "serviços personalizados")
                       .replace(/_/g, " ")
                       .toLowerCase()}. Estou pronto para resolver seu problema com qualidade e dedicação.`}
                 </p>

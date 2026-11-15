@@ -1,4 +1,5 @@
 import { useEffect, useState, useRef } from "react";
+import { getErrorMessage } from "../lib/httpError";
 import { useParams, useNavigate } from "react-router-dom";
 import { Client, type IMessage } from "@stomp/stompjs";
 import { useAuthStore } from "../store/useAuthStore";
@@ -157,8 +158,8 @@ export function ChatPage() {
         });
       }
       toast.success("Enviado!", { id: toastId });
-    } catch {
-      toast.error("Erro no upload.", { id: toastId });
+    } catch (error) {
+      toast.error(getErrorMessage(error, "Não foi possível enviar a imagem."), { id: toastId });
     } finally {
       setIsUploading(false);
     }

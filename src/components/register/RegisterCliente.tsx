@@ -18,6 +18,17 @@ import {
 } from "../../features/legal/legalAcceptanceApi";
 import { PasswordStrengthMeter } from "../../features/auth/PasswordStrengthMeter";
 import { validateClientPersonalData } from "./personalDataValidation";
+import {
+  emptyRegisterErrors,
+  firstErrorStep,
+  splitRegisterErrors,
+  type RegisterFieldErrors,
+} from "./registerFieldErrors";
+
+const STEP_BY_FIELD: Record<string, number> = {
+  nome: 1, email: 1, telefone: 1, senha: 1, avatarUrl: 1,
+  endereco: 2, legalAcceptance: 2,
+};
 
 const emptyConsent: LegalConsentState = {
   termsAccepted: false,
@@ -56,16 +67,27 @@ export function RegisterCliente() {
     },
   });
 
+  // Erros que a API devolveu, mostrados embaixo de cada campo.
+  const [fieldErrors, setFieldErrors] = useState<RegisterFieldErrors>(emptyRegisterErrors);
+
   const updateData = <K extends keyof typeof data>(
     field: K,
     value: (typeof data)[K],
-  ) =>
+  ) => {
     setData((prev) => ({ ...prev, [field]: value }));
-  const updateAddress = (field: string, value: string) =>
+    if (fieldErrors.fields[field as string]) {
+      setFieldErrors((prev) => ({ ...prev, fields: { ...prev.fields, [field]: "" } }));
+    }
+  };
+  const updateAddress = (field: string, value: string) => {
     setData((prev) => ({
       ...prev,
       endereco: { ...prev.endereco, [field]: value },
     }));
+    if (fieldErrors.endereco[field]) {
+      setFieldErrors((prev) => ({ ...prev, endereco: { ...prev.endereco, [field]: "" } }));
+    }
+  };
 
   const handleNext = () => {
     if (step === 1) {
@@ -124,7 +146,13 @@ export function RegisterCliente() {
       toast.success("Conta criada! Bem-vindo.");
       navigate("/painel");
     } catch (error: unknown) {
-      toast.error(getErrorMessage(error, "Erro ao cadastrar."));
+      const errors = splitRegisterErrors(error);
+      setFieldErrors(errors);
+      const errorStep = firstErrorStep(errors, STEP_BY_FIELD);
+      if (errorStep) setStep(errorStep);
+      toast.error(getErrorMessage(error, "Não foi possível concluir o cadastro. Tente novamente."), {
+        duration: 6000,
+      });
     } finally {
       setIsLoading(false);
     }
@@ -191,6 +219,7 @@ export function RegisterCliente() {
                 autoComplete="name"
                 required
                 value={data.nome}
+                error={fieldErrors.fields.nome}
                 onChange={(e) => updateData("nome", e.target.value)}
                 placeholder="Ex: Maria Oliveira"
               />
@@ -201,6 +230,7 @@ export function RegisterCliente() {
                 autoComplete="email"
                 required
                 value={data.email}
+                error={fieldErrors.fields.email}
                 onChange={(e) => updateData("email", e.target.value)}
                 placeholder="maria@email.com"
               />
@@ -209,6 +239,7 @@ export function RegisterCliente() {
                   label="Telefone"
                   name="telefone"
                   value={data.telefone}
+                  error={fieldErrors.fields.telefone}
                   onChange={(e) =>
                     updateData("telefone", formatTelefone(e.target.value))
                   }
@@ -225,6 +256,7 @@ export function RegisterCliente() {
                     required
                     aria-describedby="client-password-requirements client-password-strength"
                     value={data.senha}
+                    error={fieldErrors.fields.senha}
                     onChange={(e) => updateData("senha", e.target.value)}
                     placeholder="Use de 12 a 72 caracteres"
                   />
@@ -253,6 +285,7 @@ export function RegisterCliente() {
                 data={data.endereco}
                 onChange={updateAddress}
                 isLoading={isLoading}
+                errors={fieldErrors.endereco}
               />
               <LegalConsentFields
                 idPrefix="cliente"

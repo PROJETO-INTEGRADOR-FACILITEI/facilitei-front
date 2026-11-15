@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { getErrorMessage } from "../../lib/httpError";
 import { useAuthStore } from "../../store/useAuthStore";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { formatTipoServico, type Servico } from "../../types/api";
@@ -9,7 +10,6 @@ import { Button } from "./Button";
 import { Typography } from "./Typography";
 import { toast } from "react-hot-toast";
 import { post } from "../../lib/api";
-import axios from "axios";
 
 interface AvaliacaoModalProps {
   servico: Servico | null;
@@ -50,10 +50,7 @@ export function AvaliacaoModal({ servico, onClose }: AvaliacaoModalProps) {
       setTimeout(onClose, 500);
     },
     onError: (err: unknown) => {
-      const msg = axios.isAxiosError<{ message?: string }>(err)
-        ? err.response?.data?.message || "Erro ao enviar avaliação."
-        : "Erro ao enviar avaliação.";
-      toast.error(msg);
+      toast.error(getErrorMessage(err, "Não foi possível enviar a avaliação."));
     },
   });
 

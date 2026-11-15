@@ -66,7 +66,7 @@ export function TrabalhadorSettingsPage() {
         sobre: formData.sobre,
         avatarUrl: formData.avatarUrl,
         habilidades: formData.servicos,
-        servicoPrincipal: formData.servicoPrincipal,
+        servicoPrincipal: formData.servicoPrincipal || null,
       };
       const { data } = await api.put<Trabalhador>(
         `/trabalhadores/atualizar/${user!.id}`,
