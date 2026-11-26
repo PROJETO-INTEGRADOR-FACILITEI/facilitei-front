@@ -1,16 +1,17 @@
 import { StarIcon } from "./Icons";
 
 type RatingProps = {
-  score: number;
+  score?: number | null;
   className?: string;
   starClassName?: string;
 };
 
 export function Rating({
-  score,
+  score: rawScore,
   className = "",
   starClassName = "h-6 w-6",
 }: RatingProps) {
+  const score = rawScore ?? 0;
   const roundedScore = Math.max(0, Math.min(5, Math.round(score)));
 
   return (

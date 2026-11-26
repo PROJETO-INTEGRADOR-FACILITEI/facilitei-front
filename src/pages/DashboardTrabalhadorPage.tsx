@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react"; // Importar useMemo
+import { formatTipoServico } from "../types/api";
 import { useProfissoes } from "../lib/profissoes";
 import {
   useQuery,
@@ -154,7 +155,7 @@ export function DashboardTrabalhadorPage() {
       const servicoCriado = await post<Servico>("/servicos", {
         titulo:
           solicitacao.titulo?.trim() ||
-          `Serviço: ${solicitacao.tipoServico.replace(/_/g, " ")}`,
+          `Serviço de ${formatTipoServico(solicitacao.tipoServico).toLowerCase()}`,
         descricao: solicitacao.descricao,
         trabalhadorId: Number(solicitacao.trabalhadorId),
         clienteId: Number(solicitacao.clienteId),
@@ -375,7 +376,7 @@ export function DashboardTrabalhadorPage() {
                             </p>
                           )}
                           <p className="break-words text-sm font-medium uppercase tracking-wide text-primary">
-                            {sol.tipoServico.replace(/_/g, " ")}
+                            {formatTipoServico(sol.tipoServico)}
                           </p>
                           <p className="text-dark-subtle mt-2 text-sm italic bg-dark-background/40 p-2 rounded">
                             "{sol.descricao}"

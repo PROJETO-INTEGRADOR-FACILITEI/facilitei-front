@@ -40,8 +40,10 @@ export function AvaliacaoModal({ servico, onClose }: AvaliacaoModalProps) {
       toast.success("Avaliação enviada! Obrigado.");
       queryClient.invalidateQueries({ queryKey: ["servicosAvaliados"] });
       queryClient.invalidateQueries({ queryKey: ["allTrabalhadores"] });
+      // Atualiza a nota nos cards do painel e da busca.
+      queryClient.invalidateQueries({ queryKey: ["trabalhadores"] });
       queryClient.invalidateQueries({
-        queryKey: ["trabalhador", servico?.trabalhadorId],
+        queryKey: ["trabalhador", String(servico?.trabalhadorId)],
       });
       queryClient.invalidateQueries({
         queryKey: ["avaliacoesTrabalhador", servico?.trabalhadorId],

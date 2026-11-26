@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { formatTipoServico } from "../types/api";
 import { useProfissoes } from "../lib/profissoes";
 import { motion, LayoutGroup, AnimatePresence } from "framer-motion";
 import { Button } from "../components/ui/Button";
@@ -55,7 +56,7 @@ type CancelTarget =
   | { kind: "solicitacao"; id: string; titulo: string }
   | { kind: "servico"; id: string; titulo: string };
 
-const formatTipo = (tipo: string) => tipo.replace(/_/g, " ").toLowerCase();
+const formatTipo = (tipo: string) => formatTipoServico(tipo).toLowerCase();
 
 const fetchTrabalhadores = async (): Promise<Trabalhador[]> =>
   get<Trabalhador[]>("/trabalhadores/listar");

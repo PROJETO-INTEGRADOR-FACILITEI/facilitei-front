@@ -114,7 +114,7 @@ export function TrabalhadorSettingsPage() {
               {formData.nome}
             </Typography>
             <p className="text-accent font-medium mb-4">
-              {formData.servicoPrincipal?.replace(/_/g, " ")}
+              {formatTipoServico(formData.servicoPrincipal)}
             </p>
             <div className="w-full border-t border-white/10 pt-4 text-left">
               <p className="text-xs text-dark-subtle mb-1">Nota Atual</p>

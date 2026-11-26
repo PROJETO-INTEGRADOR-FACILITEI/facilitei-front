@@ -4,6 +4,7 @@ import { MainLayout } from "../components/layout/MainLayout";
 import { ProtectedRoute } from "./ProtectedRoute";
 import { LegacyChatRedirect } from "./LegacyChatRedirect";
 import { AdminRoute } from "./AdminRoute";
+import { RouteError } from "./RouteError";
 
 const HomePage = lazy(() => import("../pages/HomePage").then((module) => ({ default: module.HomePage })));
 const AboutPage = lazy(() => import("../pages/AboutPage").then((module) => ({ default: module.AboutPage })));
@@ -50,6 +51,7 @@ export const router = createBrowserRouter([
   {
     path: "/",
     element: <MainLayout />,
+    errorElement: <RouteError />,
     children: [
       { index: true, element: page(<HomePage />) },
       { path: "about", element: page(<AboutPage />) },
