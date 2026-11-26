@@ -230,8 +230,8 @@ export function TrabalhadorProfilePage({
               </p>
 
               <Rating score={trabalhador!.notaTrabalhador} />
-              <span className="text-sm text-dark-subtle mt-1 mb-6">
-                Média geral: {(trabalhador!.notaTrabalhador ?? 0).toFixed(1)} de 5.0
+              <span className="text-xs text-dark-subtle mt-2 mb-6">
+                Média de avaliações
               </span>
 
               <div className="w-full space-y-3 border-t border-white/10 pt-6">
