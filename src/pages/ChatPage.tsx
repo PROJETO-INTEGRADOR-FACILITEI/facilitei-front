@@ -29,9 +29,7 @@ interface ChatMessage {
   dataEnvio: string;
 }
 
-// Mesma origem do navegador. No modo proxy (Vercel) o WebSocket nao e repassado
-// e o chat so volta a funcionar com dominio proprio; em desenvolvimento o proxy
-// do Vite encaminha para a API local.
+// WebSocket na mesma origem: o nginx (produção) ou o proxy do Vite (dev) repassa para a API.
 const stompConfig = {
   brokerURL: `${window.location.protocol === "https:" ? "wss" : "ws"}://${window.location.host}/buildrun-livechat-websocket`,
   reconnectDelay: 5000,
@@ -73,6 +71,7 @@ export function ChatPage() {
   useEffect(() => {
     if (!user || !servicoId) return;
     const client = new Client(stompConfig);
+    // O CSRF vai nos headers do CONNECT; pega o token na hora porque ele pode ter sido renovado.
     client.beforeConnect = async () => {
       client.connectHeaders = { "X-XSRF-TOKEN": getCsrfToken() ?? "" };
     };
@@ -88,8 +87,8 @@ export function ChatPage() {
     client.onWebSocketError = () => setIsConnected(false);
     client.activate();
 
-    // Com a aba escondida o usuário não está "dentro" da conversa: desconecta para
-    // voltar a receber notificações e, ao voltar, recarrega o que chegou.
+    // Aba escondida: desconecta para o usuário voltar a receber notificação.
+    // Quando volta, recarrega o histórico (pode ter chegado mensagem) e reconecta.
     const handleVisibility = () => {
       if (document.visibilityState === "hidden") {
         void client.deactivate();
@@ -292,7 +291,7 @@ export function ChatPage() {
         </p>
       )}
 
-      {/* Input Area */}
+      {/* Campo de mensagem */}
       <div className={`${isClosed ? "hidden" : "flex"} mt-3 shrink-0 items-center gap-1 rounded-xl border border-primary/20 bg-dark-surface p-1.5 shadow-lg sm:mt-4 sm:gap-2 sm:p-2`}>
         <label
           className={`shrink-0 cursor-pointer rounded-full p-2.5 text-dark-subtle transition-colors hover:bg-white/5 hover:text-accent sm:p-3 ${

@@ -25,7 +25,7 @@ const fetchAvaliacoesCliente = async (
     const { data: avaliacoes } = await api.get<AvaliacaoCliente[]>(
       `/avaliacoes-cliente/cliente/${clienteId}`
     );
-    // Hidratar com nomes dos trabalhadores
+    // Busca o nome de cada profissional que avaliou.
     const hydrated = await Promise.all(
       avaliacoes.map(async (av) => {
         try {

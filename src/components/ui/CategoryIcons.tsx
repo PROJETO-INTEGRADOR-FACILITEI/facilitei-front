@@ -1,6 +1,6 @@
 import { type ComponentProps } from 'react';
 
-// Base style para garantir consistência
+// Estilo comum a todos os ícones.
 const iconBase = "stroke-[1.5] fill-none stroke-current";
 
 // Construção (Capacete)
@@ -16,7 +16,7 @@ export function BuildingIcon(props: ComponentProps<'svg'>) {
   );
 }
 
-// Domésticos (Casa/Vassoura vibe)
+// Domésticos (casa)
 export function HomeIcon(props: ComponentProps<'svg'>) {
   return (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" {...props} className={`${iconBase} ${props.className || ''}`}>

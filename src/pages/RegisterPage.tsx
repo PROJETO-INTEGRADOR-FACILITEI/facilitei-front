@@ -5,7 +5,7 @@ import { Card } from "../components/ui/Card";
 import { Typography } from "../components/ui/Typography";
 import { RegisterCliente } from "../components/register/RegisterCliente";
 import { RegisterTrabalhador } from "../components/register/RegisterTrabalhador";
-import { BriefcaseIcon } from "../components/ui/Icons"; // Assumindo que UsersIcon existe ou usando um similar
+import { BriefcaseIcon } from "../components/ui/Icons";
 
 type UserRole = "cliente" | "trabalhador" | null;
 
@@ -35,7 +35,7 @@ export function RegisterPage() {
         </motion.div>
 
         <AnimatePresence mode="wait">
-          {/* ESTADO 1: SELEÇÃO (GRID LINDÃO) */}
+          {/* ESTADO 1: escolha do tipo de conta */}
           {!selectedRole ? (
             <motion.div
               key="selection"
@@ -92,7 +92,7 @@ export function RegisterPage() {
               </button>
             </motion.div>
           ) : (
-            /* ESTADO 2: FORMULÁRIOS (COM ANIMAÇÃO DE ENTRADA) */
+            /* ESTADO 2: formulário escolhido */
             <motion.div
               key="form"
               initial={{ opacity: 0, x: 50 }}

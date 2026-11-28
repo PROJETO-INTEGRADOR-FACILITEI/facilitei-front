@@ -35,7 +35,7 @@ import { StatusBadge } from "../components/ui/StatusBadge";
 import { terminalServiceStatuses } from "../lib/serviceStatus";
 import { panelProfessionalsPath } from "../lib/professionalNavigation";
 
-// --- FETCHERS MANTIDOS IGUAIS ---
+// --- FETCHERS ---
 const fetchServicosCliente = async (clienteId: string): Promise<Servico[]> =>
   get<Servico[]>(`/servicos/por-cliente/${clienteId}`);
 const updateServicoStatus = async ({

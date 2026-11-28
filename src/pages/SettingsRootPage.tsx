@@ -25,6 +25,6 @@ export function SettingsRootPage() {
     );
   }
 
-  // Se (por algum motivo) não for nenhum dos dois, volta pro login
+  // Sem papel conhecido: volta pro login.
   return <Navigate to="/login" replace />;
 }

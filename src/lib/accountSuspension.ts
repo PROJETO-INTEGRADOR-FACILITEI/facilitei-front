@@ -38,6 +38,6 @@ export function clearSuspension() {
   try {
     sessionStorage.removeItem(STORAGE_KEY);
   } catch {
-    // ignora
+    // storage bloqueado: não tem o que limpar
   }
 }

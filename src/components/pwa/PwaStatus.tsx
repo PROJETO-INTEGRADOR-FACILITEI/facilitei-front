@@ -19,11 +19,10 @@ export function PwaStatus() {
       immediate: true,
       onNeedRefresh: () => {
         setUpdateAvailable(true);
-        // Se a aba já estiver em segundo plano, atualiza sem interromper ninguém.
+        // Aba em segundo plano: aplica direto, ninguém está usando.
         if (document.visibilityState === "hidden") void updateServiceWorker.current?.(true);
       },
-      // Antes a nova versão só era detectada ao abrir o app: quem deixava a aba
-      // aberta ficava dias na versão antiga. Agora checa a cada 5 minutos.
+      // Procura versão nova a cada 5 min, para quem deixa a aba aberta por dias.
       onRegisteredSW: (_url, registration) => {
         if (!registration) return;
         window.setInterval(() => void registration.update().catch(() => undefined), 5 * 60 * 1000);
@@ -40,7 +39,7 @@ export function PwaStatus() {
     };
     const handleOffline = () => setIsOnline(false);
 
-    // Nova versão pendente + usuário saiu da aba: aplica a atualização agora.
+    // Tem atualização pendente e o usuário saiu da aba: aproveita e aplica.
     const handleVisibility = () => {
       if (document.visibilityState === "hidden" && pendingUpdate.current) {
         void updateServiceWorker.current?.(true);

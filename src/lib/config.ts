@@ -1,8 +1,7 @@
-// URL base da API. Configure via VITE_API_BASE_URL (.env / painel de deploy).
-// Sem barra final. Fallback para a API publicada no Railway.
+// URL base da API, sem barra no final. Vem de VITE_API_BASE_URL; sem ela usa a de produção.
 export const API_BASE_URL = (
   import.meta.env.VITE_API_BASE_URL ?? 'https://facilitei.velika.com.br'
 ).replace(/\/$/, '');
 
-// Deriva a URL do WebSocket (ws/wss) a partir da URL base da API.
+// Mesma URL trocando http por ws (e https por wss).
 export const WS_BASE_URL = API_BASE_URL.replace(/^http/, 'ws');

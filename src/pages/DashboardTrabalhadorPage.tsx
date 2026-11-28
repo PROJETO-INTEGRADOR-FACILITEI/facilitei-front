@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react"; // Importar useMemo
+import { useState, useMemo } from "react";
 import { formatTipoServico } from "../types/api";
 import { useProfissoes } from "../lib/profissoes";
 import {
@@ -138,7 +138,7 @@ export function DashboardTrabalhadorPage() {
     enabled: !!trabalhador.id,
   });
 
-  // Cria um Set com os IDs dos serviços já avaliados para busca rápida O(1)
+  // Set para checar rápido se um serviço já foi avaliado.
   const reviewedClientServiceIds = useMemo(() => {
     return new Set(avaliacoesFeitas?.map((av) => String(av.servicoId)));
   }, [avaliacoesFeitas]);
@@ -269,7 +269,7 @@ export function DashboardTrabalhadorPage() {
         </motion.div>
       )}
 
-      {/* Header e KPIs omitidos para brevidade, mantidos iguais */}
+      {/* Boas-vindas e KPIs */}
       <div className="flex flex-col gap-4 sm:gap-6 lg:flex-row">
         <motion.div variants={itemVariants} className="flex-1">
           <Card className="relative h-full overflow-hidden border-l-4 border-l-accent bg-gradient-to-br from-dark-surface to-dark-surface_hover p-5 sm:p-8">

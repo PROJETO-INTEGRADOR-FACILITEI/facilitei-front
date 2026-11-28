@@ -5,7 +5,7 @@ import { Button } from "../ui/Button";
 import { Input } from "../ui/Input";
 import { PasswordInput } from "../ui/PasswordInput";
 import { Typography } from "../ui/Typography";
-import { Textarea } from "../ui/Textarea"; // <--- Importado
+import { Textarea } from "../ui/Textarea";
 import { AddressForm } from "./AddressForm";
 import { ImageUpload } from "../ui/ImageUpload";
 import { useAuthStore } from "../../store/useAuthStore";
@@ -78,7 +78,6 @@ export function RegisterTrabalhador() {
     },
     habilidades: [] as TipoServico[],
     servicoPrincipal: "" as TipoServico | "",
-    // Novos campos no estado:
     disponibilidade: "",
     sobre: "",
   });
@@ -139,6 +138,8 @@ export function RegisterTrabalhador() {
     setStep((s) => s + 1);
   };
 
+  // Cria a conta, faz login e só então envia a foto (o upload exige estar logado).
+  // Se a foto falhar a conta continua criada; dá para tentar de novo em Configurações.
   const handleSubmit = async () => {
     if (!legalAcceptance) {
       toast.error("Confirme os documentos e a maioridade para continuar.");
@@ -156,11 +157,10 @@ export function RegisterTrabalhador() {
         },
         habilidades: todasHabilidades,
         servicoPrincipal: data.servicoPrincipal || null,
-        // AQUI: Usando os dados reais do formulário
         disponibilidade: data.disponibilidade,
         sobre: data.sobre,
-        notaTrabalhador: 0.0, // <--- Começando do zero, como deve ser
-        // A foto é enviada depois do login (o upload exige conta autenticada).
+        notaTrabalhador: 0.0,
+        // A foto vai depois do login.
         avatarUrl: null,
         legalAcceptance,
       };
@@ -170,6 +170,7 @@ export function RegisterTrabalhador() {
         senha: data.senha,
       });
       login({ ...session.user, role: session.role });
+      // O login troca a sessão, então o token CSRF antigo não vale mais.
       await refreshCsrfToken();
       if (avatarFile) {
         try {
@@ -346,7 +347,7 @@ Tente de novo em Configurações.`, { duration: 10000 });
             </motion.div>
           )}
 
-          {/* PASSO 4: VITRINE (PRINCIPAL + SOBRE + DISPONIBILIDADE) */}
+          {/* PASSO 4: VITRINE (principal, sobre e disponibilidade) */}
           {step === 4 && (
             <motion.div
               key="4"

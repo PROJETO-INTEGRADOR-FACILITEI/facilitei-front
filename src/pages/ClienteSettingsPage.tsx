@@ -86,7 +86,7 @@ export function ClienteSettingsPage() {
               value={formData.avatarUrl}
               onChange={async (url) => {
                 setFormData((p) => (p ? { ...p, avatarUrl: url } : null));
-                // Salva a foto na hora: antes ela só era gravada ao clicar em "Salvar".
+                // A foto é salva na hora, sem esperar o botão "Salvar".
                 const { data: updatedUser } = await api.put<Cliente>(
                   `/clientes/editar/${user!.id}`,
                   { avatarUrl: url },

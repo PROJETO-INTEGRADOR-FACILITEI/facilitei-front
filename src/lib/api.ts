@@ -2,11 +2,8 @@ import axios, { AxiosHeaders, type InternalAxiosRequestConfig } from 'axios';
 import { isAccountSuspendedBody, saveSuspension } from './accountSuspension';
 import { useAuthStore } from '../store/useAuthStore';
 
-// Sempre mesma origem: /api. Em producao o proxy do Vercel (vercel.json)
-// encaminha /api para a API no Railway (https://facilitei.velika.com.br); em desenvolvimento o proxy do Vite
-// (ou o Nginx no Docker) encaminha para a API local. Manter relativo evita
-// cookies de terceiros e problemas de CORS.
-// Cria a instância do Axios
+// Tudo vai para /api na mesma origem. Em produção (Railway) o nginx do front repassa
+// para a API; em dev quem faz isso é o proxy do Vite. Assim não tem CORS nem cookie de terceiro.
 export const api = axios.create({
   baseURL: '/api',
   withCredentials: true,
@@ -17,9 +14,8 @@ export const api = axios.create({
 });
 
 let csrfRequest: Promise<void> | null = null;
-// Cross-origin: o cookie XSRF-TOKEN pertence ao dominio da API e nao pode ser
-// lido via document.cookie no dominio do front. Por isso guardamos o token
-// retornado no corpo de /auth/csrf e o enviamos manualmente no cabecalho.
+// O token CSRF fica só em memória: vem no corpo de /auth/csrf e vai no cabeçalho
+// de toda requisição, sem depender de ler o cookie XSRF-TOKEN.
 let csrfToken: string | null = null;
 let csrfHeaderName = 'X-XSRF-TOKEN';
 let csrfRefreshRequest: Promise<void> | null = null;
@@ -75,7 +71,7 @@ export const refreshCsrfToken = (): Promise<void> => {
   return csrfRefreshRequest;
 };
 
-// Interceptador para tratamento de erros global (logs)
+// Trata erros de todas as requisições: conta suspensa, CSRF vencido e log.
 api.interceptors.response.use(
   (response) => response,
   async (error) => {
@@ -91,7 +87,7 @@ api.interceptors.response.use(
       && config !== undefined
       && !config._csrfRetried;
 
-    // Conta punida pela administração: mostra motivo e prazo em vez de um erro genérico.
+    // Conta suspensa pela administração: desloga e manda para a página que mostra motivo e prazo.
     if (error.response?.status === 403 && isAccountSuspendedBody(error.response.data)) {
       saveSuspension(error.response.data);
       useAuthStore.getState().logout();
@@ -101,6 +97,7 @@ api.interceptors.response.use(
       return Promise.reject(error);
     }
 
+    // Token CSRF inválido (ex.: sessão renovada): busca um novo e repete a requisição uma vez só.
     if (isRecoverableCsrfFailure) {
       config._csrfRetried = true;
       await refreshCsrfToken();
@@ -118,7 +115,7 @@ api.interceptors.response.use(
   }
 );
 
-// Helpers para requisições mais limpas nos componentes
+// Atalhos que já devolvem só o res.data.
 export const get = <T>(url: string, params?: Record<string, unknown>) =>
   api.get<T>(url, { params }).then(res => res.data);
 
@@ -136,7 +133,7 @@ export const del = <T>(url: string) =>
 
 export const uploadFile = async (file: File): Promise<string> => {
   const formData = new FormData();
-  // 'file' deve ser igual ao @RequestParam("file") do seu Java Controller
+  // O nome 'file' tem que bater com o @RequestParam("file") da API.
   formData.append('file', file); 
 
   const response = await api.post<{ url: string }>('/arquivos/upload', formData, {

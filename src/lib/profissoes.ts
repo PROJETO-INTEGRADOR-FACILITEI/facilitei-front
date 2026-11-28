@@ -20,6 +20,7 @@ const fallback: Profissao[] = allServicosList.map((codigo) => ({
 
 export async function listarProfissoes(): Promise<Profissao[]> {
   const lista = await get<Profissao[]>("/profissoes");
+  // Atualiza os nomes usados por formatTipoServico e a categoria "Outras profissões".
   registerProfissaoLabels(lista);
   return lista;
 }

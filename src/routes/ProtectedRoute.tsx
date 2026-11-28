@@ -6,7 +6,6 @@ export function ProtectedRoute() {
   const location = useLocation();
 
   if (!isAuthenticated) {
-    // Se não estiver autenticado, redireciona para a página de login
     const redirectTo = `${location.pathname}${location.search}`;
     return (
       <Navigate
@@ -16,6 +15,5 @@ export function ProtectedRoute() {
     );
   }
 
-  // Se estiver autenticado, renderiza o conteúdo da rota (o Outlet)
   return <Outlet />;
 }

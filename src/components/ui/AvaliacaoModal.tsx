@@ -51,7 +51,7 @@ export function AvaliacaoModal({ servico, onClose }: AvaliacaoModalProps) {
       setNota(5);
       setComentario("");
 
-      // Fechar apenas após sucesso
+      // Só fecha depois que salvou.
       setTimeout(onClose, 500);
     },
     onError: (err: unknown) => {
@@ -60,14 +60,14 @@ export function AvaliacaoModal({ servico, onClose }: AvaliacaoModalProps) {
   });
 
   const handleSubmit = () => {
-    if (mutation.isPending) return; // Previne duplo clique manual
+    if (mutation.isPending) return; // evita envio duplicado
     mutation.mutate();
   };
 
   return (
     <Modal isOpen={!!servico} onClose={onClose} title="Serviço concluído!">
       <div className="space-y-6 text-center pointer-events-auto">
-        {/* Overlay transparente se estiver carregando para bloquear tudo */}
+        {/* Bloqueia cliques enquanto envia */}
         {mutation.isPending && (
           <div className="absolute inset-0 z-50 bg-transparent cursor-wait" />
         )}

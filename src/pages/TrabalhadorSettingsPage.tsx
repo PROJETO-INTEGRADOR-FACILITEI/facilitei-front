@@ -4,7 +4,7 @@ import { StarIcon } from "../components/ui/Icons";
 import { Card } from "../components/ui/Card";
 import { Typography } from "../components/ui/Typography";
 import { Input } from "../components/ui/Input";
-import { Textarea } from "../components/ui/Textarea"; // <--- Importado
+import { Textarea } from "../components/ui/Textarea";
 import { Button } from "../components/ui/Button";
 import { ImageUpload } from "../components/ui/ImageUpload";
 import type { Trabalhador } from "../types/api";
@@ -49,8 +49,8 @@ export function TrabalhadorSettingsPage() {
     if (!formData) return;
     setIsLoading(true);
     try {
-      // Só os campos editáveis desta tela. Antes o objeto inteiro (com endereço
-      // incompleto, avaliações etc.) era enviado e a validação do endereço barrava o salvamento.
+      // Manda só os campos desta tela: com o objeto inteiro vai o endereço junto
+      // e a validação de endereço da API barra o salvamento.
       const payload = {
         nome: formData.nome,
         email: formData.email,
@@ -207,7 +207,7 @@ export function TrabalhadorSettingsPage() {
               />
             </div>
 
-            {/* Seleção do Serviço Principal também nas configs */}
+            {/* Serviço principal */}
             {formData.servicos.length > 0 && (
               <div className="border-t border-white/10 pt-6">
                 <Typography

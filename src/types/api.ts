@@ -67,7 +67,7 @@ export interface ClienteResumo {
 }
 
 /**
- * Código da profissão (ex.: "PEDREIRO", "MONTADOR_DE_MOVEIS"). Agora é texto:
+ * Código da profissão (ex.: "PEDREIRO", "MONTADOR_DE_MOVEIS"). É string porque
  * a lista vem da API (/profissoes) e os profissionais podem criar novas.
  */
 export type TipoServico = string;
@@ -88,8 +88,8 @@ export interface PageResponse<T> {
   last: boolean;
 }
 
-// Nomes das profissões para mostrar na tela. Começa com as da plataforma e
-// recebe as personalizadas quando a lista é carregada da API.
+// Nomes das profissões para mostrar na tela. Começa com as fixas e recebe as
+// personalizadas via registerProfissaoLabels quando a lista chega da API.
 const profissaoLabels = new Map<string, string>([
   ["PEDREIRO", "Pedreiro"],
   ["ELETRICISTA", "Eletricista"],
@@ -121,6 +121,8 @@ const profissaoLabels = new Map<string, string>([
   ["PERSONAL_TRAINER", "Personal trainer"],
 ]);
 
+// Mexe em estado global (o Map acima e o array de "Outras profissões"); quem chama
+// é o listarProfissoes, então as telas usam useProfissoes para ver os nomes novos.
 export const registerProfissaoLabels = (
   lista: { codigo: string; nome: string; personalizada?: boolean }[],
 ) => {
@@ -139,7 +141,7 @@ export const formatTipoServico = (tipoServico: TipoServico | null | undefined): 
   return texto.charAt(0).toUpperCase() + texto.slice(1);
 };
 
-// --- ARRAY HELPER (para RegisterPage) ---
+// Profissões fixas da plataforma (lista padrão).
 export const allServicosList: TipoServico[] = [
   "PEDREIRO",
   "ELETRICISTA",
@@ -171,7 +173,7 @@ export const allServicosList: TipoServico[] = [
   "PERSONAL_TRAINER",
 ];
 
-// --- ESTRUTURA DE CATEGORIAS (O "SUSTO") ---
+// Categorias usadas nos filtros e nos ícones.
 export type CategoriaGrupo =
   | "Construção e Reformas"
   | "Serviços Domésticos"
@@ -223,7 +225,6 @@ export const serviceCategories: Record<CategoriaGrupo, TipoServico[]> = {
   "Outras profissões": [],
 };
 
-// Helper para pegar todos os nomes dos grupos
 export const allCategoryGroups = Object.keys(
   serviceCategories
 ) as CategoriaGrupo[];
@@ -293,7 +294,7 @@ export interface ServicoOferecido {
 }
 
 export interface AvaliacaoServico {
-  id?: string; // O ID é opcional ao criar
+  id?: string; // vazio ao criar
   clienteId: string;
   servicoId: string;
   tipoServico: TipoServico;
@@ -308,7 +309,7 @@ export interface AvaliacaoTrabalhador {
   id?: string;
   clienteId: string;
   trabalhadorId: string;
-  servicoId: string; // Adicionado para rastreio
+  servicoId: string;
   nota: number;
   comentario: string;
   fotos?: string[];
@@ -319,7 +320,7 @@ export interface AvaliacaoCliente {
   id?: string;
   trabalhadorId: string;
   clienteId: string;
-  servicoId: string; // Adicionado para rastreio
+  servicoId: string;
   nota: number;
   comentario: string;
   fotos?: string[];

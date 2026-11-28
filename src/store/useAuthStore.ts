@@ -23,6 +23,8 @@ type AuthState = {
   setLegalCheckState: (state: AuthState['legalCheckState']) => void;
 };
 
+// Usuário e isAuthenticated ficam salvos no localStorage (facilitei-auth) para sobreviver ao F5.
+// O status do aceite legal não é salvo: é conferido de novo a cada sessão.
 export const useAuthStore = create<AuthState>()(
   persist(
     (set) => ({
@@ -31,8 +33,8 @@ export const useAuthStore = create<AuthState>()(
       isInitialized: false,
       legalStatus: null,
       legalCheckState: 'idle',
-      // Mesmo usuário já validado (ex.: dados do perfil recarregados): mantém o aceite
-      // confirmado. Só um login de verdade volta a checar os documentos.
+      // Se for o mesmo usuário já validado (ex.: perfil recarregado), mantém o aceite.
+      // Só um login novo volta a checar os documentos.
       login: (user) =>
         set((state) =>
           state.isAuthenticated

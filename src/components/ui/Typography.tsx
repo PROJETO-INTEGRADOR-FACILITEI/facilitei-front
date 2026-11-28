@@ -6,7 +6,7 @@ type TypographyProps = {
   as?: 'h1' | 'h2' | 'h3' | 'p' | 'span';
 };
 
-// Mapeamento de estilos base para cada tag
+// Estilo base de cada tag.
 const tagStyles = {
   h1: 'font-display text-3xl sm:text-4xl md:text-5xl font-extrabold text-dark-text tracking-[-0.045em]',
   h2: 'font-display text-2xl sm:text-3xl font-bold text-dark-text tracking-[-0.035em]',
